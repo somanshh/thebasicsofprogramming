@@ -1,0 +1,38 @@
+name: Uptime
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe the live site
+        id: probe
+        run: |
+          fail=""
+          for u in https://thebasicsofprogramming.com/ https://thebasicsofprogramming.com/learn https://thebasicsofprogramming.com/api/public/stats; do
+            ok=""
+            for i in 1 2 3; do
+              code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$u" || true)
+              if [ "$code" = "200" ]; then ok=1; break; fi
+              sleep 20
+            done
+            echo "$u -> $code"
+            [ -n "$ok" ] || fail="$fail $u($code)"
+          done
+          echo "failed=$fail" >> "$GITHUB_OUTPUT"
+      - name: Open or update a "Site down" issue
+        if: steps.probe.outputs.failed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.probe.outputs.failed }}
+        run: |
+          existing=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search 'in:title "Site down"' --json number -q '.[0].number')
+          body="Uptime check failed at $(date -u +%FT%TZ): $FAILED. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$existing" ]; then gh issue comment "$existing" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Site down" -b "$body"; fi
+          exit 1

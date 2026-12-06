@@ -5,12 +5,64 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  check:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TBOP_ENV: staging
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build
+      - name: Generate binding types
+        run: npx wrangler types
+      - name: Typecheck
+        run: npm run check
+      - name: Unit + D1 integration tests
+        run: npm test
+      - name: Build (staging flavour)
+        run: npm run build
+      - name: Local env for wrangler dev (test-only values)
+        run: |
+          cat > .dev.vars <<'VARS'
+          TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+          ADMIN_PASSWORD=local-admin-password
+          SESSION_SECRET=ci-only-session-secret-not-used-anywhere-else
+          FORWARD_TO_EMAIL=admin@example.com
+          EMAIL_MODE=log
+          RESEND_API_KEY=
+          UPI_ID=
+          UPI_PAYEE_NAME=
+          VARS
+          npx wrangler d1 migrations apply tbop-db-staging --env staging --local
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests (axe, forms, review flow)
+        run: npm run e2e
+      - name: Lighthouse CI
+        run: npx lhci autorun
+      - name: Link check
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --root-dir ${{ github.workspace }}/dist --fallback-extensions html
+            --exclude-path dist/_worker.js --exclude '/dist/(reviews|somansh|admin)'
+            --exclude 'linkedin\.com' --exclude 'instagram\.com' --exclude 'localhost'
+            --exclude 'thebasicsofprogramming\.com' --exclude 'workers\.dev'
+            --accept 200,206,429
+            'dist/**/*.html'
+          fail: true
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            playwright-report
+            test-results
+            .lighthouseci
+          retention-days: 14
