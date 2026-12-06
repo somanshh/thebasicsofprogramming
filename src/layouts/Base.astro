@@ -22,6 +22,7 @@ const { showReviews, hideBadge = false, bare = false, ...seo } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="tbop-platform" content="r1" />
     <meta name="tbop-build" content="platform-r1" />
     <script is:inline>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("tbop-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.dataset.theme=t}catch(e){d.dataset.theme="light"}})();</script>
     <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
