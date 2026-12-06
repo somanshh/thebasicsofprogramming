@@ -26,7 +26,7 @@
     "TBOP_ENV": "production",
     "SITE_URL": "https://thebasicsofprogramming.com",
     "PORTFOLIO_URL": "",
-    "EMAIL_MODE": "test",
+    "EMAIL_MODE": "live",
     "CONTACT_EMAIL": "learn@thebasicsofprogramming.com",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGjAFDG1KopDZTNH"
   },

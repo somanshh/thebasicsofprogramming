@@ -30,12 +30,7 @@ jobs:
       - run: npx wrangler d1 migrations apply tbop-db-staging --env staging --remote
       - run: npx wrangler deploy --env staging
       - name: Smoke test
-        run: |
-          B=https://tbop-platform-staging.thebasicsofprograming.workers.dev
-          for p in / /learn /about /mentorship /api/public/stats; do
-            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$B$p"); echo "$p $code"; test "$code" = 200
-          done
-          test "$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X POST -H "origin: $B" $B/api/admin/testimonials/1/approve)" = 401
+        run: scripts/smoke.sh https://tbop-platform-staging.thebasicsofprograming.workers.dev
       - name: Playwright against staging
         run: npx playwright install --with-deps chromium && npm run e2e -- --project=desktop
         env:
@@ -59,9 +54,5 @@ jobs:
       - run: npx wrangler deploy
       - name: Smoke test
         run: |
-          B=$(node -e 'const fs=require("fs");const s=fs.readFileSync("wrangler.jsonc","utf8");process.stdout.write(/"routes"/.test(s)?"https://thebasicsofprogramming.com":"https://tbop-platform.thebasicsofprograming.workers.dev")')
-          for p in / /learn /about /api/public/stats; do
-            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$B$p"); echo "$p $code"; test "$code" = 200
-          done
-          test "$(curl -s -m 20 -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -H "origin: $B" -d '{"name":"Smoke","email":"smoke@example.com","subject":"General","message":"Smoke test, should be refused.","turnstileToken":"invalid"}' $B/api/contact)" = 403
-          test "$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X POST -H "origin: $B" $B/api/admin/testimonials/1/approve)" = 401
+          B=$(node -e 'const s=require("fs").readFileSync("wrangler.jsonc","utf8");process.stdout.write(/"routes"/.test(s)?"https://thebasicsofprogramming.com":"https://tbop-platform.thebasicsofprograming.workers.dev")')
+          scripts/smoke.sh "$B"
