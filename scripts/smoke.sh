@@ -21,6 +21,7 @@ expect 404 "$B/this-layer-is-missing" || fail=1
 expect 302 "$B/somansh" || fail=1
 expect 302 "$B/admin" || fail=1
 expect 401 -X POST -H "origin: $B" "$B/api/admin/testimonials/1/approve" || fail=1
+expect 401 "$B/api/admin/export/testimonials.csv" || fail=1
 # Production only (staging uses Turnstile's always-pass test secret): valid fields + a bogus token must be refused.
 if [ "${2:-}" = "--production" ]; then
   expect 403 -H 'content-type: application/json' -H "origin: $B" \
