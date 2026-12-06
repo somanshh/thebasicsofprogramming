@@ -1,0 +1,33 @@
+---
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<section id="remember" class="not-prose my-14 scroll-mt-24" aria-labelledby="remember-h">
+  <p class="eyebrow">step 4 · keep this one</p>
+  <div class="relative mt-3 overflow-hidden rounded-3xl bg-[#0B0B0F] p-8 text-[#FAFAF7] md:p-12">
+    <svg class="pointer-events-none absolute -right-6 -bottom-8 h-48 w-48 opacity-90 md:h-64 md:w-64" viewBox="0 0 200 200" aria-hidden="true">
+      {["#F59E0B","#A855F7","#3B82F6","#14B8A6","#22C55E","#EF4444","#64748B"].map((c, i) => <rect x={30 + i * 6} y={20 + i * 22} width="140" height="16" rx="5" fill={c} opacity={0.9 - i * 0.06} />)}
+    </svg>
+    <h2 id="remember-h" class="font-mono text-xs uppercase tracking-wider text-[#FBBF24]">Remember this</h2>
+    <p class="relative mt-4 max-w-[26ch] text-step-3 font-semibold leading-tight tracking-tight">{text}</p>
+    <button type="button" class="relative mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15" data-share data-share-text={text}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span data-share-label>Share</span>
+    </button>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-share]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const url = location.origin + location.pathname + "#remember";
+      const label = btn.querySelector("[data-share-label]")!;
+      const data = { title: document.title, text: btn.dataset.shareText ?? "", url };
+      try {
+        if (navigator.share) { await navigator.share(data); return; }
+      } catch (e) { if ((e as DOMException).name === "AbortError") return; }
+      try { await navigator.clipboard.writeText(`${data.text} ${url}`); label.textContent = "Link copied"; }
+      catch { label.textContent = "Copy failed"; }
+      setTimeout(() => (label.textContent = "Share"), 2200);
+    });
+  });
+</script>

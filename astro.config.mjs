@@ -39,6 +39,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
     // Never inline processed scripts: every inline script must be hashable for the CSP (scripts/postbuild.mjs).
     build: { assetsInlineLimit: 0 },
-    define: { "import.meta.env.PUBLIC_TBOP_ENV": JSON.stringify(TBOP_ENV) },
+    define: { "import.meta.env.PUBLIC_TBOP_ENV": JSON.stringify(TBOP_ENV), __BUILD_ID__: JSON.stringify(process.env.GITHUB_SHA?.slice(0, 12) || Date.now().toString(36)) },
   },
 });

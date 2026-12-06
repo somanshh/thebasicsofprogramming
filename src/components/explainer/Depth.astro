@@ -1,0 +1,36 @@
+---
+/** Simple · Deeper · Engineer segmented control. The choice is stored in localStorage and shared by every explainer. */
+interface Props { title?: string }
+const { title = "Go one layer deeper" } = Astro.props;
+const levels = [
+  { v: "simple", l: "Simple" },
+  { v: "deeper", l: "Deeper" },
+  { v: "engineer", l: "Engineer" },
+];
+---
+<section class="depth not-prose my-14" data-depth-root aria-labelledby="depth-h">
+  <p class="eyebrow">step 3 · choose your depth</p>
+  <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+    <h2 id="depth-h" class="h2">{title}</h2>
+    <div class="seg" role="radiogroup" aria-label="Explanation depth" data-depth-control>
+      {levels.map((x, i) => (
+        <button type="button" role="radio" class="seg-btn" data-level={x.v} aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{x.l}</button>
+      ))}
+    </div>
+  </div>
+  <div class="mt-6 rounded-2xl border border-border bg-surface p-6 md:p-8">
+    <div class="prose-tb" data-level-panel="simple"><slot name="simple" /></div>
+    <div class="prose-tb" data-level-panel="deeper" hidden><slot name="deeper" /></div>
+    <div class="prose-tb" data-level-panel="engineer" hidden><slot name="engineer" /></div>
+  </div>
+</section>
+<style is:global>
+  .seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  .seg-btn { min-height: 40px; padding: 0 16px; border-radius: 9px; font-size: 0.9rem; color: var(--muted); font-weight: 500; transition: background 180ms var(--ease-out), color 180ms var(--ease-out), box-shadow 180ms; }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border); }
+</style>
+<script>
+  import { initDepth } from "~/scripts/depth";
+  initDepth();
+</script>

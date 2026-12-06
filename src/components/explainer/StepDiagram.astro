@@ -1,0 +1,102 @@
+---
+/**
+ * Step-through diagram. The SVG (default slot) marks elements with:
+ *   data-from="n"   visible from step n onwards
+ *   data-only="a b" visible only on those steps
+ *   data-at="a b"   gets .is-active on those steps
+ * and optionally one <circle data-dot> moved to each step's `dot` [x, y].
+ * Without JS (or before it loads) every step is listed and the final state is drawn.
+ * Reduced motion: no tweens and no scroll mode; Next/Prev still work.
+ */
+export interface Step { title: string; text: string; detail?: string; time?: string; dot?: [number, number] }
+interface Props { steps: Step[]; id: string; label: string; mode?: "click" | "scroll"; timeNote?: string }
+const { steps, id, label, mode = "click", timeNote } = Astro.props;
+const hasTime = steps.some((s) => s.time);
+---
+<div class="step-diagram" id={id} data-step-diagram data-mode={mode} data-steps={JSON.stringify(steps.map((s) => ({ dot: s.dot ?? null })))} role="region" aria-roledescription="step-through diagram" aria-label={label}>
+  <div class="sd-grid">
+    <div class="sd-stage">
+      {hasTime && (
+        <div class="sd-ribbon" aria-hidden="true">
+          <span class="font-mono text-[0.7rem] uppercase tracking-wider text-subtle">time elapsed</span>
+          <span class="sd-time font-mono text-sm font-semibold" data-time>{steps[steps.length - 1]!.time}</span>
+          <span class="sd-bar"><span data-time-bar style="width:100%"></span></span>
+        </div>
+      )}
+      <div class="sd-svg"><slot /></div>
+      {hasTime && timeNote && <p class="mt-2 text-xs text-subtle">{timeNote}</p>}
+      <div class="sd-controls" data-controls hidden>
+        <button type="button" class="btn btn-secondary btn-sm" data-prev aria-label="Previous step">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Prev
+        </button>
+        <div class="sd-dots" role="tablist" aria-label="Steps">
+          {steps.map((s, i) => <button type="button" role="tab" class="sd-dot" data-goto={i} aria-label={`Step ${i + 1}: ${s.title}`} aria-selected="false" tabindex="-1"></button>)}
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-next aria-label="Next step">Next
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <ol class="sd-steps" data-step-list>
+      {steps.map((s, i) => (
+        <li class="sd-step" data-step-item={i} tabindex="-1">
+          <p class="font-mono text-xs text-accent-strong">
+            {String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}{s.time && <span class="text-subtle"> · {s.time}</span>}
+          </p>
+          <h3 class="mt-1 text-step-1 font-semibold">{s.title}</h3>
+          <p class="mt-2 text-muted" set:html={s.text} />
+          {s.detail && <p class="sd-detail mt-3 rounded-lg border border-border bg-surface-2 p-3 font-mono text-[0.8125rem] leading-relaxed" data-depth-min="deeper" set:html={s.detail} />}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</div>
+
+<style is:global>
+  .step-diagram { --sd-gap: 2rem; }
+  .sd-grid { display: grid; gap: var(--sd-gap); }
+  .sd-stage { border: 1px solid var(--border); background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-card); }
+  .sd-svg svg { width: 100%; height: auto; overflow: visible; }
+  .sd-svg [data-at] { transition: fill-opacity 300ms var(--ease-out), stroke-width 300ms var(--ease-out), opacity 300ms var(--ease-out); }
+  .sd-svg .lane { fill-opacity: 0.12; stroke-width: 1.5; }
+  .sd-svg .lane.is-active { fill-opacity: 0.95; stroke-width: 2.5; }
+  .sd-svg .hl { fill-opacity: 0; transition: fill-opacity 250ms var(--ease-out); }
+  .sd-svg .hl.is-active { fill-opacity: 0.22; }
+  .sd-svg .lane-label { fill: var(--muted); font-family: var(--font-mono); font-size: 14px; }
+  .sd-svg .is-active + .lane-label, .sd-svg .lane-label.is-active { fill: #0b0b0f; font-weight: 600; }
+  .sd-svg text { font-family: var(--font-mono); }
+  .sd-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+  .sd-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+  .sd-dot { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; }
+  .sd-dot::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: background 200ms, transform 200ms; }
+  .sd-dot[aria-selected="true"]::after { background: var(--accent); transform: scale(1.35); }
+  .sd-ribbon { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .sd-bar { flex: 1; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .sd-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--l-cpu)); transition: width 400ms var(--ease-out); }
+  .sd-steps { display: grid; gap: 1rem; counter-reset: none; }
+  .sd-step { border-left: 2px solid var(--border); padding: 4px 0 4px 18px; outline: none; }
+  /* Enhanced (JS) click mode: show one step at a time */
+  .step-diagram.is-enhanced[data-mode="click"] .sd-step { display: none; }
+  .step-diagram.is-enhanced[data-mode="click"] .sd-step.is-current { display: block; border-left-color: var(--accent); }
+  .step-diagram.is-enhanced[data-mode="click"] .sd-steps { min-height: 9rem; }
+  .step-diagram.is-enhanced .sd-step.is-current { border-left-color: var(--accent); }
+  .step-diagram.is-enhanced .sd-step:not(.is-current) { opacity: 0.45; }
+  .step-diagram.is-enhanced[data-mode="click"] .sd-step:not(.is-current) { opacity: 1; }
+  @media (min-width: 1024px) {
+    .step-diagram[data-mode="click"] .sd-grid { grid-template-columns: 1.35fr 1fr; align-items: center; }
+    .step-diagram.is-scroll .sd-grid { grid-template-columns: 1fr 1.25fr; align-items: start; }
+    .step-diagram.is-scroll .sd-stage { position: sticky; top: 88px; order: 2; }
+    .step-diagram.is-scroll .sd-steps { gap: 0; }
+    .step-diagram.is-scroll .sd-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; transition: opacity 300ms var(--ease-out); }
+    .step-diagram.is-scroll .sd-step:last-child { min-height: 50vh; }
+    .step-diagram.is-scroll .sd-controls { display: none; }
+  }
+  [data-depth-min="deeper"] { display: none; }
+  :root[data-depth="deeper"] [data-depth-min="deeper"], :root[data-depth="engineer"] [data-depth-min="deeper"] { display: block; }
+</style>
+
+<script>
+  import { initStepDiagrams } from "~/scripts/step-diagram";
+  initStepDiagrams();
+</script>

@@ -1,5 +1,18 @@
 /** Edge helpers used by the custom Worker entry (src/worker.ts). Pure functions: unit-tested. */
 
+declare const __BUILD_ID__: string | undefined;
+/** Unique per build, so cached HTML from a previous deploy never points at asset hashes that no longer exist. */
+export const BUILD_ID: string = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";
+/** Paths whose SSR HTML is cached at the edge for 5 minutes (they only change when reviews are moderated). */
+export const EDGE_CACHED = new Set(["/", "/reviews"]);
+export const edgeCacheKey = (origin: string, path: string): Request => new Request(`${origin}${path}?__build=${BUILD_ID}`);
+/** Drop cached review-bearing pages in this colo after moderation, so changes appear immediately where the admin is. */
+export async function purgeEdgeCache(origin: string): Promise<void> {
+  const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+  if (!cache) return;
+  await Promise.all([...EDGE_CACHED].map((p) => cache.delete(edgeCacheKey(origin, p))));
+}
+
 export const CSP_HASH_PLACEHOLDER = "__CSP_SCRIPT_HASHES__";
 
 /** If the host is `www.<apex>`, return a 301 to the apex preserving path + query. */

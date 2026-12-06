@@ -1,0 +1,57 @@
+---
+export interface Question { q: string; options: string[]; answer: number; explain: string }
+interface Props { questions: Question[]; id: string }
+const { questions, id } = Astro.props;
+---
+<section class="not-prose my-14" aria-labelledby={`${id}-h`} data-quick-check>
+  <p class="eyebrow">step 6 · check yourself</p>
+  <h2 id={`${id}-h`} class="h2 mt-2">Quick check</h2>
+  <p class="mt-2 text-muted">No scores and no sign-up. Pick an answer to see why it's right or wrong.</p>
+  <div class="mt-6 grid gap-5">
+    {questions.map((qq, qi) => (
+      <fieldset class="qc rounded-2xl border border-border bg-surface p-5 md:p-6" data-answer={qq.answer}>
+        <legend class="sr-only">Question {qi + 1}</legend>
+        <p class="font-semibold" aria-hidden="true"><span class="mr-2 font-mono text-sm text-accent-strong">Q{qi + 1}</span>{qq.q}</p>
+        <p class="sr-only">{qq.q}</p>
+        <div class="mt-4 grid gap-2">
+          {qq.options.map((o, oi) => (
+            <label class="qc-opt">
+              <input type="radio" name={`${id}-q${qi}`} value={oi} class="sr-only" />
+              <span class="qc-mark" aria-hidden="true">{String.fromCharCode(65 + oi)}</span>
+              <span>{o}</span>
+            </label>
+          ))}
+        </div>
+        <p class="qc-feedback mt-4 rounded-xl p-4 text-sm" role="status" aria-live="polite" hidden data-explain={qq.explain}></p>
+      </fieldset>
+    ))}
+  </div>
+</section>
+<style is:global>
+  .qc-opt { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border-strong); cursor: pointer; transition: border-color 150ms, background 150ms; }
+  .qc-opt:hover { border-color: var(--ink); }
+  .qc-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .qc-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); font-family: var(--font-mono); font-size: 0.8rem; flex-shrink: 0; }
+  .qc-opt.is-right { border-color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+  .qc-opt.is-wrong { border-color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent); }
+  .qc-feedback.is-right { background: color-mix(in srgb, var(--success) 12%, transparent); }
+  .qc-feedback.is-wrong { background: color-mix(in srgb, var(--error) 10%, transparent); }
+</style>
+<script>
+  document.querySelectorAll<HTMLFieldSetElement>(".qc").forEach((fs) => {
+    const answer = Number(fs.dataset.answer);
+    const fb = fs.querySelector<HTMLElement>(".qc-feedback")!;
+    fs.addEventListener("change", (e) => {
+      const input = e.target as HTMLInputElement;
+      const pick = Number(input.value);
+      fs.querySelectorAll(".qc-opt").forEach((l, i) => {
+        l.classList.toggle("is-right", i === answer && i === pick);
+        l.classList.toggle("is-wrong", i === pick && i !== answer);
+      });
+      const right = pick === answer;
+      fb.hidden = false;
+      fb.className = `qc-feedback mt-4 rounded-xl p-4 text-sm ${right ? "is-right" : "is-wrong"}`;
+      fb.textContent = (right ? "Correct. " : "Not quite. ") + (fb.dataset.explain ?? "");
+    });
+  });
+</script>

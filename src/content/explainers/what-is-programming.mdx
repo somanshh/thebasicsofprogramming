@@ -1,0 +1,125 @@
+---
+title: "What is programming?"
+slug: what-is-programming
+summary: "Programming is writing a recipe for a chef who is extremely obedient and extremely literal. Here's what that means, from the kitchen all the way down to machine code."
+tenSeconds: "Programming is writing exact, step-by-step instructions that a computer follows in order, without ever guessing what you meant."
+order: 1
+prerequisites: []
+readingMinutes: 9
+publishedAt: 2026-12-07
+updatedAt: 2026-12-07
+---
+import Imagine from "~/components/explainer/Imagine.astro";
+import SeeIt from "~/components/explainer/SeeIt.astro";
+import StepDiagram from "~/components/explainer/StepDiagram.astro";
+import Depth from "~/components/explainer/Depth.astro";
+import RememberThis from "~/components/explainer/RememberThis.astro";
+import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
+import QuickCheck from "~/components/explainer/QuickCheck.astro";
+import RecipeDiagram from "~/components/diagrams/RecipeDiagram.astro";
+
+<Imagine title="A chef who does exactly what you write">
+
+You've hired a new chef to make your morning chai. This chef is amazing. They never get tired, never complain, and they work a million times faster than you.
+
+There's one catch. **They do exactly what is written, and nothing else.**
+
+They don't know what chai is supposed to taste like. They've never seen your kitchen. They can't ask a friend. If your recipe says "add milk" before "boil water", they'll pour milk into an empty, cold pan and move on, perfectly happy.
+
+So you sit down and write the recipe. You're careful. Every step is small. Every step is in the right order. Every amount is exact. "Add some sugar" won't do. *Some* could mean one grain or the whole jar. You write "add 1 teaspoon of sugar".
+
+That recipe is a **program**. The chef is the **computer**. And you, writing instructions so clear that someone with zero common sense can follow them, are **programming**.
+
+</Imagine>
+
+<SeeIt title="Watch the chef read your recipe" intro="Step through it. Use the buttons, or the ← → keys once the diagram is focused. The marker shows which line the chef is running right now.">
+<StepDiagram id="recipe" label="A recipe being followed line by line" steps={[
+  { title: "A program is a list of instructions", text: "This is the whole program: six lines, written down before anything happens. The chef hasn't started yet.", dot: [34, 65] },
+  { title: "Line 1, exactly as written", text: "The chef starts at the top and does precisely what line 1 says. One cup of water goes into the pan. Not a bowl, not two cups.", dot: [34, 91], detail: "A computer runs instructions <b>sequentially</b>: one after another, top to bottom, unless an instruction tells it to jump somewhere else." },
+  { title: "Then line 2, never skipping ahead", text: "Only when line 1 is done does the chef move to line 2. Order matters. Swap lines 1 and 2, and they'd heat an empty pan.", dot: [34, 137], detail: "“Heat <i>until</i> it boils” is a <b>loop</b>: keep doing something while a condition is still false." },
+  { title: "Line 3: tea leaves", text: "One teaspoon of tea leaves, exactly. The water turns brown. So far, so good.", dot: [34, 183] },
+  { title: "Line 4: “some” sugar?", text: "Now the chef is stuck. How much is “some”? A person would guess. A computer can't. An unclear or wrong instruction like this is called a <b>bug</b>.", dot: [34, 229], detail: "Real computers don't freeze politely. A vague instruction usually isn't even allowed: the language rejects it with an <b>error</b>. Or worse, it means something you didn't intend, and the program quietly does the wrong thing." },
+  { title: "Fix the bug: be precise", text: "You change line 4 to “Add 1 tsp of sugar.” Finding the unclear step and rewriting it is called <b>debugging</b>. It's a big part of every programmer's day.", dot: [34, 229] },
+  { title: "Run to the end: chai!", text: "Lines 5 and 6 run in order: milk, boil, strain. Same recipe, same result, every single time. That's the magic of programs.", dot: [34, 321] },
+]}>
+  <RecipeDiagram />
+</StepDiagram>
+</SeeIt>
+
+<Depth title="Go one layer deeper">
+<Fragment slot="simple">
+
+A **program** is a list of instructions. A **computer** follows them in order, exactly as written, at incredible speed.
+
+The computer is powerful but has no common sense. It can't guess what you meant. That's why programming is mostly about being **clear**: breaking a big task ("make chai") into tiny steps so precise that nobody could misunderstand them.
+
+When a step is unclear or wrong, the program does the wrong thing. That's a **bug**. Finding and fixing it is **debugging**.
+
+The good news? You already know how to do this. You've given directions to a lost friend, followed a recipe, and explained a game's rules. Programming is the same skill, just with more precision.
+
+</Fragment>
+<Fragment slot="deeper">
+
+Computers don't understand English, so we write recipes in a **programming language**: Python, C++, Java, JavaScript, and many more. Each one is a small, strict language with exact rules, called its **syntax**, and an exact meaning for every instruction.
+
+Here's the chai recipe in Python:
+
+```python
+water_cups = 1
+heat_until_boiling(water_cups)
+add("tea leaves", teaspoons=1)
+add("sugar", teaspoons=1)     # "some" would never work here
+add("milk", cups=0.5)
+boil(minutes=2)
+strain_into("cup")
+```
+
+But the processor (the chip that actually does the work) doesn't understand Python either. It only understands **machine code**: very simple instructions stored as 0s and 1s. So something has to translate:
+
+- A **compiler** translates your whole program into machine code *before* it runs, like translating a whole cookbook in one go. C, C++, Go and Rust usually work this way.
+- An **interpreter** reads your program and carries it out step by step *while* it runs, like a translator standing next to the chef. Python and JavaScript usually start this way (with clever speed-ups behind the scenes).
+
+Either way, the idea doesn't change. You write precise steps, and they become something the machine can follow.
+
+</Fragment>
+<Fragment slot="engineer">
+
+How does `total = price * 2` become something a CPU can run? Roughly, these stages:
+
+1. **Source code**: plain text in a file.
+2. **Lexing**: the text is split into **tokens**: `total`, `=`, `price`, `*`, `2`. Spaces and comments are thrown away.
+3. **Parsing**: the tokens are checked against the language's grammar and arranged into an **abstract syntax tree (AST)**: an assignment whose value is a multiplication of `price` and `2`. A missing bracket is caught here as a *syntax error*.
+4. **Semantic analysis**: names are resolved and (in typed languages) types are checked. Is `price` defined? Can it be multiplied?
+5. **Code generation**. From here, there are two common paths:
+   - **Ahead-of-time compilation** (C, C++, Rust, Go): the compiler optimises the code and emits **machine code** for a specific CPU, e.g. x86-64 or ARM64. The result is an executable the OS can load directly.
+   - **Bytecode and a virtual machine** (Python, Java, C#): the compiler emits **bytecode** for a virtual machine. CPython's VM interprets bytecode. The JVM and .NET run bytecode too, and their **JIT** (just-in-time) compilers turn hot paths into native machine code while the program runs. JavaScript engines such as V8 also parse to an AST, produce bytecode, and JIT-compile hot functions.
+
+You can see Python's bytecode yourself:
+
+```python
+import dis
+dis.dis("total = price * 2")
+# LOAD_NAME price · LOAD_CONST 2 · BINARY_OP (*) · STORE_NAME total
+# (exact opcodes vary by Python version)
+```
+
+At the very bottom, each machine instruction is a binary pattern that the CPU fetches, decodes and executes. A program is a precise recipe at every layer. Only the language of the recipe changes.
+
+</Fragment>
+</Depth>
+
+<RememberThis text="A computer does exactly what you say, not what you mean. Programming is learning to say exactly what you mean." />
+
+<YouveMetIt items={[
+  { title: "A recipe", text: "Ingredients, steps in order, exact amounts. Change the order and you get a different dish." },
+  { title: "Giving directions", text: "“Second left after the chai stall, then straight till the temple” is a program for a lost friend." },
+  { title: "Your phone's alarm", text: "“If it's a weekday and the time is 7:00, ring.” Someone wrote that rule as code." },
+  { title: "Cricket's DRS", text: "Ball-tracking software follows a precise set of steps to predict whether the ball would hit the stumps." },
+  { title: "A washing machine", text: "Fill, wash, rinse, spin: a fixed sequence, with timers and conditions, run by a tiny computer inside." },
+]} />
+
+<QuickCheck id="qc" questions={[
+  { q: "Your recipe says “add milk”, then “boil water”. What does a computer do?", options: ["Swaps them, because water should boil first", "Adds milk first, exactly as written", "Stops and asks what you meant"], answer: 1, explain: "Computers follow instructions in order, exactly as written. Fixing the order is your job, not theirs." },
+  { q: "Which instruction has a bug in it, for a perfectly literal computer?", options: ["Add 2 teaspoons of sugar", "Heat for 3 minutes", "Add a little salt"], answer: 2, explain: "“A little” isn't precise. A computer needs an exact amount, so this step is ambiguous. That's a bug." },
+  { q: "What does a compiler do?", options: ["Translates your program into machine code before it runs", "Finds the fastest route for internet packets", "Stores your files on the disk"], answer: 0, explain: "A compiler translates human-readable source code into machine code (or bytecode) that the machine can run." },
+]} />

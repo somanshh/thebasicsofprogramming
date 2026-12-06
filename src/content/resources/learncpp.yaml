@@ -1,0 +1,8 @@
+title: "Learn C++"
+url: "https://www.learncpp.com/"
+provider: "learncpp.com"
+group: "Go deeper"
+free: true
+order: 12
+why: "A thorough, regularly updated, free C++ tutorial that explains the why, not just the syntax."
+forWhom: "Students learning C++ for college or competitive programming."

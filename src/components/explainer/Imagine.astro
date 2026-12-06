@@ -1,0 +1,9 @@
+---
+interface Props { title?: string }
+const { title = "Imagine this" } = Astro.props;
+---
+<section class="imagine not-prose my-12" aria-labelledby="imagine-h">
+  <p class="eyebrow">step 1 · the analogy</p>
+  <h2 id="imagine-h" class="h2 mt-2">{title}</h2>
+  <div class="prose-tb mt-5 border-l-2 border-accent pl-5 text-[1.0625rem]"><slot /></div>
+</section>

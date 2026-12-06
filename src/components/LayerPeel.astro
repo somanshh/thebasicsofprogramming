@@ -1,0 +1,108 @@
+---
+const layers = [
+  { k: "ui", label: "what you see", line: "A button: pixels arranged to look pressable.", color: "#F59E0B" },
+  { k: "js", label: "JavaScript", line: "Code that decides what a click should do.", color: "#A855F7" },
+  { k: "net", label: "the network", line: "Your request, in packets, crossing the internet.", color: "#3B82F6" },
+  { k: "api", label: "the API", line: "A server's front door that checks and answers.", color: "#14B8A6" },
+  { k: "db", label: "the database", line: "An organised store that finds your data fast.", color: "#22C55E" },
+  { k: "cpu", label: "the CPU", line: "A chip running billions of tiny steps a second.", color: "#EF4444" },
+  { k: "bits", label: "0s and 1s", line: "Switches, on or off. Everything rests on this.", color: "#64748B" },
+];
+---
+<div class="peel" data-peel role="group" aria-label="Layer peel: what's underneath a button">
+  <ol class="peel-stack">
+    {layers.map((l, i) => (
+      <li class="peel-row" style={`--i:${i};z-index:${20 - i}`} data-row={i}>
+        {i === 0 ? (
+          <button type="button" class="peel-btn" data-peel-trigger aria-label="Click me: peel the layers">Click me</button>
+        ) : (
+          <span class="peel-slab" style={`--c:${l.color}`}>{l.k === "bits" ? "01001011" : ""}</span>
+        )}
+        <span class="peel-text">
+          <span class="peel-label" style={`--c:${l.color}`}>{l.label}</span>
+          <span class="peel-line">{l.line}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+  <div class="peel-controls">
+    <button type="button" class="btn btn-secondary btn-sm" data-peel-next>Peel a layer ↓</button>
+    <p class="peel-status font-mono text-xs text-subtle" aria-live="polite" data-peel-status></p>
+  </div>
+</div>
+<style is:global>
+  .peel { --gap: 66px; --lab: 1; position: relative; }
+  .peel-stack { position: relative; height: calc(6 * 66px + 64px); }
+  .peel-row { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 16px;
+    transform: translate(calc(var(--i) * var(--shift, 0px)), calc(var(--i) * var(--gap)));
+    transition: transform 520ms cubic-bezier(.2,.8,.2,1); }
+  .peel-btn, .peel-slab { flex: 0 0 auto; width: min(42%, 200px); height: 52px; border-radius: 14px; }
+  .peel-btn { background: linear-gradient(180deg, #FBBF24, #F59E0B); color: #0B0B0F; font-weight: 600; font-size: 1rem;
+    box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6); cursor: pointer; transition: transform 150ms; }
+  .peel-btn:active { transform: translateY(2px); }
+  .peel-slab { background: var(--c); box-shadow: 0 1px 0 rgb(255 255 255 / .25) inset, 0 8px 18px -12px rgb(0 0 0 / .5);
+    font-family: var(--font-mono); font-size: 0.8rem; color: #FAFAF7; display: grid; place-items: center; letter-spacing: 0.25em; }
+  .peel-text { display: grid; gap: 2px; min-width: 0; opacity: var(--lab); transition: opacity 320ms ease-out; }
+  .peel-label { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+  .peel-label::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--c); }
+  .peel-line { font-size: 0.875rem; color: var(--muted); line-height: 1.35; }
+  .peel-row.is-hi .peel-slab, .peel-row.is-hi .peel-btn { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .peel-controls { display: none; margin-top: 16px; align-items: center; gap: 12px; }
+  /* Enhanced + motion allowed: start collapsed */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .peel:not(.is-open) { --gap: 7px; --lab: 0; --shift: 5px; }
+    .js .peel .peel-controls { display: flex; }
+    .js .peel.is-scroll .peel-controls { display: none; }
+    .js .peel.is-scroll .peel-row { transition: none; }
+    .js .peel.is-scroll .peel-text { transition: none; }
+  }
+  @media (max-width: 480px) { .peel-line { font-size: 0.8rem; } .peel-btn, .peel-slab { width: 40%; height: 48px; } .peel-stack { height: calc(6 * 66px + 56px); } }
+</style>
+<script>
+  const peel = document.querySelector<HTMLElement>("[data-peel]");
+  const motionOk = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  if (peel && motionOk) {
+    const rows = [...peel.querySelectorAll<HTMLElement>("[data-row]")];
+    const status = peel.querySelector<HTMLElement>("[data-peel-status]")!;
+    const next = peel.querySelector<HTMLButtonElement>("[data-peel-next]")!;
+    const desktop = window.matchMedia("(min-width: 1024px)").matches;
+    let step = 0; // 0 collapsed · 1..7 open with highlight · 8 reassembled
+    const hi = (k: number) => rows.forEach((r, i) => r.classList.toggle("is-hi", i === k));
+    const render = () => {
+      if (step >= 1 && step <= 7) {
+        peel.classList.add("is-open"); hi(step - 1);
+        const label = rows[step - 1]!.querySelector(".peel-label")!.textContent;
+        status.textContent = `Layer ${step} of 7: ${label}`;
+        next.textContent = step === 7 ? "Reassemble ↑" : "Peel a layer ↓";
+      } else {
+        peel.classList.remove("is-open"); hi(-1);
+        status.textContent = step === 8 ? "Reassembled: layers on top of 0s and 1s." : "";
+        next.textContent = step === 8 ? "Peel again ↓" : "Peel a layer ↓";
+      }
+    };
+    const advance = () => { step = step >= 8 ? 1 : step + 1; render(); };
+    next.addEventListener("click", advance);
+    peel.querySelector("[data-peel-trigger]")!.addEventListener("click", () => { if (step === 0 || step === 8) { step = 1; render(); } else advance(); });
+
+    if (desktop) {
+      const section = peel.closest<HTMLElement>("[data-hero]");
+      Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+        gsap.registerPlugin(ScrollTrigger);
+        peel.classList.add("is-scroll");
+        const st = { e: 0, h: -1 };
+        const apply = () => {
+          peel.style.setProperty("--gap", `${7 + st.e * 59}px`);
+          peel.style.setProperty("--shift", `${5 * (1 - st.e)}px`);
+          peel.style.setProperty("--lab", String(Math.max(0, st.e * 1.4 - 0.4)));
+          hi(st.e > 0.95 ? Math.floor(st.h) : -1);
+        };
+        apply();
+        const tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: apply });
+        tl.to(st, { e: 1, duration: 1, ease: "power2.inOut" })
+          .to(st, { h: 6.99, duration: 2 }, ">")
+          .to(st, { e: 0, h: -1, duration: 0.8, ease: "power2.inOut" }, ">");
+        ScrollTrigger.create({ trigger: section, start: "top 64px", end: "+=140%", pin: true, scrub: 0.5, animation: tl, anticipatePin: 1 });
+      });
+    }
+  }
+</script>

@@ -1,7 +1,130 @@
 ---
 import Base from "~/layouts/Base.astro";
-export const prerender = true;
+import LayerPeel from "~/components/LayerPeel.astro";
+import ExplainerCard from "~/components/ExplainerCard.astro";
+import ReviewCard from "~/components/ReviewCard.astro";
+import Avatar from "~/components/Avatar.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { getCollection } from "astro:content";
+import { SERVICES, formatInr } from "~/config/services";
+import { SITE } from "~/config/site";
+import { countApprovedReviews, getFeaturedReviews, getDb } from "~/lib/db";
+import { showReviews } from "~/lib/stats";
+export const prerender = false;
+
+const db = getDb(Astro.locals.runtime.env.DB);
+const approved = await countApprovedReviews(db);
+const reviewsOn = showReviews(approved);
+const reviews = reviewsOn ? await getFeaturedReviews(db, 3) : [];
+const explainers = (await getCollection("explainers", (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const videos = await getCollection("videos");
+const teaser = SERVICES.filter((s) => s.bookable).slice(0, 3);
+const how = [
+  { n: "01", t: "Start with life", d: "Every idea begins as something you already know: a chai stall, a recipe, a post office." },
+  { n: "02", t: "See it work", d: "Step through a live diagram until you can picture what's happening, one move at a time." },
+  { n: "03", t: "Go one layer down", d: "When it's clear, peel back the next layer. Simple, then Deeper, then Engineer." },
+];
 ---
-<Base title="Home">
-  <section class="container-x section"><p class="eyebrow">shell check</p><h1 class="h-display mt-3">Everything in tech is layers on top of 0s and 1s.</h1></section>
+<Base description="Learn programming from the ground up. Free interactive explainers that start from real life and peel tech down to the 0s and 1s, plus affordable one-on-one mentorship." showReviews={reviewsOn}>
+  <section class="hero container-x pt-12 pb-16 md:pt-20 lg:min-h-[calc(100svh-64px)]" data-hero>
+    <div class="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+      <div>
+        <a href={SITE.founderPath} class="hero-chip"><span>👋 Meet your teacher</span><Icon name="arrow-right" size={14} /></a>
+        <h1 class="h-display mt-6 max-w-[16ch]">Everything in tech is layers on top of 0s and 1s.</h1>
+        <p class="lede mt-5 max-w-[46ch]">We peel them, one at a time. Start from something you already know, and keep going until nothing looks like magic.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/learn" class="btn btn-primary">Start learning <Icon name="arrow-right" size={16} /></a>
+          <a href="/mentorship" class="btn btn-secondary">Book a session</a>
+        </div>
+      </div>
+      <LayerPeel />
+    </div>
+  </section>
+
+  <section class="section border-t border-border" aria-labelledby="how-h">
+    <div class="container-x">
+      <p class="eyebrow">how we teach</p>
+      <h2 id="how-h" class="h2 mt-3 max-w-[22ch]">Basics first. Analogy first. Then one layer at a time.</h2>
+      <ol class="mt-10 grid gap-6 md:grid-cols-3">
+        {how.map((s) => (
+          <li class="card p-6">
+            <span class="font-mono text-sm text-accent">{s.n}</span>
+            <h3 class="h3 mt-3">{s.t}</h3>
+            <p class="mt-2 text-muted">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section bg-surface-2/50 border-y border-border" aria-labelledby="ex-h">
+    <div class="container-x">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow">free explainers</p>
+          <h2 id="ex-h" class="h2 mt-3">Start here.</h2>
+        </div>
+        <a href="/learn" class="btn btn-ghost">All of Learn <Icon name="arrow-right" size={16} /></a>
+      </div>
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {explainers.slice(0, 2).map((e) => <ExplainerCard entry={e} />)}
+      </div>
+    </div>
+  </section>
+
+  {reviewsOn && (
+    <section class="section" aria-labelledby="stories-h">
+      <div class="container-x">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div><p class="eyebrow">student stories</p><h2 id="stories-h" class="h2 mt-3">In their own words.</h2></div>
+          <a href="/reviews" class="btn btn-ghost">All {approved} stories <Icon name="arrow-right" size={16} /></a>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">{reviews.map((r) => <ReviewCard review={r} compact />)}</div>
+      </div>
+    </section>
+  )}
+
+  {videos.length > 0 && (
+    <section class="section" aria-labelledby="vid-h">
+      <div class="container-x"><p class="eyebrow">latest videos</p><h2 id="vid-h" class="h2 mt-3">Watch</h2></div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="mentor-h">
+    <div class="container-x">
+      <p class="eyebrow">mentorship</p>
+      <h2 id="mentor-h" class="h2 mt-3 max-w-[24ch]">Stuck on something? Learn it one-on-one.</h2>
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {teaser.map((s) => (
+          <a href={`/mentorship#${s.slug}`} class="card card-link flex flex-col p-6">
+            <h3 class="h3">{s.title}</h3>
+            <p class="mt-2 flex-1 text-muted">{s.short}</p>
+            <p class="mt-6 font-mono text-lg font-semibold">{s.priceInr ? formatInr(s.priceInr) : "Quote"}<span class="text-sm font-normal text-subtle"> {s.unit}</span></p>
+          </a>
+        ))}
+      </div>
+      <p class="mt-6 flex items-start gap-2 text-sm text-muted"><Icon name="heart" size={16} class="mt-0.5 text-accent" />Prices are on a sliding scale. Pay what you can, and ask for a free seat if you need one.</p>
+    </div>
+  </section>
+
+  <section class="section pt-0" aria-label="Who teaches here">
+    <div class="container-x">
+      <div class="flex flex-col items-start gap-6 rounded-3xl border border-border bg-surface p-6 md:flex-row md:items-center md:p-10">
+        <Avatar size={192} display={72} />
+        <p class="flex-1 text-step-1 leading-snug tracking-tight">Taught by Somansh, a software engineer building AI agents, who has taught 50+ students worldwide since 2023.</p>
+        <a href={SITE.founderPath} class="btn btn-secondary">Meet Somansh <Icon name="arrow-up-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
 </Base>
+<style>
+  .hero-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+    font-size: 0.875rem; font-weight: 500; color: var(--ink); background: var(--surface); isolation: isolate; }
+  .hero-chip::before { content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: inherit;
+    background: conic-gradient(from var(--a, 0deg), #F59E0B, #FDBA74, #EA580C, #F59E0B); }
+  .hero-chip::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--surface); }
+  .hero-chip:hover { color: var(--accent-ink, var(--ink)); }
+  @property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @media (prefers-reduced-motion: no-preference) { .hero-chip::before { animation: chip-spin 4s linear infinite; } }
+  @keyframes chip-spin { to { --a: 360deg; } }
+</style>

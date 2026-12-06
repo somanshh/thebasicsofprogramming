@@ -1,0 +1,12 @@
+---
+import { getCollection, render } from "astro:content";
+import Explainer from "~/layouts/Explainer.astro";
+export const prerender = true;
+export async function getStaticPaths() {
+  const all = (await getCollection("explainers", (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({ params: { slug: entry.data.slug }, props: { entry, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+---
+<Explainer entry={entry} prev={prev} next={next}><Content /></Explainer>

@@ -1,0 +1,84 @@
+---
+import Base from "./Base.astro";
+import TenSeconds from "~/components/explainer/TenSeconds.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { SITE } from "~/config/site";
+import type { CollectionEntry } from "astro:content";
+
+interface Props { entry: CollectionEntry<"explainers">; prev?: CollectionEntry<"explainers">; next?: CollectionEntry<"explainers"> }
+const { entry, prev, next } = Astro.props;
+const d = entry.data;
+const url = `${SITE.productionUrl}/learn/explainers/${d.slug}`;
+const fmt = (x: Date) => x.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const article = {
+  "@context": "https://schema.org", "@type": "Article", headline: d.title, description: d.summary,
+  datePublished: d.publishedAt.toISOString(), dateModified: d.updatedAt.toISOString(),
+  author: { "@type": "Person", name: "Somansh", url: `${SITE.productionUrl}/about#founder` },
+  publisher: { "@id": `${SITE.productionUrl}/#org` }, mainEntityOfPage: url, image: `${SITE.productionUrl}/og/default.png`,
+  isAccessibleForFree: true, inLanguage: "en",
+};
+const crumbs = {
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE.productionUrl },
+    { "@type": "ListItem", position: 2, name: "Learn", item: `${SITE.productionUrl}/learn` },
+    { "@type": "ListItem", position: 3, name: d.title, item: url },
+  ],
+};
+const toc = [
+  ["#imagine-h", "The analogy"], ["#seeit-h", "See it"], ["#depth-h", "Go deeper"], ["#remember", "Remember this"], ["#met-h", "In the wild"], ["#qc-h", "Quick check"],
+];
+---
+<Base title={d.title} description={d.summary} ogType="article" jsonLd={[article, crumbs]}>
+  <article class="container-x pb-20 pt-10 md:pt-16" data-explainer={d.slug}>
+    <nav aria-label="Breadcrumb" class="font-mono text-xs text-subtle">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a href="/" class="hover:text-ink">home</a></li><li aria-hidden="true">/</li>
+        <li><a href="/learn" class="hover:text-ink">learn</a></li><li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-muted">{d.slug}</li>
+      </ol>
+    </nav>
+    <header class="mt-6 max-w-[48rem]">
+      <p class="eyebrow">{d.flagship ? "flagship explainer" : `explainer ${String(d.order).padStart(2, "0")}`}</p>
+      <h1 class="h-display mt-3">{d.title}</h1>
+      <p class="lede mt-5">{d.summary}</p>
+      <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-subtle">
+        <span class="inline-flex items-center gap-1.5"><Icon name="clock" size={14} />{d.readingMinutes} min read</span>
+        <span>Updated <time datetime={d.updatedAt.toISOString().slice(0, 10)}>{fmt(d.updatedAt)}</time></span>
+        <span>by <a href={SITE.founderPath} class="underline underline-offset-2 hover:text-ink">Somansh</a></span>
+      </p>
+    </header>
+    <div class="max-w-[48rem]">
+      <TenSeconds text={d.tenSeconds} />
+      <nav aria-label="On this page" class="-mt-4 mb-6">
+        <ul class="flex flex-wrap gap-2">{toc.map(([h, l]) => <li><a href={h} class="chip hover:text-ink">{l}</a></li>)}</ul>
+      </nav>
+    </div>
+    <div class="explainer-body"><slot /></div>
+    <footer class="mt-20 grid gap-5 border-t border-border pt-10">
+      {next ? (
+        <a href={`/learn/explainers/${next.data.slug}`} class="card card-link group flex flex-col gap-2 p-6 md:p-8">
+          <span class="eyebrow">next on the roadmap</span>
+          <span class="h3">{next.data.title}</span>
+          <span class="text-muted">{next.data.tenSeconds}</span>
+          <span class="mt-2 inline-flex items-center gap-2 font-medium text-accent-strong">Keep going <Icon name="arrow-right" size={18} /></span>
+        </a>
+      ) : (
+        <div class="card flex flex-col gap-2 p-6 md:p-8">
+          <span class="eyebrow">next on the roadmap</span>
+          <span class="h3">How 0s and 1s become everything</span>
+          <span class="text-muted">Switches, bits, bytes, letters and colours. Coming soon to the library.</span>
+          <a href="/learn" class="mt-2 inline-flex items-center gap-2 font-medium text-accent-strong">Back to all explainers <Icon name="arrow-right" size={18} /></a>
+        </div>
+      )}
+      <nav aria-label="Explainer navigation" class="flex flex-wrap justify-between gap-3 text-sm">
+        {prev ? <a href={`/learn/explainers/${prev.data.slug}`} class="btn btn-ghost"><Icon name="arrow-left" size={16} />{prev.data.title}</a> : <span />}
+        <a href="/mentorship" class="btn btn-ghost">Stuck on something? Book a session <Icon name="arrow-right" size={16} /></a>
+      </nav>
+    </footer>
+  </article>
+</Base>
+<style is:global>
+  .explainer-body > .prose-tb, .explainer-body > section, .explainer-body > aside { max-width: 48rem; }
+  .explainer-body > section.wide { max-width: none; }
+</style>

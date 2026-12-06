@@ -1,0 +1,8 @@
+title: "VisuAlgo"
+url: "https://visualgo.net/en"
+provider: "National University of Singapore"
+group: "Go deeper"
+free: true
+order: 11
+why: "Step-by-step animations of data structures and algorithms. You can watch a sort or a tree operation happen."
+forWhom: "DSA learners who need to see an algorithm to understand it."

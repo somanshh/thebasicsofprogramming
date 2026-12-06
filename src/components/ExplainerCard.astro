@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Icon from "./ui/Icon.astro";
+interface Props { entry: CollectionEntry<"explainers">; headingLevel?: "h2" | "h3" }
+const { entry, headingLevel = "h3" } = Astro.props;
+const d = entry.data;
+const H = headingLevel;
+const palette = ["#F59E0B", "#A855F7", "#3B82F6", "#14B8A6", "#22C55E", "#EF4444", "#64748B"];
+---
+<a href={`/learn/explainers/${d.slug}`} class="card card-link group flex h-full flex-col overflow-hidden">
+  <div class="relative h-28 overflow-hidden border-b border-border bg-surface-2" aria-hidden="true">
+    <div class:list={["absolute inset-x-6 bottom-4 grid", d.flagship ? "gap-1" : "gap-1.5"]}>
+      {palette.slice(0, d.flagship ? 7 : 3).map((c, i) => (
+        <span class:list={["block rounded-full transition-transform duration-300 group-hover:translate-x-1", d.flagship ? "h-1.5" : "h-2.5"]} style={`background:${c};width:${92 - i * 9}%;margin-left:${i * 2}%;opacity:${1 - i * 0.07};transition-delay:${i * 30}ms`}></span>
+      ))}
+    </div>
+    <span class="absolute left-6 top-4 font-mono text-xs text-subtle">{d.flagship ? "flagship" : `explainer ${String(d.order).padStart(2, "0")}`}</span>
+  </div>
+  <div class="flex flex-1 flex-col p-6">
+    <H class="h3">{d.title}</H>
+    <p class="mt-3 flex-1 text-muted"><span class="font-mono text-xs uppercase tracking-wider text-accent-strong">In 10 seconds · </span>{d.tenSeconds}</p>
+    <p class="mt-5 flex items-center justify-between font-mono text-xs text-subtle">
+      <span>{d.readingMinutes} min · updated {d.updatedAt.toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}</span>
+      <Icon name="arrow-right" size={18} class="text-accent-strong transition-transform group-hover:translate-x-1" />
+    </p>
+  </div>
+</a>

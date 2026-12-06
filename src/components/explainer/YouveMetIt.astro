@@ -1,0 +1,17 @@
+---
+interface Props { items: { title: string; text: string }[] }
+const { items } = Astro.props;
+---
+<section class="not-prose my-14" aria-labelledby="met-h">
+  <p class="eyebrow">step 5 · spot it in the wild</p>
+  <h2 id="met-h" class="h2 mt-2">You've already met it.</h2>
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+    {items.map((it, i) => (
+      <li class="rounded-2xl border border-border bg-surface p-5">
+        <p class="font-mono text-xs text-accent-strong">{String(i + 1).padStart(2, "0")}</p>
+        <h3 class="mt-1 font-semibold">{it.title}</h3>
+        <p class="mt-1 text-sm text-muted">{it.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>
