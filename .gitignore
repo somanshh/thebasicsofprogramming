@@ -1,0 +1,16 @@
+# secrets
+.env*
+.dev.vars*
+*.local.*
+backup*.sql*
+# build / deps
+node_modules
+dist
+.wrangler
+.astro
+# tooling
+test-results
+playwright-report
+.lighthouseci
+coverage
+.DS_Store
