@@ -132,7 +132,7 @@ const formats = [["one_on_one", "1:1"], ["group", "Group"], ["workshop", "Worksh
 <script>
   import "~/scripts/forms";
   const form = document.getElementById("story-form") as HTMLFormElement;
-  const sel = (s: string) => form.querySelector<HTMLSelectElement>(s)!;
+  const sel = (s: string) => (form.querySelector(s) as unknown as HTMLSelectElement);
   const now = new Date();
   const ym = `${now.getFullYear()}`;
   sel('[data-year="to"]').value = ym; sel('[data-year="from"]').value = ym;
@@ -143,7 +143,7 @@ const formats = [["one_on_one", "1:1"], ["group", "Group"], ["workshop", "Worksh
     const to = form.querySelector('[name="taughtTo"]') as HTMLInputElement;
     to.value = `${sel('[data-year="to"]').value}-${sel('[data-month="to"]').value}`;
     to.disabled = ongoing.checked;
-    form.querySelectorAll<HTMLSelectElement>("[data-to-group] select").forEach((s) => (s.disabled = ongoing.checked));
+    (form.querySelectorAll("[data-to-group] select") as unknown as NodeListOf<HTMLSelectElement>).forEach((s) => (s.disabled = ongoing.checked));
     const other = form.querySelector<HTMLInputElement>('[name="topics"][value="Other"]')!;
     const otherBox = form.querySelector<HTMLElement>("[data-other]")!;
     otherBox.hidden = !other.checked;

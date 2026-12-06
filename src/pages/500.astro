@@ -1,0 +1,16 @@
+---
+import Base from "~/layouts/Base.astro";
+import Icon from "~/components/ui/Icon.astro";
+export const prerender = true;
+---
+<Base title="Something went wrong" noindex>
+  <section class="container-x grid min-h-[70svh] content-center py-16">
+    <p class="eyebrow">500</p>
+    <h1 class="h-display mt-3 max-w-[16ch]">Something broke on our side.</h1>
+    <p class="lede mt-5 max-w-[48ch]">It's not you. Please try again in a moment. If it keeps happening, let us know and we'll fix it.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/" class="btn btn-primary">Back home</a>
+      <a href="/contact" class="btn btn-secondary">Tell us <Icon name="arrow-right" size={16} /></a>
+    </div>
+  </section>
+</Base>

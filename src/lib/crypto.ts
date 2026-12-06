@@ -37,7 +37,7 @@ export async function hmacSign(secret: string, data: string): Promise<string> {
 
 export async function hmacVerify(secret: string, data: string, sig: string): Promise<boolean> {
   try {
-    return await crypto.subtle.verify("HMAC", await hmacKey(secret), b64urlDecode(sig), enc.encode(data));
+    return await crypto.subtle.verify("HMAC", await hmacKey(secret), b64urlDecode(sig) as Uint8Array<ArrayBuffer>, enc.encode(data));
   } catch {
     return false;
   }

@@ -16,13 +16,13 @@ document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
 });
 
 const menu = document.getElementById("mobile-menu") as HTMLDialogElement | null;
-const opener = document.querySelector<HTMLButtonElement>("[data-menu-open]");
-if (menu && opener) {
-  opener.addEventListener("click", () => menu.showModal());
+const menuOpener = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+if (menu && menuOpener) {
+  menuOpener.addEventListener("click", () => menu.showModal());
   menu.querySelector("[data-menu-close]")?.addEventListener("click", () => menu.close());
   menu.addEventListener("click", (e) => { if (e.target === menu) menu.close(); });
   menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.close()));
-  menu.addEventListener("close", () => opener.focus());
+  menu.addEventListener("close", () => menuOpener.focus());
 }
 
 // Reviews link on prerendered pages: reveal only when ≥ threshold approved reviews exist.
@@ -30,7 +30,8 @@ const auto = document.querySelectorAll<HTMLElement>('[data-reviews-nav="auto"]')
 if (auto.length) {
   fetch("/api/public/stats", { headers: { accept: "application/json" } })
     .then((r) => (r.ok ? r.json() : null))
-    .then((d: { approvedReviews?: number; threshold?: number } | null) => {
+    .then((raw: unknown) => {
+      const d = raw as { approvedReviews?: number; threshold?: number } | null;
       if (d && typeof d.approvedReviews === "number" && d.approvedReviews >= (d.threshold ?? 3)) {
         auto.forEach((el) => (el.hidden = false));
       }

@@ -192,7 +192,7 @@ const faqs = [
   import "~/scripts/forms";
   const form = document.getElementById("request-form") as HTMLFormElement | null;
   if (form) {
-    const service = form.querySelector<HTMLSelectElement>("#f-service")!;
+    const service = (form.querySelector("#f-service") as unknown as HTMLSelectElement);
     const amount = form.querySelector<HTMLInputElement>("#f-amount")!;
     const amountHint = form.querySelector<HTMLElement>("#f-amount-hint");
     const tierGroup = form.querySelector<HTMLElement>("[data-tier-group]")!;

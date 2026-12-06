@@ -36,7 +36,8 @@ export default defineConfig({
   },
   prefetch: { prefetchAll: false, defaultStrategy: "hover" },
   vite: {
-    plugins: [tailwindcss()],
+    // @tailwindcss/vite is typed against a newer Vite than Astro 5 bundles; runtime-compatible.
+    plugins: [/** @type {any} */ (tailwindcss())],
     // Never inline processed scripts: every inline script must be hashable for the CSP (scripts/postbuild.mjs).
     build: { assetsInlineLimit: 0 },
     define: { "import.meta.env.PUBLIC_TBOP_ENV": JSON.stringify(TBOP_ENV), __BUILD_ID__: JSON.stringify(process.env.GITHUB_SHA?.slice(0, 12) || Date.now().toString(36)) },

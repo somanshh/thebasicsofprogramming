@@ -1,0 +1,32 @@
+---
+import Base from "~/layouts/Base.astro";
+import Icon from "~/components/ui/Icon.astro";
+export const prerender = true;
+const layers = ["#F59E0B", "#A855F7", "#3B82F6", null, "#22C55E", "#EF4444", "#64748B"];
+---
+<Base title="Page not found" description="This layer is missing." noindex>
+  <section class="container-x grid min-h-[70svh] items-center gap-12 py-16 md:grid-cols-[1fr_auto]">
+    <div>
+      <p class="eyebrow">404</p>
+      <h1 class="h-display mt-3 max-w-[14ch]">This layer is missing.</h1>
+      <p class="lede mt-5 max-w-[46ch]">The page you're looking for isn't here. It may have moved, or the link may have a typo.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/learn" class="btn btn-primary">Go to Learn <Icon name="arrow-right" size={16} /></a>
+        <a href="/" class="btn btn-secondary">Back home</a>
+      </div>
+    </div>
+    <div class="nf-stack grid w-56 gap-2" aria-hidden="true">
+      {layers.map((c, i) => c
+        ? <span class="nf-l block h-7 rounded-lg" style={`background:${c};--i:${i}`}></span>
+        : <span class="nf-gap block h-7 rounded-lg border-2 border-dashed border-border-strong" style={`--i:${i}`}></span>)}
+    </div>
+  </section>
+</Base>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-l { animation: nf-bob 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 120ms); }
+    .nf-gap { animation: nf-blink 1.6s steps(2, jump-none) infinite; }
+  }
+  @keyframes nf-bob { 50% { transform: translateX(6px); } }
+  @keyframes nf-blink { 50% { opacity: 0.35; } }
+</style>

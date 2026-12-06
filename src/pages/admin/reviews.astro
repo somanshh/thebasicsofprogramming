@@ -1,0 +1,41 @@
+---
+import Admin from "~/layouts/Admin.astro";
+import ReviewCard from "~/components/ReviewCard.astro";
+import { getDb, schema, eq, desc, toPublicReview } from "~/lib/db";
+export const prerender = false;
+const tabs = ["pending", "approved", "hidden"] as const;
+type Tab = (typeof tabs)[number];
+const q = Astro.url.searchParams.get("status");
+const status: Tab = tabs.includes(q as Tab) ? (q as Tab) : "pending";
+const db = getDb(Astro.locals.runtime.env.DB);
+const t = schema.testimonials;
+const rows = await db.select().from(t).where(eq(t.status, status)).orderBy(desc(t.featured), desc(t.createdAt)).limit(200);
+const act = (id: number, a: string) => `/api/admin/testimonials/${id}/${a}`;
+---
+<Admin title="Reviews" active="reviews">
+  <h1 class="h2">Reviews</h1>
+  <nav class="mt-6 flex gap-2" aria-label="Review status">
+    {tabs.map((s) => <a href={`/admin/reviews?status=${s}`} aria-current={s === status ? "page" : undefined} class:list={["chip capitalize", s === status && "!border-accent !bg-accent-soft !text-accent-strong"]}>{s}</a>)}
+  </nav>
+  <p class="mt-3 text-sm text-error" data-admin-status role="status" aria-live="polite"></p>
+  {rows.length === 0 && <p class="mt-8 text-muted">Nothing {status} right now.</p>}
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    {rows.map((r) => (
+      <article class="grid gap-3 rounded-2xl border border-border bg-surface-2/50 p-4" data-review-id={r.id}>
+        <ReviewCard review={toPublicReview(r)} />
+        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-muted">
+          <dt>Name</dt><dd>{r.fullName} ({r.displayPref === "full" ? "full name shown" : "first name + initial"})</dd>
+          <dt>Email</dt><dd><a class="underline" href={`mailto:${r.email}`}>{r.email}</a></dd>
+          <dt>Submitted</dt><dd class="font-mono">{r.createdAt.slice(0, 16).replace("T", " ")}</dd>
+          {r.featured === 1 && <><dt>Featured</dt><dd>yes</dd></>}
+        </dl>
+        <div class="flex flex-wrap gap-2">
+          {r.status !== "approved" && <button type="button" class="btn btn-primary btn-sm" data-act={act(r.id, "approve")}>Approve</button>}
+          {r.status !== "hidden" && <button type="button" class="btn btn-secondary btn-sm" data-act={act(r.id, "hide")}>Hide</button>}
+          {r.status === "approved" && (r.featured ? <button type="button" class="btn btn-ghost btn-sm" data-act={act(r.id, "unfeature")}>Unfeature</button> : <button type="button" class="btn btn-ghost btn-sm" data-act={act(r.id, "feature")}>Feature on home</button>)}
+          {r.status === "hidden" && <button type="button" class="btn btn-ghost btn-sm" data-act={act(r.id, "pending")}>Back to pending</button>}
+        </div>
+      </article>
+    ))}
+  </div>
+</Admin>

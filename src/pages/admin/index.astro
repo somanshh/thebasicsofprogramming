@@ -1,0 +1,49 @@
+---
+import Admin from "~/layouts/Admin.astro";
+import { getDb, schema, count, eq, desc } from "~/lib/db";
+import { REVIEWS_THRESHOLD } from "~/config/site";
+export const prerender = false;
+const db = getDb(Astro.locals.runtime.env.DB);
+const t = schema.testimonials, m = schema.contactMessages;
+const [[pending], [approved], [newMsgs], recentReviews, recentMsgs] = await Promise.all([
+  db.select({ n: count() }).from(t).where(eq(t.status, "pending")),
+  db.select({ n: count() }).from(t).where(eq(t.status, "approved")),
+  db.select({ n: count() }).from(m).where(eq(m.status, "new")),
+  db.select({ id: t.id, name: t.fullName, status: t.status, at: t.createdAt }).from(t).orderBy(desc(t.createdAt)).limit(5),
+  db.select({ id: m.id, name: m.name, subject: m.subject, status: m.status, at: m.createdAt }).from(m).orderBy(desc(m.createdAt)).limit(5),
+]);
+const stats = [
+  { label: "Pending reviews", n: pending?.n ?? 0, href: "/admin/reviews?status=pending" },
+  { label: "Approved reviews", n: approved?.n ?? 0, href: "/admin/reviews?status=approved", note: (approved?.n ?? 0) >= REVIEWS_THRESHOLD ? "Reviews are live on the site" : `Reviews go live at ${REVIEWS_THRESHOLD}` },
+  { label: "New messages", n: newMsgs?.n ?? 0, href: "/admin/messages" },
+];
+const day = (s: string) => s.slice(0, 10);
+---
+<Admin title="Dashboard" active="dashboard">
+  <h1 class="h2">Dashboard</h1>
+  <div class="mt-6 grid gap-4 sm:grid-cols-3" data-stats>
+    {stats.map((s) => (
+      <a href={s.href} class="card card-link p-5">
+        <p class="text-sm text-muted">{s.label}</p>
+        <p class="mt-1 font-mono text-3xl font-semibold" data-stat={s.label}>{s.n}</p>
+        {s.note && <p class="mt-1 text-xs text-subtle">{s.note}</p>}
+      </a>
+    ))}
+  </div>
+  <div class="mt-10 grid gap-8 lg:grid-cols-2">
+    <section aria-labelledby="rr-h">
+      <h2 id="rr-h" class="h3">Recent reviews</h2>
+      <ul class="mt-3 divide-y divide-border rounded-xl border border-border bg-surface">
+        {recentReviews.length === 0 && <li class="p-4 text-sm text-muted">No reviews yet.</li>}
+        {recentReviews.map((r) => <li class="flex items-center justify-between gap-3 p-4 text-sm"><span class="truncate">{r.name}</span><span class="chip">{r.status}</span><span class="font-mono text-xs text-subtle">{day(r.at)}</span></li>)}
+      </ul>
+    </section>
+    <section aria-labelledby="rm-h">
+      <h2 id="rm-h" class="h3">Recent messages</h2>
+      <ul class="mt-3 divide-y divide-border rounded-xl border border-border bg-surface">
+        {recentMsgs.length === 0 && <li class="p-4 text-sm text-muted">No messages yet.</li>}
+        {recentMsgs.map((r) => <li class="flex items-center justify-between gap-3 p-4 text-sm"><span class="min-w-0 truncate"><strong class="font-medium">{r.name}</strong> · {r.subject}</span><span class="chip">{r.status}</span><span class="font-mono text-xs text-subtle">{day(r.at)}</span></li>)}
+      </ul>
+    </section>
+  </div>
+</Admin>

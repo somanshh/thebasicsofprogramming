@@ -1,0 +1,27 @@
+---
+import Base from "~/layouts/Base.astro";
+import Wordmark from "~/components/Wordmark.astro";
+import Field from "~/components/forms/Field.astro";
+import Turnstile from "~/components/forms/Turnstile.astro";
+export const prerender = false;
+if (Astro.locals.isAdmin) return Astro.redirect("/admin");
+---
+<Base title="Sign in · Admin" noindex bare hideBadge>
+  <div class="grid min-h-svh place-items-center px-5 py-16">
+    <div class="w-full max-w-sm">
+      <a href="/" class="inline-block"><Wordmark /></a>
+      <h1 class="h2 mt-8">Admin sign in</h1>
+      <form data-api="/api/admin/login" data-schema="login" data-manual id="login-form" class="mt-6 grid gap-5">
+        <Field name="password" label="Password"><input id="f-password" name="password" type="password" class="input" autocomplete="current-password" required maxlength="200" aria-describedby="f-password-error" /></Field>
+        <Turnstile action="admin-login" />
+        <button type="submit" class="btn btn-primary">Sign in</button>
+        <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</Base>
+<script>
+  import { enhance } from "~/scripts/forms";
+  const f = document.getElementById("login-form") as HTMLFormElement;
+  enhance(f, { onSuccess: () => { location.href = "/admin"; } });
+</script>
