@@ -1,0 +1,62 @@
+{
+  "name": "tbop-platform",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "preview": "wrangler dev --port 8787",
+    "check": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply tbop-db-staging --local --env staging",
+    "db:seed:local": "wrangler d1 execute tbop-db-staging --local --env staging --file=./seed/test-seed.sql",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "12.6.13",
+    "@astrojs/mdx": "4.3.14",
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "5.18.2",
+    "drizzle-orm": "0.45.4",
+    "gsap": "3.15.1",
+    "simple-icons": "16.40.0",
+    "tailwindcss": "4.3.5",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
+    "drizzle-kit": "0.31.11",
+    "typescript": "5.9.3",
+    "vitest": "~4.1.0",
+    "wrangler": "4.171.0"
+  },
+  "overrides": {
+    "@astrojs/cloudflare": {
+      "wrangler": "$wrangler"
+    }
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.27.0": true,
+    "esbuild@0.18.20": true,
+    "esbuild@0.27.7": true,
+    "esbuild@0.28.2": true,
+    "sharp@0.35.5": true,
+    "sharp@0.34.5": true,
+    "workerd@1.20260114.0": true,
+    "workerd@1.20261201.1": true
+  }
+}

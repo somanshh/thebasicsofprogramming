@@ -14,3 +14,4 @@ playwright-report
 .lighthouseci
 coverage
 .DS_Store
+worker-configuration.d.ts

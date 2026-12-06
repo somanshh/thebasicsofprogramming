@@ -1,0 +1,56 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Production. Custom domains are attached only at cutover (SPEC §11).
+  "name": "tbop-platform",
+  "main": "./dist/_worker.js/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tbop-db",
+      "database_id": "cd8e2955-6989-46a0-8310-da48306b82ad",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "TBOP_ENV": "production",
+    "SITE_URL": "https://thebasicsofprogramming.com",
+    "PORTFOLIO_URL": "",
+    "EMAIL_MODE": "test",
+    "CONTACT_EMAIL": "learn@thebasicsofprogramming.com",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGjAFDG1KopDZTNH"
+  },
+  "env": {
+    "staging": {
+      "name": "tbop-platform-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tbop-db-staging",
+          "database_id": "b5d1b299-9b51-43d1-9cb2-e29dfa8cf891",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": {
+        "TBOP_ENV": "staging",
+        "SITE_URL": "https://tbop-platform-staging.thebasicsofprograming.workers.dev",
+        "PORTFOLIO_URL": "",
+        "EMAIL_MODE": "test",
+        "CONTACT_EMAIL": "learn@thebasicsofprogramming.com",
+        "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+      }
+    }
+  }
+}

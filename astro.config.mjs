@@ -1,0 +1,44 @@
+// @ts-check
+import { defineConfig } from "astro/config";
+import cloudflare from "@astrojs/cloudflare";
+import mdx from "@astrojs/mdx";
+import sitemap from "@astrojs/sitemap";
+import tailwindcss from "@tailwindcss/vite";
+
+/** local | staging | production — chooses canonical origin and the public Turnstile key at build time. */
+const TBOP_ENV = process.env.TBOP_ENV ?? "local";
+const SITES = {
+  production: "https://thebasicsofprogramming.com",
+  staging: "https://tbop-platform-staging.thebasicsofprograming.workers.dev",
+  local: "http://localhost:8787",
+};
+
+export default defineConfig({
+  site: SITES[TBOP_ENV] ?? SITES.local,
+  output: "static",
+  trailingSlash: "never",
+  build: { format: "file" },
+  adapter: cloudflare({
+    imageService: "compile",
+    workerEntryPoint: { path: "src/worker.ts" },
+    platformProxy: { enabled: true, environment: "staging" },
+  }),
+  // Sessions are unused; the memory driver avoids requiring a SESSION KV namespace.
+  session: { driver: "memory" },
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !/\/(admin|api|share-your-story|somansh|404|500)(\/|$)/.test(page),
+    }),
+  ],
+  markdown: {
+    shikiConfig: { themes: { light: "github-light", dark: "github-dark" } },
+  },
+  prefetch: { prefetchAll: false, defaultStrategy: "hover" },
+  vite: {
+    plugins: [tailwindcss()],
+    // Never inline processed scripts: every inline script must be hashable for the CSP (scripts/postbuild.mjs).
+    build: { assetsInlineLimit: 0 },
+    define: { "import.meta.env.PUBLIC_TBOP_ENV": JSON.stringify(TBOP_ENV) },
+  },
+});
