@@ -1,0 +1,9 @@
+# Test-only values for local wrangler dev. Copy to .dev.vars (gitignored).
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+ADMIN_PASSWORD=local-admin-password
+SESSION_SECRET=local-only-session-secret-change-me
+FORWARD_TO_EMAIL=admin@example.com
+EMAIL_MODE=log
+RESEND_API_KEY=
+UPI_ID=
+UPI_PAYEE_NAME=
