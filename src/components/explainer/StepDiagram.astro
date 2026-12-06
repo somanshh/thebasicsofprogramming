@@ -27,7 +27,7 @@ const hasTime = steps.some((s) => s.time);
       {hasTime && timeNote && <p class="mt-2 text-xs text-subtle">{timeNote}</p>}
       <div class="sd-controls" data-controls hidden>
         <button type="button" class="btn btn-secondary btn-sm" data-prev aria-label="Previous step">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Prev
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Previous
         </button>
         <div class="sd-dots" role="tablist" aria-label="Steps">
           {steps.map((s, i) => <button type="button" role="tab" class="sd-dot" data-goto={i} aria-label={`Step ${i + 1}: ${s.title}`} aria-selected="false" tabindex="-1"></button>)}
@@ -81,8 +81,7 @@ const hasTime = steps.some((s) => s.time);
   .step-diagram.is-enhanced[data-mode="click"] .sd-step.is-current { display: block; border-left-color: var(--accent); }
   .step-diagram.is-enhanced[data-mode="click"] .sd-steps { min-height: 9rem; }
   .step-diagram.is-enhanced .sd-step.is-current { border-left-color: var(--accent); }
-  .step-diagram.is-enhanced .sd-step:not(.is-current) { opacity: 0.45; }
-  .step-diagram.is-enhanced[data-mode="click"] .sd-step:not(.is-current) { opacity: 1; }
+  .step-diagram.is-enhanced .sd-step.is-current { background: color-mix(in srgb, var(--accent) 7%, transparent); }
   @media (min-width: 1024px) {
     .step-diagram[data-mode="click"] .sd-grid { grid-template-columns: 1.35fr 1fr; align-items: center; }
     .step-diagram.is-scroll .sd-grid { grid-template-columns: 1fr 1.25fr; align-items: start; }
