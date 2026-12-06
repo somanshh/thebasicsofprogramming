@@ -55,4 +55,4 @@ jobs:
       - name: Smoke test
         run: |
           B=$(node -e 'const s=require("fs").readFileSync("wrangler.jsonc","utf8");process.stdout.write(/"routes"/.test(s)?"https://thebasicsofprogramming.com":"https://tbop-platform.thebasicsofprograming.workers.dev")')
-          scripts/smoke.sh "$B"
+          scripts/smoke.sh "$B" --production
