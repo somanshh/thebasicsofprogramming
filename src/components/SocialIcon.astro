@@ -1,0 +1,15 @@
+---
+import { siFacebook, siGithub, siInstagram, siX, siYoutube } from "simple-icons";
+import type { SocialKey } from "~/config/site";
+
+// LinkedIn's mark isn't distributed by simple-icons; this is a neutral "in" glyph drawn for this site.
+const LINKEDIN =
+  "M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4V9.75Z";
+const PATHS: Record<SocialKey, string> = {
+  youtube: siYoutube.path, instagram: siInstagram.path, x: siX.path, github: siGithub.path,
+  facebook: siFacebook.path, linkedin: LINKEDIN,
+};
+interface Props { name: SocialKey; size?: number; class?: string }
+const { name, size = 18, class: cls } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false" class={cls}><path d={PATHS[name]} /></svg>

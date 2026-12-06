@@ -1,0 +1,75 @@
+---
+import Base from "~/layouts/Base.astro";
+import ReviewCard from "~/components/ReviewCard.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { getApprovedReviews, getDb } from "~/lib/db";
+import { showReviews } from "~/lib/stats";
+import { TOPICS, FORMATS, FORMAT_LABELS } from "~/lib/validation";
+export const prerender = false;
+
+const reviews = await getApprovedReviews(getDb(Astro.locals.runtime.env.DB));
+const visible = showReviews(reviews.length);
+const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
+const topics = TOPICS.filter((t) => t !== "Other" && reviews.some((r) => r.topics.includes(t)));
+const formats = FORMATS.filter((f) => reviews.some((r) => r.format === f));
+---
+<Base title={visible ? "Student stories" : "Reviews"} description="Real stories from students taught by Somansh: what felt hard before, what changed, and how it was explained." showReviews={visible} noindex={!visible}>
+  <section class="container-x pt-16 pb-10 md:pt-24">
+    <p class="eyebrow">student stories</p>
+    {visible ? (
+      <>
+        <h1 class="h1 mt-3 max-w-[20ch]">In their own words.</h1>
+        <p class="lede mt-5 max-w-[58ch]">Every review here was written by a real student, then read and approved before it went up. Nothing is edited.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-border bg-surface px-6 py-4" data-summary>
+          <p><span class="font-mono text-2xl font-semibold" data-count>{reviews.length}</span> <span class="text-muted">reviews</span></p>
+          <p class="flex items-center gap-2"><span class="font-mono text-2xl font-semibold">{avg.toFixed(1)}</span><span class="text-accent" aria-hidden="true">★</span><span class="text-muted">average rating</span></p>
+        </div>
+      </>
+    ) : (
+      <>
+        <h1 class="h1 mt-3 max-w-[20ch]">Stories are being collected.</h1>
+        <p class="lede mt-5 max-w-[58ch]">Students who've learned with Somansh are writing about it right now. Reviews appear here once there are enough real ones to be useful, and never before.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/share-your-story" class="btn btn-primary">Taught by Somansh? Share your story <Icon name="arrow-right" size={18} /></a>
+          <a href="/learn" class="btn btn-secondary">Explore the explainers</a>
+        </div>
+      </>
+    )}
+  </section>
+  {visible && (
+    <section class="container-x pb-24">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter reviews" data-filters>
+        <button type="button" class="filter-btn" aria-pressed="true" data-filter="all">All</button>
+        {topics.map((t) => <button type="button" class="filter-btn" aria-pressed="false" data-filter={`topic:${t}`}>{t}</button>)}
+        {formats.length > 1 && formats.map((f) => <button type="button" class="filter-btn" aria-pressed="false" data-filter={`format:${f}`}>{FORMAT_LABELS[f]}</button>)}
+      </div>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+      <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3" data-review-grid>
+        {reviews.map((r) => <ReviewCard review={r} />)}
+      </div>
+      <p class="mt-12 text-center text-sm text-muted">Were you taught by Somansh? <a href="/share-your-story" class="text-accent-strong underline underline-offset-4">Share your story</a>.</p>
+    </section>
+  )}
+</Base>
+<style>
+  .filter-btn { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 0.875rem; color: var(--muted); background: var(--surface); }
+  .filter-btn:hover { color: var(--ink); }
+  .filter-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+</style>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const cards = document.querySelectorAll<HTMLElement>("[data-review]");
+  const status = document.querySelector<HTMLElement>("[data-filter-status]");
+  btns.forEach((b) => b.addEventListener("click", () => {
+    btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const f = b.dataset.filter!;
+    let shown = 0;
+    cards.forEach((c) => {
+      const [kind, val] = f.split(":");
+      const ok = f === "all" || (kind === "topic" && (c.dataset.topics ?? "").split("|").includes(val!)) || (kind === "format" && c.dataset.format === val);
+      c.parentElement && (c.hidden = !ok);
+      if (ok) shown++;
+    });
+    if (status) status.textContent = `${shown} review${shown === 1 ? "" : "s"} shown`;
+  }));
+</script>

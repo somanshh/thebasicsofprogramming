@@ -1,0 +1,10 @@
+---
+interface Props { eyebrow?: string; title: string; lede?: string; class?: string }
+const { eyebrow, title, lede, class: cls } = Astro.props;
+---
+<section class:list={["container-x pt-16 pb-10 md:pt-24 md:pb-14", cls]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1 class="h1 mt-3 max-w-[22ch]">{title}</h1>
+  {lede && <p class="lede mt-5 max-w-[60ch]">{lede}</p>}
+  <slot />
+</section>

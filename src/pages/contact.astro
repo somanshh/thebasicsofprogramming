@@ -1,0 +1,64 @@
+---
+import Base from "~/layouts/Base.astro";
+import PageHeader from "~/components/PageHeader.astro";
+import Field from "~/components/forms/Field.astro";
+import Turnstile from "~/components/forms/Turnstile.astro";
+import SocialLinks from "~/components/SocialLinks.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { SITE } from "~/config/site";
+import { CONTACT_SUBJECTS } from "~/lib/validation";
+export const prerender = true;
+const preset = "General";
+---
+<Base title="Contact" description="Questions about learning, mentorship, workshops or collaborations? Write in. Every message is read and answered.">
+  <PageHeader eyebrow="contact" title="Say hello." lede="Questions about a concept, mentorship, a workshop for your college, or a collaboration. Every message is read and answered, usually within a day or two." />
+  <section class="container-x grid gap-10 pb-24 lg:grid-cols-[1.4fr_1fr]">
+    <div class="card p-6 md:p-8">
+      <form data-api="/api/contact" data-schema="contact" data-success="contact-success" class="grid gap-5" id="contact-form">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <Field name="name" label="Your name"><input id="f-name" name="name" class="input" autocomplete="name" required maxlength="100" aria-describedby="f-name-error" /></Field>
+          <Field name="email" label="Email"><input id="f-email" name="email" type="email" class="input" autocomplete="email" required maxlength="254" aria-describedby="f-email-error" /></Field>
+        </div>
+        <Field name="subject" label="Subject">
+          <select id="f-subject" name="subject" class="input" required aria-describedby="f-subject-error">
+            {CONTACT_SUBJECTS.map((s) => <option value={s} selected={s === preset}>{s}</option>)}
+          </select>
+        </Field>
+        <Field name="message" label="Message"><textarea id="f-message" name="message" class="input" required minlength="10" maxlength="5000" rows="6" aria-describedby="f-message-error" placeholder="What would you like to ask or share?"></textarea></Field>
+        <Turnstile action="contact" />
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" class="btn btn-primary">Send message <Icon name="arrow-right" size={18} /></button>
+          <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div id="contact-success" hidden tabindex="-1" class="py-6 text-center outline-none">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="check" size={24} /></div>
+        <h2 class="h3 mt-4">Message sent.</h2>
+        <p class="mt-2 text-muted">Thank you. A confirmation is on its way to your inbox, and I'll reply soon.</p>
+        <a href="/learn" class="btn btn-secondary mt-6">Explore the explainers</a>
+      </div>
+    </div>
+    <aside class="grid content-start gap-6">
+      <div class="card p-6">
+        <h2 class="font-semibold">Email</h2>
+        <a href={`mailto:${SITE.contactEmail}`} class="mt-2 inline-flex items-center gap-2 break-all text-accent-strong underline underline-offset-4"><Icon name="mail" size={18} />{SITE.contactEmail}</a>
+      </div>
+      <div class="card p-6">
+        <h2 class="font-semibold">Elsewhere</h2>
+        <p class="mt-1 text-sm text-muted">New explainers and short videos are posted here first.</p>
+        <SocialLinks class="-ml-2.5 mt-3 flex-wrap" />
+      </div>
+      <div class="card p-6">
+        <h2 class="font-semibold">Looking for a session?</h2>
+        <p class="mt-1 text-sm text-muted">The mentorship page has prices, the sliding scale and a request form.</p>
+        <a href="/mentorship" class="btn btn-secondary btn-sm mt-4">See mentorship <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </aside>
+  </section>
+  <script>
+    import "~/scripts/forms";
+    const p = new URLSearchParams(location.search).get("subject");
+    const sel = document.getElementById("f-subject") as HTMLSelectElement | null;
+    if (p && sel && [...sel.options].some((o) => o.value === p)) sel.value = p;
+  </script>
+</Base>

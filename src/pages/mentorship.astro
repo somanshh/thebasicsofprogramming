@@ -1,0 +1,237 @@
+---
+import Base from "~/layouts/Base.astro";
+import Field from "~/components/forms/Field.astro";
+import Turnstile from "~/components/forms/Turnstile.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { SERVICES, TIERS, formatInr, slidingMinimum } from "~/config/services";
+import { SITE } from "~/config/site";
+export const prerender = true;
+
+const offers = SERVICES.filter((s) => s.priceInr !== null).map((s) => ({
+  "@type": "Offer", name: s.title, price: s.priceInr, priceCurrency: "INR", url: `${SITE.productionUrl}/mentorship#request`,
+}));
+const serviceLd = {
+  "@context": "https://schema.org", "@type": "Service", name: "Programming mentorship", serviceType: "1-on-1 and small-group programming tutoring",
+  provider: { "@id": `${SITE.productionUrl}/#org` }, areaServed: "Worldwide",
+  offers, description: "Live sessions in Python, C++, Java, DSA, UNIX and web basics, with sliding-scale fees and free seats.",
+};
+const faqs = [
+  { q: "How do sessions work?", a: "Sessions are live on Google Meet or Zoom, with screen-share. After you send a request, I reply within 24 hours to agree a time and share payment details. Once it's confirmed, the meeting link is emailed to you." },
+  { q: "What should I prepare?", a: "Just your question or goal: a topic that confuses you, an assignment you're stuck on, or an interview you're preparing for. If you have code, keep it handy to share. No setup is needed beyond a laptop and a stable connection." },
+  { q: "Can I reschedule?", a: "Yes. You can reschedule once for free, as long as you tell me before the session starts. Just reply to your confirmation email." },
+  { q: "What's the refund policy?", a: "Cancel at least 24 hours before your session for a full refund, sent back via UPI within 7 days. Details are on the refund policy page." },
+  { q: "I'm outside India. Can I still book?", a: "Absolutely. Students have joined from Sri Lanka, the US, the UK, Canada and the UAE. UPI only works with Indian bank apps, so I'll email you international payment options when I reply to your request." },
+  { q: "How does the sliding scale work?", a: "Choose “Sliding scale” and enter what you can afford, from 20% of the listed price. No proof or explanation is needed. If even that isn't possible, request a free seat and tell me a little about your situation." },
+  { q: "Which topics can we cover?", a: "Python, C++, Java, C, data structures and algorithms, UNIX/Linux and the basics of the web. If you're unsure whether your topic fits, just ask in the request." },
+];
+---
+<Base title="Mentorship" description="Learn 1-on-1 with someone who explains it until it clicks. Live sessions in Python, C++, Java, DSA and UNIX, with sliding-scale fees and free seats." jsonLd={[serviceLd]}>
+  <section class="container-x pt-16 pb-12 md:pt-24">
+    <p class="eyebrow">mentorship</p>
+    <h1 class="h-display mt-3 max-w-[20ch]">Learn 1-on-1 with someone who explains it until it clicks.</h1>
+    <p class="lede mt-6 max-w-[58ch]">Live sessions in Python, C++, Java, DSA, UNIX and web basics. The same basics-first method as the explainers, built around your question.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="#request" class="btn btn-primary">Request a session <Icon name="arrow-right" size={18} /></a>
+      <a href="#pay-what-you-can" class="btn btn-secondary">How pricing works</a>
+    </div>
+    <p class="mt-6 font-mono text-sm text-subtle">50+ students taught worldwide since 2023 · fees always on a sliding scale</p>
+  </section>
+
+  <section class="container-x pb-16" aria-labelledby="services-h">
+    <h2 id="services-h" class="sr-only">Services</h2>
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {SERVICES.map((s, i) => (
+        <article class:list={["card flex flex-col p-6", i === 0 && "ring-2 ring-accent/60"]}>
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-mono text-xs uppercase tracking-wider text-subtle">{s.duration}</p>
+            {i === 0 && <span class="chip !border-accent/40 !bg-accent-soft !text-accent-strong">start here</span>}
+          </div>
+          <h3 class="h3 mt-3">{s.title}</h3>
+          <p class="mt-4 flex items-baseline gap-2">
+            <span class="font-mono text-3xl font-semibold tracking-tight">{s.priceInr === null ? "Quote" : formatInr(s.priceInr)}</span>
+            {s.priceInr !== null && <span class="text-sm text-subtle">{s.unit}</span>}
+          </p>
+          <p class="mt-3 text-sm text-muted">{s.short}</p>
+          <ul class="mt-5 grid gap-2 text-sm">
+            {s.bullets.map((b) => <li class="flex gap-2"><Icon name="check" size={18} class="mt-0.5 shrink-0 text-accent-strong" />{b}</li>)}
+          </ul>
+          <div class="mt-auto pt-6">
+            <a href={`?service=${s.slug}#request`} data-pick-service={s.slug} class:list={["btn w-full", i === 0 ? "btn-primary" : "btn-secondary"]}>
+              {s.bookable ? "Request this" : "Ask for a quote"}
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="pay-what-you-can" class="scroll-mt-24 border-y border-border bg-surface-2/60">
+    <div class="container-x py-16 md:py-24">
+      <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+        <div>
+          <p class="eyebrow">pay what you can</p>
+          <h2 class="h2 mt-3">Cost should never be the reason someone can't learn.</h2>
+          <p class="mt-5 text-muted">My fees have always been on a sliding scale, so that cost is never the reason someone can't learn. Every bookable session has three ways to pay, and you choose. No proof, no awkward questions.</p>
+        </div>
+        <ol class="grid gap-4">
+          {TIERS.map((t, i) => (
+            <li class="flex gap-4 rounded-2xl border border-border bg-surface p-5">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft font-mono text-sm font-semibold text-accent-strong">{i + 1}</span>
+              <div>
+                <h3 class="font-semibold">{t.label}</h3>
+                <p class="mt-1 text-sm text-muted">
+                  {t.value === "standard" && "The listed price. If you can pay it, it helps keep the free seats free."}
+                  {t.value === "sliding" && `Enter any amount from 20% of the listed price. For a 1:1 session, that's anything from ${formatInr(slidingMinimum(699))} to ${formatInr(699)}.`}
+                  {t.value === "free_seat" && "Tell me a little about your situation in a sentence or two. Free seats are approved by hand, usually within a day."}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x section" aria-labelledby="how-h">
+    <p class="eyebrow">how it works</p>
+    <h2 id="how-h" class="h2 mt-3">From request to session in three steps.</h2>
+    <ol class="mt-10 grid gap-5 md:grid-cols-3">
+      <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">01 · today</span><h3 class="mt-3 font-semibold">Send a request</h3><p class="mt-2 text-sm text-muted">Pick a service and a pricing option, share a few times that suit you, and tell me your goal.</p></li>
+      <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">02 · within 24 hours</span><h3 class="mt-3 font-semibold">Get a time and payment details</h3><p class="mt-2 text-sm text-muted">I reply by email to confirm a time. UPI in India; international options by email.</p></li>
+      <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">03 · the session</span><h3 class="mt-3 font-semibold">Learn it until it clicks</h3><p class="mt-2 text-sm text-muted">A live call with screen-share, then notes and next steps to keep going.</p></li>
+    </ol>
+  </section>
+
+  <section id="request" class="scroll-mt-20 container-x pb-16 md:pb-24" aria-labelledby="request-h">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div>
+        <p class="eyebrow">request a session</p>
+        <h2 id="request-h" class="h2 mt-3">Tell me what you'd like to learn.</h2>
+        <p class="mt-4 text-muted">I'll reply within 24 hours with a time and payment details. Nothing is charged until we've agreed a time.</p>
+        <p class="mt-4 text-sm text-subtle">Prefer email? Write to <a class="text-accent-strong underline underline-offset-4" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+      </div>
+      <div class="card p-6 md:p-8">
+        <form id="request-form" data-api="/api/mentorship-request" data-schema="mentorship" data-success="request-success" class="grid gap-5">
+          <Field name="service" label="Service">
+            <select id="f-service" name="service" class="input" required aria-describedby="f-service-error">
+              {SERVICES.map((s) => <option value={s.slug} data-price={s.priceInr ?? ""}>{s.title}{s.priceInr !== null ? ` · ${formatInr(s.priceInr)}` : " · Quote"}</option>)}
+            </select>
+          </Field>
+          <fieldset class="grid gap-2" data-tier-group>
+            <legend class="label mb-2">How would you like to pay?</legend>
+            <div class="grid gap-2 sm:grid-cols-3">
+              {TIERS.map((t, i) => (
+                <label class="tier-option flex min-h-11 cursor-pointer flex-col gap-1 rounded-xl border border-border-strong bg-surface p-3 text-sm">
+                  <span class="flex items-center gap-2 font-medium"><input type="radio" name="tier" value={t.value} checked={i === 0} class="accent-[var(--accent)]" />{t.label}</span>
+                  <span class="text-xs text-subtle">{t.help}</span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" data-error-for="tier" role="alert"></p>
+          </fieldset>
+          <div data-when-tier="sliding" hidden>
+            <Field name="amount" label="Amount you can pay (₹)" hint="">
+              <input id="f-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" class="input" data-number data-optional aria-describedby="f-amount-hint f-amount-error" />
+            </Field>
+          </div>
+          <div data-when-tier="free_seat" hidden>
+            <Field name="freeSeatReason" label="Tell me a little about your situation" hint="A sentence or two is enough. This stays private.">
+              <textarea id="f-freeSeatReason" name="freeSeatReason" class="input !min-h-24" rows="3" maxlength="1000" data-optional aria-describedby="f-freeSeatReason-hint f-freeSeatReason-error"></textarea>
+            </Field>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <Field name="name" label="Your name"><input id="f-name" name="name" class="input" autocomplete="name" required maxlength="100" aria-describedby="f-name-error" /></Field>
+            <Field name="email" label="Email"><input id="f-email" name="email" type="email" class="input" autocomplete="email" required maxlength="254" aria-describedby="f-email-error" /></Field>
+            <Field name="country" label="Country"><input id="f-country" name="country" class="input" autocomplete="country-name" value="India" required maxlength="60" aria-describedby="f-country-error" /></Field>
+            <Field name="timezone" label="Timezone" hint="Detected from your browser; edit if needed."><input id="f-timezone" name="timezone" class="input" value="Asia/Kolkata" required maxlength="64" aria-describedby="f-timezone-hint f-timezone-error" /></Field>
+          </div>
+          <p class="hidden text-sm text-accent-strong" data-intl-note role="note">Outside India? No problem. UPI only works with Indian bank apps, so I'll email you international payment options within 24 hours.</p>
+          <Field name="preferredSlots" label="Two or three times that suit you" hint="For example: “Sat 10am–1pm, Sun evening, weekdays after 8pm”.">
+            <textarea id="f-preferredSlots" name="preferredSlots" class="input !min-h-24" rows="3" required maxlength="500" aria-describedby="f-preferredSlots-hint f-preferredSlots-error"></textarea>
+          </Field>
+          <Field name="goal" label="What would you like to learn or fix?">
+            <textarea id="f-goal" name="goal" class="input" rows="4" required minlength="10" maxlength="2000" placeholder="e.g. Recursion makes no sense to me and I have a DSA exam in three weeks." aria-describedby="f-goal-error"></textarea>
+          </Field>
+          <Turnstile action="mentorship" />
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="btn btn-primary">Send request <Icon name="arrow-right" size={18} /></button>
+            <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
+          </div>
+        </form>
+        <div id="request-success" hidden tabindex="-1" class="py-6 text-center outline-none">
+          <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="check" size={24} /></div>
+          <h3 class="h3 mt-4">Request received.</h3>
+          <p class="mx-auto mt-2 max-w-[40ch] text-muted">I'll reply within 24 hours with a time and payment details. A confirmation is on its way to your inbox.</p>
+          <a href="/learn" class="btn btn-secondary mt-6">Explore the explainers meanwhile</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x pb-24" aria-labelledby="faq-h">
+    <p class="eyebrow">faq</p>
+    <h2 id="faq-h" class="h2 mt-3">Questions, answered.</h2>
+    <div class="mt-8 divide-y divide-border rounded-2xl border border-border bg-surface">
+      {faqs.map((f) => (
+        <details class="faq group px-5 md:px-6">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium">
+            {f.q}<Icon name="chevron-down" size={20} class="shrink-0 text-subtle transition-transform group-open:rotate-180" />
+          </summary>
+          <p class="pb-5 text-muted">{f.a}{f.q.includes("refund") && <> <a href="/refund-policy" class="text-accent-strong underline underline-offset-4">Read the refund policy</a>.</>}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .tier-option:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  .tier-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  summary::-webkit-details-marker { display: none; }
+</style>
+<script>
+  import "~/scripts/forms";
+  const form = document.getElementById("request-form") as HTMLFormElement | null;
+  if (form) {
+    const service = form.querySelector<HTMLSelectElement>("#f-service")!;
+    const amount = form.querySelector<HTMLInputElement>("#f-amount")!;
+    const amountHint = form.querySelector<HTMLElement>("#f-amount-hint");
+    const tierGroup = form.querySelector<HTMLElement>("[data-tier-group]")!;
+    const country = form.querySelector<HTMLInputElement>("#f-country")!;
+    const intl = form.querySelector<HTMLElement>("[data-intl-note]")!;
+    const tz = form.querySelector<HTMLInputElement>("#f-timezone")!;
+    try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || tz.value; } catch {}
+    const preset = new URLSearchParams(location.search).get("service");
+    if (preset && [...service.options].some((o) => o.value === preset)) service.value = preset;
+    const sync = () => {
+      const opt = service.selectedOptions[0];
+      const price = Number(opt?.dataset.price || 0);
+      const quote = !price;
+      tierGroup.hidden = quote;
+      const tier = (form.querySelector<HTMLInputElement>("input[name=tier]:checked")?.value) ?? "standard";
+      form.querySelectorAll<HTMLElement>("[data-when-tier]").forEach((el) => {
+        const on = !quote && el.dataset.whenTier === tier;
+        el.hidden = !on;
+        el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((i) => (i.disabled = !on));
+      });
+      if (price) {
+        const min = Math.ceil(price * 0.2);
+        amount.min = String(min); amount.max = String(price);
+        if (amountHint) amountHint.textContent = `Anything from ₹${min.toLocaleString("en-IN")} to ₹${price.toLocaleString("en-IN")}.`;
+      }
+      intl.classList.toggle("hidden", /^(india|in|bharat)?$/i.test(country.value.trim()));
+    };
+    form.addEventListener("change", sync);
+    country.addEventListener("input", sync);
+    sync();
+    document.querySelectorAll<HTMLAnchorElement>("[data-pick-service]").forEach((a) =>
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        service.value = a.dataset.pickService!;
+        sync();
+        history.replaceState(null, "", `?service=${a.dataset.pickService}#request`);
+        document.getElementById("request")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        service.focus({ preventScroll: true });
+      }),
+    );
+  }
+</script>

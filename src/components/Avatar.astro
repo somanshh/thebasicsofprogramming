@@ -1,0 +1,9 @@
+---
+interface Props { size: 96 | 192 | 384; display?: number; class?: string; alt?: string; eager?: boolean }
+const { size, display = size / 2, class: cls, alt = "Somansh", eager = false } = Astro.props;
+---
+<picture class:list={["block shrink-0 overflow-hidden rounded-full bg-surface-2", cls]} style={`width:${display}px;height:${display}px`}>
+  <source srcset={`/images/somansh-${size}.avif`} type="image/avif" />
+  <source srcset={`/images/somansh-${size}.webp`} type="image/webp" />
+  <img src={`/images/somansh-${size}.jpg`} width={display} height={display} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" class="h-full w-full object-cover" />
+</picture>

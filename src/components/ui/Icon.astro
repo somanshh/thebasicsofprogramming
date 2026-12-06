@@ -1,0 +1,33 @@
+---
+import {
+  Sun, Moon, Menu, X, ArrowRight, ArrowUpRight, ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight,
+  Star, Mail, Lightbulb, Eye, Layers, Sparkles, MapPin, CircleHelp, Share2, Clock, BookOpen, Users, User,
+  School, Video, Heart, Quote, Copy, LogOut, Inbox, MessageSquare, ShieldCheck, Hand, Coffee, Play, Pause,
+  RotateCcw, ExternalLink, Info, CircleCheck, CircleX,
+} from "lucide";
+
+const ICONS = {
+  sun: Sun, moon: Moon, menu: Menu, x: X, "arrow-right": ArrowRight, "arrow-up-right": ArrowUpRight,
+  "arrow-left": ArrowLeft, check: Check, "chevron-down": ChevronDown, "chevron-left": ChevronLeft,
+  "chevron-right": ChevronRight, star: Star, mail: Mail, lightbulb: Lightbulb, eye: Eye, layers: Layers,
+  sparkles: Sparkles, "map-pin": MapPin, help: CircleHelp, share: Share2, clock: Clock, book: BookOpen,
+  users: Users, user: User, school: School, video: Video, heart: Heart, quote: Quote, copy: Copy,
+  logout: LogOut, inbox: Inbox, message: MessageSquare, shield: ShieldCheck, hand: Hand, coffee: Coffee,
+  play: Play, pause: Pause, reset: RotateCcw, external: ExternalLink, info: Info, "circle-check": CircleCheck,
+  "circle-x": CircleX,
+} as const;
+export type IconName = keyof typeof ICONS;
+
+interface Props { name: IconName; size?: number; class?: string; strokeWidth?: number; label?: string }
+const { name, size = 20, class: cls, strokeWidth = 1.75, label } = Astro.props;
+const node = ICONS[name] as unknown as [string, Record<string, string>][];
+const inner = node
+  .map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(" ")}/>`)
+  .join("");
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round"
+  class={cls} aria-hidden={label ? undefined : "true"} role={label ? "img" : undefined} aria-label={label}
+  focusable="false" set:html={inner}
+/>

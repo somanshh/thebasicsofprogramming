@@ -1,0 +1,41 @@
+---
+import { SITE } from "~/config/site";
+export interface SeoProps {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  canonicalPath?: string;
+}
+const { title, description = SITE.description, ogImage = "/og/default.png", ogType = "website", noindex = false, jsonLd = [], canonicalPath } = Astro.props as SeoProps;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: tech explained from the button you click down to the 0s and 1s`;
+const origin = Astro.site?.origin ?? SITE.productionUrl;
+const path = canonicalPath ?? (Astro.url.pathname.replace(/\/$/, "") || "/");
+const canonical = new URL(path, origin).toString();
+const image = new URL(ogImage, origin).toString();
+const site = [
+  { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE.productionUrl}/#org`, name: SITE.name, url: SITE.productionUrl, logo: `${SITE.productionUrl}/icon-512.png`, email: SITE.contactEmail },
+  { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE.productionUrl}/#website`, name: SITE.name, url: SITE.productionUrl, publisher: { "@id": `${SITE.productionUrl}/#org` }, inLanguage: "en" },
+];
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={title ?? SITE.name} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The Basics of Programming: everything in tech is layers on top of 0s and 1s." />
+<meta property="og:locale" content={SITE.locale} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title ?? SITE.name} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+{[...site, ...jsonLd].map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}

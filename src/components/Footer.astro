@@ -1,0 +1,60 @@
+---
+import { SITE } from "~/config/site";
+import Monogram from "./Monogram.astro";
+import Wordmark from "./Wordmark.astro";
+import SocialLinks from "./SocialLinks.astro";
+const year = new Date().getFullYear();
+const cols = [
+  { title: "Learn", links: [
+    { href: "/learn", label: "All explainers" },
+    { href: "/learn/explainers/what-is-programming", label: "What is programming?" },
+    { href: "/learn/explainers/what-happens-when-you-click-a-button", label: "What happens when you click a button?" },
+    { href: "/learn#resources", label: "Free resources" },
+  ]},
+  { title: "Mentorship", links: [
+    { href: "/mentorship", label: "Services & prices" },
+    { href: "/mentorship#pay-what-you-can", label: "Pay what you can" },
+    { href: "/mentorship#request", label: "Request a session" },
+  ]},
+  { title: "About", links: [
+    { href: "/about", label: "Why basics first" },
+    { href: SITE.founderPath, label: "Who's behind this? → Somansh" },
+    { href: "/share-your-story", label: "Taught by Somansh? Share your story" },
+  ]},
+  { title: "Contact", links: [
+    { href: "/contact", label: "Contact form" },
+    { href: `mailto:${SITE.contactEmail}`, label: "Email us" },
+  ]},
+  { title: "Legal", links: [
+    { href: "/privacy", label: "Privacy" },
+    { href: "/terms", label: "Terms" },
+    { href: "/refund-policy", label: "Refund policy" },
+  ]},
+];
+---
+<footer class="mt-auto border-t border-border bg-surface-2/50" data-site-footer>
+  <div class="container-x grid gap-12 py-16 lg:grid-cols-[1.1fr_2fr]">
+    <div class="max-w-sm">
+      <a href="/" class="inline-flex items-center gap-2.5" aria-label="The Basics of Programming: home"><Monogram size={30} /><Wordmark /></a>
+      <p class="mt-5 text-[1.0625rem] font-medium leading-snug">{SITE.tagline}</p>
+      <p class="mt-2 text-sm text-muted">Free explainers, and 1-on-1 mentorship on a sliding scale, so cost is never why someone can't learn.</p>
+      <SocialLinks class="-ml-2.5 mt-5 flex-wrap" />
+    </div>
+    <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+      {cols.map((c) => (
+        <div>
+          <h2 class="font-mono text-xs uppercase tracking-wider text-subtle">{c.title}</h2>
+          <ul class="mt-4 grid gap-2.5 text-sm">
+            {c.links.map((l) => <li><a href={l.href} class="text-muted transition-colors hover:text-ink break-words">{l.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="border-t border-border">
+    <div class="container-x flex flex-col gap-2 py-6 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} The Basics of Programming</p>
+      <p class="font-mono text-xs">Did it give someone their time back?</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,15 @@
+---
+import { activeSocials } from "~/config/site";
+import SocialIcon from "./SocialIcon.astro";
+interface Props { class?: string; size?: number; itemClass?: string }
+const { class: cls, size = 18, itemClass = "icon-btn" } = Astro.props;
+---
+<ul class:list={["flex items-center", cls]} data-socials>
+  {activeSocials.map((s) => (
+    <li>
+      <a href={s.url} target="_blank" rel="noopener noreferrer me" class={itemClass} aria-label={`${s.label} (opens in a new tab)`} title={s.label} data-social={s.key}>
+        <SocialIcon name={s.key} size={size} />
+      </a>
+    </li>
+  ))}
+</ul>

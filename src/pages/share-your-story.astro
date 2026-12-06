@@ -1,0 +1,160 @@
+---
+import Base from "~/layouts/Base.astro";
+import Field from "~/components/forms/Field.astro";
+import Turnstile from "~/components/forms/Turnstile.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { TOPICS } from "~/lib/validation";
+export const prerender = true;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const thisYear = new Date().getUTCFullYear();
+const years = Array.from({ length: thisYear - 2023 + 1 }, (_, i) => thisYear - i);
+const formats = [["one_on_one", "1:1"], ["group", "Group"], ["workshop", "Workshop"]] as const;
+---
+<Base title="Share your story" description="Were you taught by Somansh? Share a few lines about what changed. It takes under 3 minutes." noindex>
+  <section class="container-x pt-16 pb-8 md:pt-24">
+    <p class="eyebrow">share your story</p>
+    <h1 class="h1 mt-3 max-w-[22ch]">Were you taught by Somansh? Tell people what changed.</h1>
+    <p class="lede mt-5 max-w-[60ch]">It takes under 3 minutes. Your story helps the next student decide whether this way of learning is for them. Every review is read before it appears, and your email is never shown.</p>
+  </section>
+  <section class="container-x pb-24">
+    <div class="card mx-auto max-w-3xl p-6 md:p-10">
+      <form id="story-form" data-api="/api/testimonials" data-schema="testimonial" data-success="story-success" class="grid gap-7">
+        <fieldset class="grid gap-5">
+          <legend class="font-mono text-xs uppercase tracking-wider text-subtle">About you</legend>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <Field name="fullName" label="Full name"><input id="f-fullName" name="fullName" class="input" autocomplete="name" required maxlength="100" aria-describedby="f-fullName-error" /></Field>
+            <Field name="email" label="Email" hint="Private. Never shown."><input id="f-email" name="email" type="email" class="input" autocomplete="email" required aria-describedby="f-email-hint f-email-error" /></Field>
+          </div>
+          <div class="grid gap-2">
+            <p class="label" id="display-label">Show my name as</p>
+            <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="display-label">
+              <label class="choice"><input type="radio" name="displayPref" value="full" checked />Full name</label>
+              <label class="choice"><input type="radio" name="displayPref" value="first_initial" />First name + initial <span class="text-subtle" data-display-preview></span></label>
+            </div>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <Field name="collegeOrCompany" label="College or company"><input id="f-collegeOrCompany" name="collegeOrCompany" class="input" autocomplete="organization" required maxlength="150" aria-describedby="f-collegeOrCompany-error" /></Field>
+            <Field name="courseAndYear" label="Course & year at the time" optional><input id="f-courseAndYear" name="courseAndYear" class="input" maxlength="100" placeholder="e.g. B.Tech CSE, 2nd year" data-optional aria-describedby="f-courseAndYear-error" /></Field>
+          </div>
+        </fieldset>
+
+        <fieldset class="grid gap-5">
+          <legend class="font-mono text-xs uppercase tracking-wider text-subtle">What you learned</legend>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="field">
+              <p class="label" id="from-label">Taught from</p>
+              <div class="grid grid-cols-[1.4fr_1fr] gap-2" role="group" aria-labelledby="from-label">
+                <select class="input" data-month="from" aria-label="Start month">{MONTHS.map((m, i) => <option value={String(i + 1).padStart(2, "0")}>{m}</option>)}</select>
+                <select class="input" data-year="from" aria-label="Start year">{years.map((y) => <option value={y}>{y}</option>)}</select>
+              </div>
+              <input type="hidden" name="taughtFrom" />
+              <p class="field-error" data-error-for="taughtFrom" role="alert"></p>
+            </div>
+            <div class="field">
+              <p class="label" id="to-label">Taught until</p>
+              <div class="grid grid-cols-[1.4fr_1fr] gap-2" role="group" aria-labelledby="to-label" data-to-group>
+                <select class="input" data-month="to" aria-label="End month">{MONTHS.map((m, i) => <option value={String(i + 1).padStart(2, "0")}>{m}</option>)}</select>
+                <select class="input" data-year="to" aria-label="End year">{years.map((y) => <option value={y}>{y}</option>)}</select>
+              </div>
+              <input type="hidden" name="taughtTo" />
+              <label class="mt-1 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="ongoing" class="h-4 w-4 accent-[var(--accent)]" /> Still learning (ongoing)</label>
+              <p class="field-error" data-error-for="taughtTo" role="alert"></p>
+            </div>
+          </div>
+          <div class="grid gap-2">
+            <p class="label" id="topics-label">Topics</p>
+            <div class="flex flex-wrap gap-2" role="group" aria-labelledby="topics-label">
+              {TOPICS.map((t) => <label class="choice"><input type="checkbox" name="topics" value={t} data-array />{t}</label>)}
+            </div>
+            <p class="field-error" data-error-for="topics" role="alert"></p>
+            <div data-other hidden><input name="otherTopic" class="input mt-1 max-w-xs" maxlength="40" placeholder="Which topic?" aria-label="Other topic" data-optional /><p class="field-error" data-error-for="otherTopic" role="alert"></p></div>
+          </div>
+          <div class="grid gap-2">
+            <p class="label" id="format-label">Format</p>
+            <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="format-label">
+              {formats.map(([v, l]) => <label class="choice"><input type="radio" name="format" value={v} />{l}</label>)}
+            </div>
+            <p class="field-error" data-error-for="format" role="alert"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="grid gap-5">
+          <legend class="font-mono text-xs uppercase tracking-wider text-subtle">Your review</legend>
+          <div class="grid gap-2">
+            <p class="label" id="rating-label">Rating</p>
+            <div class="stars" role="radiogroup" aria-labelledby="rating-label">
+              {[5, 4, 3, 2, 1].map((n) => (
+                <>
+                  <input type="radio" name="rating" value={n} id={`rating-${n}`} data-number class="sr-only" />
+                  <label for={`rating-${n}`} title={`${n} star${n > 1 ? "s" : ""}`}><span class="sr-only">{n} star{n > 1 ? "s" : ""}</span><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" /></svg></label>
+                </>
+              ))}
+            </div>
+            <p class="field-error" data-error-for="rating" role="alert"></p>
+          </div>
+          <Field name="story" label="Your story" hint="60–1200 characters.">
+            <textarea id="f-story" name="story" class="input !min-h-44" required minlength="60" maxlength="1200" rows="7" placeholder="What felt hard before? What changed? What do you remember most about how it was explained?" aria-describedby="f-story-hint f-story-error"></textarea>
+            <p class="text-right font-mono text-xs text-subtle" aria-live="polite"><span data-story-count>0</span> / 1200</p>
+          </Field>
+          <Field name="linkedinUrl" label="LinkedIn profile URL" optional hint="Adds a small LinkedIn icon to your review.">
+            <input id="f-linkedinUrl" name="linkedinUrl" type="url" class="input" placeholder="https://www.linkedin.com/in/…" data-optional aria-describedby="f-linkedinUrl-hint f-linkedinUrl-error" />
+          </Field>
+          <div class="grid gap-1">
+            <label class="flex items-start gap-3 rounded-xl border border-border bg-surface-2 p-4 text-sm"><input type="checkbox" name="consent" required class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]" /> <span>You may show my review publicly on The Basics of Programming (with my name as chosen above, never my email). I can ask for it to be removed at any time.</span></label>
+            <p class="field-error" data-error-for="consent" role="alert"></p>
+          </div>
+        </fieldset>
+        <Turnstile action="testimonial" />
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" class="btn btn-primary">Submit my story <Icon name="arrow-right" size={18} /></button>
+          <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div id="story-success" hidden tabindex="-1" class="py-8 text-center outline-none">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="heart" size={24} /></div>
+        <h2 class="h2 mt-4">Thank you. Truly.</h2>
+        <p class="mx-auto mt-3 max-w-[44ch] text-muted">Your story is in. It'll appear on the site once it's been read, usually within a few days.</p>
+        <a href="/learn" class="btn btn-secondary mt-6">Explore the explainers</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .choice { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 0.9375rem; cursor: pointer; }
+  .choice input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .stars { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+  .stars label { color: var(--border-strong); cursor: pointer; padding: 4px; border-radius: 8px; transition: color 120ms; }
+  .stars input:checked ~ label, .stars label:hover, .stars label:hover ~ label { color: var(--accent); }
+  .stars input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+<script>
+  import "~/scripts/forms";
+  const form = document.getElementById("story-form") as HTMLFormElement;
+  const sel = (s: string) => form.querySelector<HTMLSelectElement>(s)!;
+  const now = new Date();
+  const ym = `${now.getFullYear()}`;
+  sel('[data-year="to"]').value = ym; sel('[data-year="from"]').value = ym;
+  sel('[data-month="to"]').value = String(now.getMonth() + 1).padStart(2, "0");
+  const ongoing = form.querySelector<HTMLInputElement>('[name="ongoing"]')!;
+  const sync = () => {
+    (form.querySelector('[name="taughtFrom"]') as HTMLInputElement).value = `${sel('[data-year="from"]').value}-${sel('[data-month="from"]').value}`;
+    const to = form.querySelector('[name="taughtTo"]') as HTMLInputElement;
+    to.value = `${sel('[data-year="to"]').value}-${sel('[data-month="to"]').value}`;
+    to.disabled = ongoing.checked;
+    form.querySelectorAll<HTMLSelectElement>("[data-to-group] select").forEach((s) => (s.disabled = ongoing.checked));
+    const other = form.querySelector<HTMLInputElement>('[name="topics"][value="Other"]')!;
+    const otherBox = form.querySelector<HTMLElement>("[data-other]")!;
+    otherBox.hidden = !other.checked;
+    otherBox.querySelector("input")!.disabled = !other.checked;
+    const name = (form.querySelector('[name="fullName"]') as HTMLInputElement).value.trim().split(/\s+/);
+    const prev = form.querySelector<HTMLElement>("[data-display-preview]");
+    if (prev) prev.textContent = name.length > 1 && name[0] ? `(${name[0]} ${name[name.length - 1]![0]!.toUpperCase()}.)` : "";
+    const story = form.querySelector<HTMLTextAreaElement>('[name="story"]')!;
+    form.querySelector("[data-story-count]")!.textContent = String(story.value.length);
+  };
+  form.addEventListener("input", sync);
+  form.addEventListener("change", sync);
+  sync();
+</script>

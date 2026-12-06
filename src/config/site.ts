@@ -1,0 +1,61 @@
+/**
+ * Single source of truth for site-wide links and flags.
+ * Adding a social profile later = fill in one URL below. Empty strings are hidden everywhere.
+ */
+export const SITE = {
+  name: "The Basics of Programming",
+  shortName: "TBOP",
+  domain: "thebasicsofprogramming.com",
+  productionUrl: "https://thebasicsofprogramming.com",
+  tagline: "Clear the basics. Nothing looks complex after that.",
+  description:
+    "Interactive explainers that take tech from a real-life analogy all the way down to the 0s and 1s, plus 1-on-1 mentorship on a sliding scale.",
+  contactEmail: "learn@thebasicsofprogramming.com",
+  locale: "en_IN",
+  /** Platform → portfolio short link. Release 1: 302 to /about#founder. Release 2: 301 to the portfolio. */
+  founderPath: "/somansh",
+  founderFallback: "/about#founder",
+  founderName: "Somansh",
+} as const;
+
+export type SocialKey = "youtube" | "instagram" | "x" | "linkedin" | "github" | "facebook";
+
+/** Platform header/footer show these (in this order) when non-empty. */
+export const SOCIALS: Record<SocialKey, { label: string; url: string }> = {
+  youtube: { label: "YouTube", url: "https://www.youtube.com/@thebasicsofprogramming" },
+  instagram: { label: "Instagram", url: "https://www.instagram.com/thebasicsofprogramming" },
+  x: { label: "X (Twitter)", url: "" },
+  linkedin: { label: "LinkedIn", url: "https://www.linkedin.com/in/somanshh" },
+  github: { label: "GitHub", url: "https://github.com/somanshh" },
+  facebook: { label: "Facebook", url: "" },
+};
+
+export const activeSocials = (Object.keys(SOCIALS) as SocialKey[])
+  .filter((k) => SOCIALS[k].url)
+  .map((k) => ({ key: k, ...SOCIALS[k] }));
+
+/** Feature flags: later releases switch these on (SPEC §0c). */
+export const FEATURES = {
+  booking: false, // R2: full booking + UPI. R1 uses the "Request a session" form.
+  newsletter: false, // R3
+  search: false, // R3 (Pagefind ⌘K)
+  explainerFeedback: false, // R3 (<WasThisClear>)
+  roadmap: false, // R3
+  rss: false, // R3
+} as const;
+
+/** Reviews nav/section appear only at or above this many approved reviews. */
+export const REVIEWS_THRESHOLD = 3;
+
+export const NAV = [
+  { href: "/learn", label: "Learn" },
+  { href: "/mentorship", label: "Mentorship" },
+  { href: "/about", label: "About" },
+] as const;
+
+/** Build-time environment (set by TBOP_ENV during `astro build`). */
+export const BUILD_ENV = (import.meta.env.PUBLIC_TBOP_ENV ?? "local") as "local" | "staging" | "production";
+
+/** Public Turnstile site key baked into prerendered pages. Production uses the real key; everything else the always-pass test key. */
+export const TURNSTILE_SITE_KEY =
+  BUILD_ENV === "production" ? "0x4AAAAAAGjAFDG1KopDZTNH" : "1x00000000000000000000AA";

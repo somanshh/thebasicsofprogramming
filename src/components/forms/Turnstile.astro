@@ -1,0 +1,10 @@
+---
+import { TURNSTILE_SITE_KEY } from "~/config/site";
+interface Props { action?: string }
+const { action } = Astro.props;
+---
+<div class="min-h-[65px]">
+  <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-action={action} data-theme="auto" data-size="flexible" data-response-field-name="cf-turnstile-response"></div>
+  <p class="field-error mt-1" data-error-for="turnstileToken" role="alert"></p>
+</div>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

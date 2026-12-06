@@ -1,0 +1,25 @@
+---
+import { SITE } from "~/config/site";
+import Avatar from "./Avatar.astro";
+---
+<a href={SITE.founderPath} class="by-badge group" data-by-badge aria-label="Made by Somansh: meet the teacher">
+  <Avatar size={96} display={28} alt="" />
+  <span class="by-label">by <strong class="font-semibold">Somansh</strong></span>
+  <svg class="by-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+</a>
+<style>
+  .by-badge {
+    position: fixed; z-index: 30; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 6px;
+    border-radius: 999px; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+    box-shadow: var(--shadow-pop); font-size: 0.8125rem; text-decoration: none;
+    transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  }
+  .by-badge:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .by-badge[data-hidden="true"] { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
+  .by-arrow { color: var(--accent-strong); }
+  @media (max-width: 767px) {
+    .by-badge { padding: 7px; gap: 0; min-width: 44px; justify-content: center; }
+    .by-label, .by-arrow { display: none; }
+  }
+</style>
