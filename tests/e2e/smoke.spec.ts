@@ -6,7 +6,8 @@ const ROUTES = ["/", "/learn", "/learn/explainers/what-is-programming", "/learn/
 for (const path of ROUTES) {
   test(`${path} renders without console errors and passes axe in both themes`, async ({ page }) => {
     const errors: string[] = [];
-    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    // Ignore messages emitted by Cloudflare's Turnstile script/iframe (third-party, outside our control).
+    page.on("console", (m) => { if (m.type() === "error" && !/challenges\.cloudflare\.com/.test(m.location().url)) errors.push(`${m.text()} @ ${m.location().url}`); });
     page.on("pageerror", (e) => errors.push(e.message));
     for (const theme of ["light", "dark"] as const) {
       await page.addInitScript((t) => localStorage.setItem("tbop-theme", t), theme);
