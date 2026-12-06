@@ -59,3 +59,6 @@ export const BUILD_ENV = (import.meta.env.PUBLIC_TBOP_ENV ?? "local") as "local"
 /** Public Turnstile site key baked into prerendered pages. Production uses the real key; everything else the always-pass test key. */
 export const TURNSTILE_SITE_KEY =
   BUILD_ENV === "production" ? "0x4AAAAAAGjAFDG1KopDZTNH" : "1x00000000000000000000AA";
+
+/** Cloudflare Web Analytics site token (public by design: it ships in every page). Production builds only. No cookies. */
+export const CF_BEACON_TOKEN = BUILD_ENV === "production" ? "67afd54ac4334a1f9095c31876ca83a5" : "";

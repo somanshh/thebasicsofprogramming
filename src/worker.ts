@@ -8,6 +8,13 @@ const RAW_HASHES = "__CSP_SCRIPT_HASHES__";
 const SCRIPT_HASHES: string[] = RAW_HASHES.startsWith("[") ? (JSON.parse(RAW_HASHES) as string[]) : [];
 
 
+/** Browsers must always revalidate SSR HTML (zone Browser Cache TTL would otherwise stretch it to hours). */
+function forBrowser(res: Response): Response {
+  const out = new Response(res.body, res);
+  out.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return out;
+}
+
 export function createExports(manifest: SSRManifest) {
   const app = new App(manifest);
   return {
@@ -21,7 +28,7 @@ export function createExports(manifest: SSRManifest) {
         const cache = (globalThis as unknown as { caches: { default: Cache } }).caches?.default;
         if (cacheable && cache) {
           const hit = await cache.match(edgeCacheKey(url.origin, url.pathname));
-          if (hit) return hit;
+          if (hit) return forBrowser(hit);
         }
 
         let res = await handle(manifest, app, request as never, env as never, ctx as never);
@@ -32,8 +39,11 @@ export function createExports(manifest: SSRManifest) {
         });
         applyAssetCaching(url.pathname, res);
         if (cacheable && cache && res.status === 200) {
-          res.headers.set("Cache-Control", "public, max-age=0, s-maxage=300");
-          ctx.waitUntil(cache.put(edgeCacheKey(url.origin, url.pathname), res.clone()));
+          // The edge copy lives 5 minutes; browsers always revalidate.
+          const stored = new Response(res.clone().body, res);
+          stored.headers.set("Cache-Control", "public, s-maxage=300");
+          ctx.waitUntil(cache.put(edgeCacheKey(url.origin, url.pathname), stored));
+          return forBrowser(res);
         }
         return res;
       },
