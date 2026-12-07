@@ -56,3 +56,6 @@ jobs:
         run: |
           B=$(node -e 'const s=require("fs").readFileSync("wrangler.jsonc","utf8");process.stdout.write(/"routes"/.test(s)?"https://thebasicsofprogramming.com":"https://tbop-platform.thebasicsofprograming.workers.dev")')
           scripts/smoke.sh "$B" --production
+      - name: Analytics beacon check (§0d.12)
+        run: npx playwright install --with-deps chromium && npx playwright test --project=production
+        env: { E2E_BASE_URL: "https://thebasicsofprogramming.com" }

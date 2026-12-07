@@ -28,7 +28,10 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !/\/(admin|api|share-your-story|somansh|404|500)(\/|$)/.test(page),
+      // /reviews is SSR and noindex until enough reviews are approved, so it lives in a dynamic
+      // sitemap (src/pages/sitemap-reviews.xml.ts) that lists it only while it is indexable (§0d.11).
+      filter: (page) => !/\/(admin|api|share-your-story|somansh|reviews|404|500)(\/|$)/.test(page),
+      customSitemaps: [`${SITES[TBOP_ENV] ?? SITES.local}/sitemap-reviews.xml`],
     }),
   ],
   markdown: {
