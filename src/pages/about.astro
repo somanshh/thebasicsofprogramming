@@ -10,11 +10,11 @@ const person = {
   worksFor: { "@type": "Organization", name: "SolarWinds" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Chitkara University" },
   knowsAbout: ["Python", "C++", "Java", "Data structures and algorithms", "UNIX", "AI agents"],
-  sameAs: ["https://www.linkedin.com/in/somanshh", "https://github.com/somanshh"],
+  sameAs: ["https://www.linkedin.com/in/somanshh"],
 };
 const steps = [
   { n: "01", t: "Basics first", d: "Before any syntax or framework, the idea underneath it. Nothing above a layer makes sense until the layer below does, so we start at the bottom and earn every step." },
-  { n: "02", t: "A real-life analogy", d: "A chai stall, a post office, a library, a cricket scoreboard. Every concept is first something you already understand. The jargon comes after, as a name for a thing you've already seen." },
+  { n: "02", t: "A real-life analogy", d: "A recipe, a post office, a library, a food-delivery app. Every concept is first something you already understand. The jargon comes after, as a name for a thing you've already seen." },
   { n: "03", t: "See it, then go deeper", d: "Step through a diagram until you can picture it. Only when that's clear, go one layer down: from Simple, to Deeper, to Engineer." },
 ];
 const values = [
@@ -53,9 +53,9 @@ const values = [
     <h2 class="h2 mt-3">Three steps, every time.</h2>
     <ol class="mt-10 grid gap-5 md:grid-cols-3">
       {steps.map((s) => (
-        <li class="card p-6 md:p-8">
-          <span class="font-mono text-sm text-accent-strong">{s.n}</span>
-          <h3 class="h3 mt-3">{s.t}</h3>
+        <li class="step-card p-6 md:p-8">
+          <span class="step-num">{s.n}</span>
+          <h3 class="h3 mt-3 text-ink">{s.t}</h3>
           <p class="mt-3 text-muted">{s.d}</p>
         </li>
       ))}

@@ -4,18 +4,18 @@
 
 :root {
   color-scheme: light;
-  --paper: #fafaf7;
-  --surface: #ffffff;
-  --surface-2: #f3f2ee;
-  --border: #e6e4de;
-  --border-strong: #cfcbc2;
-  --ink: #0b0b0f;
+  --paper: #f3f1ec;
+  --surface: #fbfaf7;
+  --surface-2: #ffffff;
+  --border: #dedad1;
+  --border-strong: #8c867b;
+  --ink: #1c1b19;
   --muted: #57534e;
   --subtle: #6f6a64;
   --accent: #f59e0b;
   --accent-strong: #92400e;
   --accent-soft: #fef3c7;
-  --success: #15803d;
+  --success: #157a3a;
   --error: #b91c1c;
   --warning: #a16207;
   --l-ui: #f59e0b;
@@ -40,14 +40,14 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0b0b0f;
-  --surface: #131318;
-  --surface-2: #1b1b21;
-  --border: #2a2a31;
-  --border-strong: #3a3a43;
-  --ink: #fafaf7;
-  --muted: #a8a29e;
-  --subtle: #8f8983;
+  --paper: #18191d;
+  --surface: #212228;
+  --surface-2: #2a2b32;
+  --border: #34363e;
+  --border-strong: #70737d;
+  --ink: #e8e6e1;
+  --muted: #ada8a0;
+  --subtle: #a09a93;
   --accent-strong: #fbbf24;
   --accent-soft: #2b2108;
   --success: #4ade80;
@@ -190,6 +190,9 @@
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-card);
   }
+  /* "The method" step cards (§0d.2): visible boundary ≥ 3:1, accent numeral, AA body text. */
+  .step-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; }
+  .step-num { display: block; font-family: var(--font-mono); font-size: 1.125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--accent-strong); }
   .card-link { transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 220ms var(--ease-out); }
   .card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); border-color: var(--border-strong); }
 
@@ -229,12 +232,22 @@
   .prose-tb blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); }
   .prose-tb hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.5em; }
 
+  /* Theme switch: Auto · Light · Dark (segmented radiogroup). Visual state comes from data-theme-pref so it never flashes. */
+  .theme-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  .theme-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; height: 34px; min-width: 34px; padding: 0 0.5rem; border-radius: 9px; color: var(--muted); font-size: 0.875rem; transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out); }
+  .theme-switch button:hover { color: var(--ink); }
+  .theme-switch-lg button { height: 44px; flex: 1; padding: 0 0.75rem; }
+  .theme-switch-lg { display: flex; }
+  :root[data-theme-pref="auto"] .theme-switch [data-theme-choice="auto"],
+  :root[data-theme-pref="light"] .theme-switch [data-theme-choice="light"],
+  :root[data-theme-pref="dark"] .theme-switch [data-theme-choice="dark"],
+  .theme-switch button[aria-checked="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--border-strong); }
+
   .skip-link { position: absolute; left: 1rem; top: -100px; z-index: 100; }
   .skip-link:focus { top: 1rem; }
 }
 
-[data-theme="dark"] .theme-icon-moon { display: none; }
-:root:not([data-theme="dark"]) .theme-icon-sun { display: none; }
+
 
 /* Shiki dual themes */
 [data-theme="dark"] .astro-code, [data-theme="dark"] .astro-code span {

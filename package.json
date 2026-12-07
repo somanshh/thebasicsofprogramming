@@ -11,7 +11,7 @@
     "build": "astro build && node scripts/postbuild.mjs",
     "preview": "wrangler dev --port 8787",
     "check": "astro check && tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node scripts/contrast.mjs",
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply tbop-db-staging --local --env staging",

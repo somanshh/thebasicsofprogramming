@@ -1,31 +1,29 @@
-// Full-page screenshots for visual review. Usage: node scripts/shots.mjs [baseUrl] [paths...]
-// Env: SHOT_MODES="desktop-light,mobile-dark" (default all four), SHOT_DIR (default ../screenshots)
-import { chromium, devices } from "@playwright/test";
+// Evidence screenshots: node scripts/shots.mjs <baseURL> <outDir> <label> [paths...]
+// Captures desktop 1440×900 and mobile 390×844 in light and dark (viewport shots + full page).
+import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-const base = process.argv[2] ?? "http://localhost:8787";
-const paths = process.argv.slice(3).length ? process.argv.slice(3) : ["/"];
-const dir = process.env.SHOT_DIR ?? "../screenshots";
-mkdirSync(dir, { recursive: true });
-const modes = (process.env.SHOT_MODES ?? "desktop-light,desktop-dark,mobile-light,mobile-dark").split(",");
-const browser = await chromium.launch();
-for (const mode of modes) {
-  const [device, theme] = mode.split("-");
-  const ctx = await browser.newContext({
-    ...(device === "mobile" ? devices["Pixel 7"] : { viewport: { width: 1440, height: 900 } }),
-    colorScheme: theme,
-    reducedMotion: process.env.REDUCED ? "reduce" : "no-preference",
-  });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  for (const p of paths) {
-    await page.goto(base + p, { waitUntil: "load" });
-    await page.waitForTimeout(400);
-    const name = (p === "/" ? "home" : p.replace(/^\//, "").replace(/[\/#?=]/g, "_")) + `--${mode}.png`;
-    await page.screenshot({ path: `${dir}/${name}`, fullPage: true });
+import { join } from "node:path";
+
+const [base, out, label, ...rest] = process.argv.slice(2);
+const paths = rest.length ? rest : ["/", "/about", "/learn", "/mentorship", "/contact"];
+const full = process.env.FULL !== "0";
+mkdirSync(out, { recursive: true });
+const args = process.env.RESOLVE ? [`--host-resolver-rules=${process.env.RESOLVE}`] : [];
+const browser = await chromium.launch({ args });
+const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
+for (const [dev, viewport] of Object.entries(sizes)) {
+  for (const theme of ["light", "dark"]) {
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: dev === "mobile" ? 2 : 1, isMobile: dev === "mobile", hasTouch: dev === "mobile" });
+    await ctx.addInitScript((t) => { try { localStorage.setItem("tbop-theme", t); } catch {} }, theme);
+    const page = await ctx.newPage();
+    for (const p of paths) {
+      const slug = p === "/" ? "home" : p.replace(/^\//, "").replace(/[/?#=&]+/g, "_");
+      await page.goto(base + p, { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: join(out, `${label}-${slug}-${dev}-${theme}.png`), fullPage: full });
+    }
+    await ctx.close();
   }
-  if (errors.length) console.log(mode, "console errors:", errors.slice(0, 5));
-  await ctx.close();
 }
 await browser.close();
-console.log("shots done");
+console.log(`shots: ${paths.length} paths × 4 → ${out}`);

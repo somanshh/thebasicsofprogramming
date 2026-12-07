@@ -20,7 +20,7 @@ const explainers = (await getCollection("explainers", (e) => !e.data.draft)).sor
 const videos = await getCollection("videos");
 const teaser = SERVICES.filter((s) => s.bookable).slice(0, 3);
 const how = [
-  { n: "01", t: "Start with life", d: "Every idea begins as something you already know: a chai stall, a recipe, a post office." },
+  { n: "01", t: "Start with life", d: "Every idea starts as something you already know: a recipe, a food-delivery app, the post office." },
   { n: "02", t: "See it work", d: "Step through a live diagram until you can picture what's happening, one move at a time." },
   { n: "03", t: "Go one layer down", d: "When it's clear, peel back the next layer. Simple, then Deeper, then Engineer." },
 ];
@@ -47,9 +47,9 @@ const how = [
       <h2 id="how-h" class="h2 mt-3 max-w-[22ch]">Basics first. Analogy first. Then one layer at a time.</h2>
       <ol class="mt-10 grid gap-6 md:grid-cols-3">
         {how.map((s) => (
-          <li class="card p-6">
-            <span class="font-mono text-sm text-accent-strong">{s.n}</span>
-            <h3 class="h3 mt-3">{s.t}</h3>
+          <li class="step-card p-6">
+            <span class="step-num">{s.n}</span>
+            <h3 class="h3 mt-3 text-ink">{s.t}</h3>
             <p class="mt-2 text-muted">{s.d}</p>
           </li>
         ))}

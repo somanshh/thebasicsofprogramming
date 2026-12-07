@@ -26,12 +26,16 @@ export const SOCIALS: Record<SocialKey, { label: string; url: string }> = {
   instagram: { label: "Instagram", url: "https://www.instagram.com/thebasicsofprogramming" },
   x: { label: "X (Twitter)", url: "" },
   linkedin: { label: "LinkedIn", url: "https://www.linkedin.com/in/somanshh" },
-  github: { label: "GitHub", url: "https://github.com/somanshh" },
+  // GitHub: hidden by owner (SPEC §0d.4). Never shown on the platform, even if SOCIAL_GITHUB is set.
+  github: { label: "GitHub", url: "" },
   facebook: { label: "Facebook", url: "" },
 };
 
+/** Keys never rendered, whatever their URL (owner's choice). */
+const HIDDEN_SOCIALS: readonly SocialKey[] = ["github"]; // hidden by owner
+
 export const activeSocials = (Object.keys(SOCIALS) as SocialKey[])
-  .filter((k) => SOCIALS[k].url)
+  .filter((k) => SOCIALS[k].url && !HIDDEN_SOCIALS.includes(k))
   .map((k) => ({ key: k, ...SOCIALS[k] }));
 
 /** Feature flags: later releases switch these on (SPEC §0c). */

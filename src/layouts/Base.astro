@@ -6,6 +6,7 @@ import geistUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.w
 import geistMonoUrl from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import SEO, { type SeoProps } from "~/components/SEO.astro";
 import { CF_BEACON_TOKEN } from "~/config/site";
+import { THEME_HEAD_SCRIPT } from "~/lib/theme";
 import Header from "~/components/Header.astro";
 import Footer from "~/components/Footer.astro";
 import ByBadge from "~/components/ByBadge.astro";
@@ -25,11 +26,10 @@ const { showReviews, hideBadge = false, bare = false, ...seo } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="tbop-platform" content="r1" />
     <meta name="tbop-build" content="platform-r1" />
-    <script is:inline>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("tbop-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.dataset.theme=t}catch(e){d.dataset.theme="light"}})();</script>
+    <script is:inline set:html={THEME_HEAD_SCRIPT} />
     <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMonoUrl} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B0B0F" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F3F1EC" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
