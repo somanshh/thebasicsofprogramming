@@ -5,7 +5,7 @@
  * Failures are logged and never thrown: callers save data first, then email.
  */
 export interface EmailEnv { RESEND_API_KEY?: string; EMAIL_MODE?: string; CONTACT_EMAIL?: string }
-export interface EmailMessage { to: string; subject: string; html: string; text: string; replyTo?: string; tags?: string[] }
+export interface EmailMessage { to: string; subject: string; html: string; text: string; replyTo?: string; tags?: string[]; headers?: Record<string, string> }
 export interface SendResult { ok: boolean; mode: string; id?: string; error?: string; to: string }
 
 export const TEST_RECIPIENT = "delivered@resend.dev";
@@ -34,6 +34,7 @@ export async function sendEmail(env: EmailEnv, msg: EmailMessage, fetcher: typeo
         text: msg.text,
         reply_to: msg.replyTo ?? env.CONTACT_EMAIL,
         tags: (msg.tags ?? []).map((t) => ({ name: "category", value: t })),
+        ...(msg.headers ? { headers: msg.headers } : {}),
       }),
     });
     const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };

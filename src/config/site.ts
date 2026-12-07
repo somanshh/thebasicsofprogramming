@@ -42,11 +42,11 @@ export const activeSocials = (Object.keys(SOCIALS) as SocialKey[])
 /** Feature flags: later releases switch these on (SPEC §0c). */
 export const FEATURES = {
   booking: true, // R2: full booking (free demo, UPI, bank transfer). Replaced the R1 "Request a session" form.
-  newsletter: false, // R3
-  search: false, // R3 (Pagefind ⌘K)
-  explainerFeedback: false, // R3 (<WasThisClear>)
-  roadmap: false, // R3
-  rss: false, // R3
+  newsletter: true, // R3: double opt-in (§6.9)
+  search: true, // R3: Pagefind ⌘K
+  explainerFeedback: true, // R3: <WasThisClear>
+  roadmap: true, // R3
+  rss: true, // R3
 } as const;
 
 /** Reviews nav/section appear only at or above this many approved reviews. */

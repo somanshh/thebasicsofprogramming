@@ -1,0 +1,49 @@
+---
+import Base from "~/layouts/Base.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { findSubscriberByToken, unsubscribe, type UnsubscribeResult } from "~/server/engagement";
+export const prerender = false;
+// GET shows a button (so email link scanners can't unsubscribe anyone by visiting the link);
+// POST unsubscribes. POST also serves RFC 8058 one-click unsubscribe from mail apps.
+const db = Astro.locals.runtime.env.DB;
+const token = Astro.url.searchParams.get("token");
+Astro.response.headers.set("Cache-Control", "no-store");
+let state: UnsubscribeResult | "ask";
+if (Astro.request.method === "POST") {
+  state = await unsubscribe(db, token);
+} else {
+  const row = await findSubscriberByToken(db, token);
+  state = !row ? "invalid" : row.status === "unsubscribed" ? "already" : "ask";
+}
+if (state === "invalid") Astro.response.status = 404;
+const action = `/newsletter/unsubscribe?token=${encodeURIComponent(token ?? "")}`;
+---
+<Base title="Unsubscribe" description="Unsubscribe from the newsletter." noindex>
+  <section class="container-x py-20 md:py-28" data-unsubscribe-state={state}>
+    <div class="mx-auto max-w-xl text-center">
+      {state === "ask" && (
+        <>
+          <h1 class="h2">Unsubscribe from the newsletter?</h1>
+          <p class="lede mt-4">You'll stop getting emails about new explainers. The explainers themselves stay free on the site.</p>
+          <form method="post" action={action} class="mt-8">
+            <button type="submit" class="btn btn-primary">Yes, unsubscribe me</button>
+          </form>
+        </>
+      )}
+      {(state === "done" || state === "already") && (
+        <>
+          <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="check" size={24} /></div>
+          <h1 class="h2 mt-5">{state === "done" ? "You're unsubscribed." : "You're already unsubscribed."}</h1>
+          <p class="lede mt-4">No more newsletter emails will be sent to this address. Changed your mind? The form at the bottom of every page signs you up again.</p>
+        </>
+      )}
+      {state === "invalid" && (
+        <>
+          <h1 class="h2">That link didn't work.</h1>
+          <p class="lede mt-4">It may be incomplete. Use the unsubscribe link in the newest email, or write to us from the contact page and we'll remove you.</p>
+          <a href="/contact" class="btn btn-secondary mt-8">Contact</a>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

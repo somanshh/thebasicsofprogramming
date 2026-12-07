@@ -2,10 +2,10 @@
 // Turnstile is rendered explicitly by src/scripts/turnstile.ts so it follows the site theme, and so the box is never
 // blank: a placeholder shows while loading, and a clear fallback message shows if Cloudflare's script fails (§0d.14).
 import { SITE, TURNSTILE_SITE_KEY } from "~/config/site";
-interface Props { action?: string }
-const { action } = Astro.props;
+interface Props { action?: string; lazy?: boolean }
+const { action, lazy = false } = Astro.props;
 ---
-<div class="ts-box" data-ts-box>
+<div class="ts-box" data-ts-box data-ts-lazy={lazy ? "" : undefined}>
   <div class="cf-turnstile" data-ts data-sitekey={TURNSTILE_SITE_KEY} data-action={action}></div>
   <p class="ts-note" data-ts-loading>Loading a quick spam check…</p>
   <p class="ts-note ts-failed" data-ts-failed hidden>The spam check didn't load. Check your connection and refresh the page, or email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
@@ -16,6 +16,7 @@ const { action } = Astro.props;
   .ts-note { display: flex; align-items: center; min-height: 65px; padding: 0 14px; border: 1px dashed var(--border-strong); border-radius: 10px; font-size: 0.875rem; color: var(--muted); }
   .ts-failed a { color: var(--accent-strong); text-decoration: underline; }
   .ts-box.is-ready .ts-note { display: none; }
+  .ts-box[data-ts-lazy]:not([data-ts-active]) { display: none; }
 </style>
 <script>
   import "~/scripts/turnstile";

@@ -148,3 +148,18 @@ export function fieldErrors(err: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+/** Explainer feedback (<WasThisClear>): no Turnstile; the slug is checked against published explainers. */
+export const feedbackSchema = z.object({
+  slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/, "Unknown explainer"),
+  helpful: z.union([z.boolean(), z.literal(0), z.literal(1)]).transform((v) => (v === true || v === 1 ? 1 : 0)),
+});
+
+export const NEWSLETTER_SOURCES = ["footer", "home", "explainer", "learn", "other"] as const;
+export const newsletterSchema = z.object({
+  email,
+  source: z.enum(NEWSLETTER_SOURCES).catch("other").default("other"),
+  turnstileToken: turnstile,
+});
+/** Confirm/unsubscribe tokens: 32 random bytes, base64url (43 chars). */
+export const tokenSchema = z.string().trim().regex(/^[A-Za-z0-9_-]{32,64}$/);

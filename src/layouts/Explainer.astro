@@ -1,6 +1,8 @@
 ---
 import Base from "./Base.astro";
 import TenSeconds from "~/components/explainer/TenSeconds.astro";
+import WasThisClear from "~/components/explainer/WasThisClear.astro";
+import NewsletterForm from "~/components/NewsletterForm.astro";
 import Icon from "~/components/ui/Icon.astro";
 import { SITE } from "~/config/site";
 import type { CollectionEntry } from "astro:content";
@@ -55,6 +57,7 @@ const toc = [
       </nav>
     </div>
     <div class="explainer-body"><slot /></div>
+    <div class="max-w-[48rem]"><WasThisClear slug={d.slug} /></div>
     <footer class="mt-20 grid gap-5 border-t border-border pt-10">
       {next ? (
         <a href={`/learn/explainers/${next.data.slug}`} class="card card-link group flex flex-col gap-2 p-6 md:p-8">
@@ -66,15 +69,16 @@ const toc = [
       ) : (
         <div class="card flex flex-col gap-2 p-6 md:p-8">
           <span class="eyebrow">next on the roadmap</span>
-          <span class="h3">How 0s and 1s become everything</span>
-          <span class="text-muted">Switches, bits, bytes, letters and colours. Coming soon to the library.</span>
-          <a href="/learn" class="mt-2 inline-flex items-center gap-2 font-medium text-accent-strong">Back to all explainers <Icon name="arrow-right" size={18} /></a>
+          <span class="h3">You've reached the end of the path, for now.</span>
+          <span class="text-muted">See how every explainer connects, and what's coming next.</span>
+          <a href="/learn/roadmap" class="mt-2 inline-flex items-center gap-2 font-medium text-accent-strong">Open the roadmap <Icon name="arrow-right" size={18} /></a>
         </div>
       )}
       <nav aria-label="Explainer navigation" class="flex flex-wrap justify-between gap-3 text-sm">
         {prev ? <a href={`/learn/explainers/${prev.data.slug}`} class="btn btn-ghost"><Icon name="arrow-left" size={16} />{prev.data.title}</a> : <span />}
         <a href="/mentorship" class="btn btn-ghost">Stuck on something? Book a session <Icon name="arrow-right" size={16} /></a>
       </nav>
+      <NewsletterForm source="explainer" id="nl-explainer" heading="Want the next explainer when it's ready?" />
     </footer>
   </article>
 </Base>

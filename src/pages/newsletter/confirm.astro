@@ -1,0 +1,28 @@
+---
+import Base from "~/layouts/Base.astro";
+import Icon, { type IconName } from "~/components/ui/Icon.astro";
+import { confirmSubscription } from "~/server/engagement";
+export const prerender = false;
+const result = await confirmSubscription(Astro.locals.runtime.env.DB, Astro.url.searchParams.get("token"));
+Astro.response.headers.set("Cache-Control", "no-store");
+if (result === "invalid") Astro.response.status = 404;
+const copy = {
+  confirmed: { title: "You're subscribed.", body: "Thank you. When a new explainer is ready, you'll get one short email about it. That's all.", icon: "check" },
+  already: { title: "You're already subscribed.", body: "This link was used before, so there's nothing more to do. New explainers will reach your inbox.", icon: "check" },
+  unsubscribed: { title: "This address was unsubscribed.", body: "You left the list after this link was sent. To join again, use the form at the bottom of any page.", icon: "info" },
+  invalid: { title: "That link didn't work.", body: "It may be incomplete or out of date. Subscribe again from the form at the bottom of any page and use the newest email.", icon: "info" },
+}[result] as { title: string; body: string; icon: IconName };
+---
+<Base title="Newsletter" description="Confirm your newsletter subscription." noindex>
+  <section class="container-x py-20 md:py-28" data-newsletter-result={result}>
+    <div class="mx-auto max-w-xl text-center">
+      <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name={copy.icon} size={24} /></div>
+      <h1 class="h2 mt-5">{copy.title}</h1>
+      <p class="lede mt-4">{copy.body}</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/learn" class="btn btn-primary">Read an explainer <Icon name="arrow-right" size={18} /></a>
+        <a href="/" class="btn btn-secondary">Home</a>
+      </div>
+    </div>
+  </section>
+</Base>

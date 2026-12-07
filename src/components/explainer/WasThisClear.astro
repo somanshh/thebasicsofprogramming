@@ -1,0 +1,58 @@
+---
+/** 👍/👎 per explainer → POST /api/feedback. One vote per explainer per browser (localStorage). Icons, not emoji (§0d.8). */
+import Icon from "../ui/Icon.astro";
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+<section class="was-clear not-prose my-14 rounded-2xl border border-border bg-surface p-6 md:p-8" aria-labelledby="clear-h" data-was-clear={slug}>
+  <div class="flex flex-wrap items-center justify-between gap-4" data-clear-ask>
+    <div>
+      <h2 id="clear-h" class="text-step-1 font-semibold">Was this clear?</h2>
+      <p class="mt-1 text-sm text-muted">One click. It tells me which explainers to improve next.</p>
+    </div>
+    <div class="flex gap-2" role="group" aria-labelledby="clear-h">
+      <button type="button" class="btn btn-secondary" data-vote="1"><Icon name="thumbs-up" size={18} />Yes, it clicked</button>
+      <button type="button" class="btn btn-secondary" data-vote="0"><Icon name="thumbs-down" size={18} />Not yet</button>
+    </div>
+  </div>
+  <div hidden tabindex="-1" class="outline-none" data-clear-thanks>
+    <p class="flex items-center gap-2 font-semibold"><Icon name="circle-check" size={20} class="text-accent-strong" /><span data-clear-msg>Thanks for the vote.</span></p>
+    <p class="mt-1 text-sm text-muted" data-clear-more hidden>What was confusing? <a href="/contact?subject=General" class="text-accent-strong underline underline-offset-4">Tell me in a line or two</a> and I'll make it clearer.</p>
+  </div>
+  <p class="mt-2 text-sm text-error" role="status" aria-live="polite" data-clear-status></p>
+</section>
+<script>
+  const KEY = (slug: string) => `tbop-feedback:${slug}`;
+  document.querySelectorAll<HTMLElement>("[data-was-clear]").forEach((root) => {
+    const slug = root.dataset.wasClear!;
+    const ask = root.querySelector<HTMLElement>("[data-clear-ask]")!;
+    const thanks = root.querySelector<HTMLElement>("[data-clear-thanks]")!;
+    const msg = root.querySelector<HTMLElement>("[data-clear-msg]")!;
+    const more = root.querySelector<HTMLElement>("[data-clear-more]")!;
+    const status = root.querySelector<HTMLElement>("[data-clear-status]")!;
+    const show = (helpful: boolean, focus: boolean) => {
+      ask.hidden = true;
+      thanks.hidden = false;
+      msg.textContent = helpful ? "Glad it clicked. Thanks for telling me." : "Thanks for being honest. That helps more than you think.";
+      more.hidden = helpful;
+      if (focus) thanks.focus();
+    };
+    let prior: string | null = null;
+    try { prior = localStorage.getItem(KEY(slug)); } catch { /* storage blocked */ }
+    if (prior === "1" || prior === "0") show(prior === "1", false);
+    root.querySelectorAll<HTMLButtonElement>("[data-vote]").forEach((b) => b.addEventListener("click", async () => {
+      const helpful = b.dataset.vote === "1";
+      root.querySelectorAll<HTMLButtonElement>("[data-vote]").forEach((x) => (x.disabled = true));
+      status.textContent = "";
+      try {
+        const res = await fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ slug, helpful }) });
+        if (!res.ok) throw new Error(String(res.status));
+        try { localStorage.setItem(KEY(slug), helpful ? "1" : "0"); } catch { /* still thank them */ }
+        show(helpful, true);
+      } catch {
+        status.textContent = "That didn't go through. Please try again in a moment.";
+        root.querySelectorAll<HTMLButtonElement>("[data-vote]").forEach((x) => (x.disabled = false));
+      }
+    }));
+  });
+</script>

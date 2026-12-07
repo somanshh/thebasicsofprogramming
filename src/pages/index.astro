@@ -5,6 +5,7 @@ import ExplainerCard from "~/components/ExplainerCard.astro";
 import ReviewCard from "~/components/ReviewCard.astro";
 import Avatar from "~/components/Avatar.astro";
 import Icon from "~/components/ui/Icon.astro";
+import NewsletterForm from "~/components/NewsletterForm.astro";
 import { getCollection } from "astro:content";
 import { SERVICES, formatInr } from "~/config/services";
 import { SITE } from "~/config/site";
@@ -110,6 +111,8 @@ const how = [
       <p class="mt-6 flex items-start gap-2 text-sm text-muted"><Icon name="heart" size={16} class="mt-0.5 text-accent" />Prices are on a sliding scale. Pay what you can, and ask for a free seat if you need one.</p>
     </div>
   </section>
+
+  <div class="container-x pb-16 md:pb-24"><NewsletterForm source="home" id="nl-home" /></div>
 
   <section class="section pt-0" aria-label="Who teaches here">
     <div class="container-x">

@@ -27,6 +27,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Workers Rate Limiting for public POSTs without Turnstile (feedback) and the newsletter (per IP + path).
+  "ratelimits": [{ "name": "PUBLIC_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
   "vars": {
     "TBOP_ENV": "production",
     "SITE_URL": "https://thebasicsofprogramming.com",
@@ -48,6 +50,7 @@
           "migrations_dir": "migrations"
         }
       ],
+      "ratelimits": [{ "name": "PUBLIC_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }],
       "vars": {
         "TBOP_ENV": "staging",
         "SITE_URL": "https://tbop-platform-staging.thebasicsofprograming.workers.dev",

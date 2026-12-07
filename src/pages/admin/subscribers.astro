@@ -1,0 +1,37 @@
+---
+import Admin from "~/layouts/Admin.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { getDb, schema, desc, eq, count } from "~/lib/db";
+export const prerender = false;
+const tabs = ["confirmed", "pending", "unsubscribed"] as const;
+type Tab = (typeof tabs)[number];
+const q = Astro.url.searchParams.get("status");
+const status: Tab = tabs.includes(q as Tab) ? (q as Tab) : "confirmed";
+const db = getDb(Astro.locals.runtime.env.DB);
+const n = schema.newsletterSubscribers;
+const [counts, rows] = await Promise.all([
+  db.select({ status: n.status, n: count() }).from(n).groupBy(n.status),
+  db.select({ id: n.id, email: n.email, createdAt: n.createdAt, confirmedAt: n.confirmedAt, source: n.source }).from(n).where(eq(n.status, status)).orderBy(desc(n.createdAt)).limit(500),
+]);
+const c = (s: Tab) => counts.find((x) => x.status === s)?.n ?? 0;
+---
+<Admin title="Subscribers" active="subscribers">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h1 class="h2">Subscribers <span class="font-mono text-base font-normal text-subtle" data-confirmed-count>{c("confirmed")} confirmed</span></h1>
+    <a class="btn btn-secondary btn-sm" href="/api/admin/export/newsletter_subscribers.csv?status=confirmed" download><Icon name="download" size={16} />Export confirmed (CSV)</a>
+  </div>
+  <p class="mt-2 max-w-[70ch] text-sm text-muted">Double opt-in: an address appears under Confirmed only after its owner clicks the link in the confirmation email. Sending newsletters isn't built yet; export the confirmed list when you're ready.</p>
+  <nav class="mt-6 flex flex-wrap gap-2" aria-label="Subscriber status">
+    {tabs.map((s) => <a href={`/admin/subscribers?status=${s}`} aria-current={s === status ? "page" : undefined} class:list={["chip capitalize", s === status && "!border-accent !bg-accent-soft !text-accent-strong"]}>{s} · {c(s)}</a>)}
+  </nav>
+  {rows.length === 0 ? <p class="mt-8 text-muted">No {status} subscribers yet.</p> : (
+    <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-surface">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-border text-xs uppercase tracking-wider text-subtle"><tr><th class="p-3 font-medium">Email</th><th class="p-3 font-medium">Source</th><th class="p-3 font-medium">Signed up</th><th class="p-3 font-medium">Confirmed</th></tr></thead>
+        <tbody class="divide-y divide-border">
+          {rows.map((r) => <tr data-subscriber-id={r.id}><td class="p-3">{r.email}</td><td class="p-3 text-muted">{r.source ?? "—"}</td><td class="p-3 font-mono text-xs">{r.createdAt.slice(0, 10)}</td><td class="p-3 font-mono text-xs">{r.confirmedAt?.slice(0, 10) ?? "—"}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

@@ -1,0 +1,43 @@
+---
+import Admin from "~/layouts/Admin.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { getCollection } from "astro:content";
+import { feedbackSummary } from "~/server/engagement";
+export const prerender = false;
+const [summary, explainers] = await Promise.all([
+  feedbackSummary(Astro.locals.runtime.env.DB),
+  getCollection("explainers", (e) => !e.data.draft),
+]);
+const rows = explainers
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((e) => {
+    const s = summary.find((x) => x.slug === e.data.slug);
+    const total = s?.total ?? 0;
+    return { slug: e.data.slug, title: e.data.title, up: s?.helpful ?? 0, down: s?.notHelpful ?? 0, total, pct: total ? Math.round(((s?.helpful ?? 0) / total) * 100) : null, last: s?.last ?? null };
+  });
+---
+<Admin title="Explainer feedback" active="feedback">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h1 class="h2">Explainer feedback</h1>
+    <a class="btn btn-secondary btn-sm" href="/api/admin/export/explainer_feedback.csv" download><Icon name="download" size={16} />Export (CSV)</a>
+  </div>
+  <p class="mt-2 max-w-[70ch] text-sm text-muted">Votes from “Was this clear?” at the end of each explainer. One vote per explainer per browser. A low share of “Yes” is the signal to rewrite.</p>
+  <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-surface">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-border text-xs uppercase tracking-wider text-subtle"><tr><th class="p-3 font-medium">Explainer</th><th class="p-3 font-medium">Yes, it clicked</th><th class="p-3 font-medium">Not yet</th><th class="p-3 font-medium">Clear</th><th class="p-3 font-medium">Last vote</th></tr></thead>
+      <tbody class="divide-y divide-border">
+        {rows.map((r) => (
+          <tr data-feedback-slug={r.slug}>
+            <td class="p-3"><a class="underline-offset-4 hover:underline" href={`/learn/explainers/${r.slug}`}>{r.title}</a></td>
+            <td class="p-3 font-mono" data-up>{r.up}</td>
+            <td class="p-3 font-mono" data-down>{r.down}</td>
+            <td class="p-3">{r.pct === null ? <span class="text-subtle">no votes</span> : (
+              <span class="flex items-center gap-2"><span class="h-2 w-24 overflow-hidden rounded-full bg-surface-2"><span class="block h-full bg-accent" style={`width:${r.pct}%`}></span></span><span class="font-mono text-xs">{r.pct}%</span></span>
+            )}</td>
+            <td class="p-3 font-mono text-xs text-subtle">{r.last?.slice(0, 10) ?? "—"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>

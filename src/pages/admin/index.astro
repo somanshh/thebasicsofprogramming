@@ -5,14 +5,16 @@ import { inArray } from "drizzle-orm";
 import { REVIEWS_THRESHOLD } from "~/config/site";
 export const prerender = false;
 const db = getDb(Astro.locals.runtime.env.DB);
-const t = schema.testimonials, m = schema.contactMessages, bk = schema.bookings;
-const [[pending], [approved], [newMsgs], [toVerify], [needsTime], [needsBank], recentReviews, recentMsgs] = await Promise.all([
+const t = schema.testimonials, m = schema.contactMessages, bk = schema.bookings, ns = schema.newsletterSubscribers, fb = schema.explainerFeedback;
+const [[pending], [approved], [newMsgs], [toVerify], [needsTime], [needsBank], [subs], [votes], recentReviews, recentMsgs] = await Promise.all([
   db.select({ n: count() }).from(t).where(eq(t.status, "pending")),
   db.select({ n: count() }).from(t).where(eq(t.status, "approved")),
   db.select({ n: count() }).from(m).where(eq(m.status, "new")),
   db.select({ n: count() }).from(bk).where(eq(bk.status, "payment_submitted")),
   db.select({ n: count() }).from(bk).where(inArray(bk.status, ["pending_confirmation", "free_seat_requested"])),
   db.select({ n: count() }).from(bk).where(eq(bk.status, "awaiting_bank_details")),
+  db.select({ n: count() }).from(ns).where(eq(ns.status, "confirmed")),
+  db.select({ n: count() }).from(fb),
   db.select({ id: t.id, name: t.fullName, status: t.status, at: t.createdAt }).from(t).orderBy(desc(t.createdAt)).limit(5),
   db.select({ id: m.id, name: m.name, subject: m.subject, status: m.status, at: m.createdAt }).from(m).orderBy(desc(m.createdAt)).limit(5),
 ]);
@@ -23,7 +25,10 @@ const stats = [
   { label: "Pending reviews", n: pending?.n ?? 0, href: "/admin/reviews?status=pending" },
   { label: "Approved reviews", n: approved?.n ?? 0, href: "/admin/reviews?status=approved", note: (approved?.n ?? 0) >= REVIEWS_THRESHOLD ? "Reviews are live on the site" : `Reviews go live at ${REVIEWS_THRESHOLD}` },
   { label: "New messages", n: newMsgs?.n ?? 0, href: "/admin/messages" },
+  { label: "Confirmed subscribers", n: subs?.n ?? 0, href: "/admin/subscribers" },
+  { label: "Explainer votes", n: votes?.n ?? 0, href: "/admin/feedback" },
 ];
+const exportsList = ["testimonials", "contact_messages", "bookings", "payments", "newsletter_subscribers", "explainer_feedback"];
 const day = (s: string) => s.slice(0, 10);
 ---
 <Admin title="Dashboard" active="dashboard">
@@ -53,4 +58,11 @@ const day = (s: string) => s.slice(0, 10);
       </ul>
     </section>
   </div>
+  <section class="mt-10" aria-labelledby="ex-h">
+    <h2 id="ex-h" class="h3">Export (CSV)</h2>
+    <p class="mt-1 text-sm text-muted">Full table downloads for your records. They contain private data: keep them off shared drives.</p>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {exportsList.map((x) => <li><a class="btn btn-secondary btn-sm" href={`/api/admin/export/${x}.csv`} download data-export={x}>{x.replace(/_/g, " ")}</a></li>)}
+    </ul>
+  </section>
 </Admin>

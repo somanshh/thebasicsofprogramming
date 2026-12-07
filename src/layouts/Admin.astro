@@ -2,20 +2,22 @@
 import Base from "./Base.astro";
 import Wordmark from "~/components/Wordmark.astro";
 import ThemeToggle from "~/components/ThemeToggle.astro";
-interface Props { title: string; active?: "dashboard" | "bookings" | "reviews" | "messages" }
+interface Props { title: string; active?: "dashboard" | "bookings" | "reviews" | "messages" | "subscribers" | "feedback" }
 const { title, active } = Astro.props;
 const nav = [
   { k: "dashboard", href: "/admin", label: "Dashboard" },
   { k: "bookings", href: "/admin/bookings", label: "Bookings" },
   { k: "reviews", href: "/admin/reviews", label: "Reviews" },
   { k: "messages", href: "/admin/messages", label: "Messages" },
+  { k: "subscribers", href: "/admin/subscribers", label: "Subscribers" },
+  { k: "feedback", href: "/admin/feedback", label: "Feedback" },
 ] as const;
 ---
 <Base title={`${title} · Admin`} noindex bare hideBadge>
   <header class="border-b border-border bg-surface">
     <div class="container-x flex h-14 items-center gap-6">
       <a href="/admin" aria-label="Admin home"><Wordmark /></a>
-      <nav aria-label="Admin" class="flex gap-1 text-sm">
+      <nav aria-label="Admin" class="flex gap-1 overflow-x-auto text-sm">
         {nav.map((n) => <a href={n.href} aria-current={active === n.k ? "page" : undefined} class:list={["rounded-lg px-3 py-1.5 hover:bg-surface-2", active === n.k ? "bg-surface-2 font-medium text-ink" : "text-muted"]}>{n.label}</a>)}
       </nav>
       <div class="ml-auto flex items-center gap-2">

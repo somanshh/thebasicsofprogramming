@@ -3,13 +3,16 @@ import { SITE } from "~/config/site";
 import Monogram from "./Monogram.astro";
 import Wordmark from "./Wordmark.astro";
 import SocialLinks from "./SocialLinks.astro";
+import NewsletterForm from "./NewsletterForm.astro";
 const year = new Date().getFullYear();
 const cols = [
   { title: "Learn", links: [
     { href: "/learn", label: "All explainers" },
+    { href: "/learn/roadmap", label: "Roadmap" },
     { href: "/learn/explainers/what-is-programming", label: "What is programming?" },
     { href: "/learn/explainers/what-happens-when-you-click-a-button", label: "What happens when you click a button?" },
     { href: "/learn#resources", label: "Free resources" },
+    { href: "/rss.xml", label: "RSS feed" },
   ]},
   { title: "Mentorship", links: [
     { href: "/mentorship", label: "Services & prices" },
@@ -39,6 +42,7 @@ const cols = [
       <p class="mt-5 text-[1.0625rem] font-medium leading-snug">{SITE.tagline}</p>
       <p class="mt-2 text-sm text-muted">Free explainers, and 1-on-1 mentorship on a sliding scale, so cost is never why someone can't learn.</p>
       <SocialLinks class="-ml-2.5 mt-5 flex-wrap" />
+      <div class="mt-8"><NewsletterForm source="footer" variant="compact" id="nl-footer" /></div>
     </div>
     <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
       {cols.map((c) => (
