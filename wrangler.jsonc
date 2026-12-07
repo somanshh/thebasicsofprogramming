@@ -30,7 +30,7 @@
   "vars": {
     "TBOP_ENV": "production",
     "SITE_URL": "https://thebasicsofprogramming.com",
-    "PORTFOLIO_URL": "",
+    "PORTFOLIO_URL": "https://somansh.pages.dev/",
     "EMAIL_MODE": "live",
     "CONTACT_EMAIL": "learn@thebasicsofprogramming.com",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGjAFDG1KopDZTNH"
@@ -51,7 +51,7 @@
       "vars": {
         "TBOP_ENV": "staging",
         "SITE_URL": "https://tbop-platform-staging.thebasicsofprograming.workers.dev",
-        "PORTFOLIO_URL": "",
+        "PORTFOLIO_URL": "https://somansh.pages.dev/",
         "EMAIL_MODE": "test",
         "CONTACT_EMAIL": "learn@thebasicsofprogramming.com",
         "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"

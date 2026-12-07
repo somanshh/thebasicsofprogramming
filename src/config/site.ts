@@ -12,7 +12,8 @@ export const SITE = {
     "Interactive explainers that take tech from a real-life analogy all the way down to the 0s and 1s, plus 1-on-1 mentorship on a sliding scale.",
   contactEmail: "learn@thebasicsofprogramming.com",
   locale: "en_IN",
-  /** Platform → portfolio short link. Release 1: 302 to /about#founder. Release 2: 301 to the portfolio. */
+  /** Platform → portfolio short link: 301 to PORTFOLIO_URL (https://somansh.pages.dev/). */
+  portfolioUrl: "https://somansh.pages.dev/",
   founderPath: "/somansh",
   founderFallback: "/about#founder",
   founderName: "Somansh",

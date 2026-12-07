@@ -15,7 +15,7 @@ jobs:
         id: probe
         run: |
           fail=""
-          for u in https://thebasicsofprogramming.com/ https://thebasicsofprogramming.com/learn https://thebasicsofprogramming.com/api/public/stats; do
+          for u in https://thebasicsofprogramming.com/ https://thebasicsofprogramming.com/learn https://thebasicsofprogramming.com/api/public/stats https://somansh.pages.dev/; do
             ok=""
             for i in 1 2 3; do
               code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$u" || true)

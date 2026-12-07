@@ -88,8 +88,8 @@ test("404, founder redirect and admin protection", async ({ page, request }) => 
   expect(nf?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("This layer is missing.");
   const s = await request.get("/somansh", { maxRedirects: 0 });
-  expect(s.status()).toBe(302);
-  expect(s.headers()["location"]).toMatch(/\/about#founder$/);
+  expect(s.status()).toBe(301);
+  expect(s.headers()["location"]).toBe("https://somansh.pages.dev/");
   const a = await request.get("/admin", { maxRedirects: 0 });
   expect(a.status()).toBe(302);
   const api = await request.post("/api/admin/testimonials/1/approve", { headers: { origin: new URL(page.url()).origin } });

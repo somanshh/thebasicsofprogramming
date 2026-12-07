@@ -18,7 +18,7 @@ for p in / /learn /about /mentorship /contact /learn/explainers/what-happens-whe
   expect 200 "$B$p" || fail=1
 done
 expect 404 "$B/this-layer-is-missing" || fail=1
-expect 302 "$B/somansh" || fail=1
+expect 301 "$B/somansh" || fail=1
 expect 302 "$B/admin" || fail=1
 expect 401 -X POST -H "origin: $B" "$B/api/admin/testimonials/1/approve" || fail=1
 expect 401 "$B/api/admin/export/testimonials.csv" || fail=1
