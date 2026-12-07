@@ -100,7 +100,7 @@ const demo = !!service.demo;
             <button type="submit" class="btn btn-primary">{demo ? "Book my free demo" : "Continue"} <Icon name="arrow-right" size={18} /></button>
             <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
           </div>
-          <div class="hidden rounded-xl border border-border bg-surface-2/60 p-4 text-sm" data-demo-used>
+          <div class="hidden rounded-xl border border-border bg-surface-2/60 p-4 text-sm outline-none" data-demo-used tabindex="-1" role="alert">
             <p>Looks like you've already had your free demo. Here are the regular options.</p>
             <a href="/mentorship#services-h" class="btn btn-secondary btn-sm mt-3">See sessions and prices</a>
           </div>
@@ -152,7 +152,9 @@ const demo = !!service.demo;
     const used = form.querySelector<HTMLElement>("[data-demo-used]")!;
     form.addEventListener("form:error", (e) => {
       const err = (e as CustomEvent<{ code?: string } | null>).detail;
-      used.classList.toggle("hidden", err?.code !== "demo_already_used");
+      const isUsed = err?.code === "demo_already_used";
+      used.classList.toggle("hidden", !isUsed);
+      if (isUsed) { e.preventDefault(); used.focus(); }
     });
     enhance(form, { onSuccess: (data) => { location.href = (data as { next: string }).next; } });
   }

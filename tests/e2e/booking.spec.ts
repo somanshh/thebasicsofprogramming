@@ -125,6 +125,7 @@ test("free demo: booked once, a repeat with the same email is refused with the r
   await submitBooking(page);
   await expect(page.locator("[data-demo-used]")).toBeVisible();
   await expect(page.locator("[data-demo-used]")).toContainText(/already had your free demo/i);
+  await expect(page.locator("#booking-form [data-form-status]")).toBeEmpty();
 
   const admin = await (await browser.newContext()).newPage();
   await adminLogin(admin);

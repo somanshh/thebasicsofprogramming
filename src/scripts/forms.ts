@@ -94,9 +94,10 @@ export function enhance(form: HTMLFormElement, opts: { onSuccess?: (data: unknow
         }
         return;
       }
-      form.dispatchEvent(new CustomEvent("form:error", { detail: body.error ?? null }));
+      // A page can preventDefault() to show its own message instead of the status line.
+      const handled = !form.dispatchEvent(new CustomEvent("form:error", { detail: body.error ?? null, cancelable: true }));
       if (body.error?.fields) showErrors(form, body.error.fields);
-      setStatus(form, body.error?.message ?? "Something went wrong. Please try again.");
+      setStatus(form, handled ? "" : body.error?.message ?? "Something went wrong. Please try again.");
       window.turnstile?.reset();
     } catch {
       setStatus(form, "Network error. Check your connection and try again.");

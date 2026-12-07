@@ -6,8 +6,8 @@ import puppeteer from "puppeteer-core";
 import { chromium } from "@playwright/test";
 
 const base = process.argv[2] ?? "http://localhost:8787";
-const pages = ["/", "/learn", "/learn/explainers/what-happens-when-you-click-a-button", "/learn/explainers/what-is-programming",
-  "/mentorship", "/about", "/contact", "/share-your-story", "/reviews", "/privacy", "/terms", "/refund-policy"];
+const pages = process.env.PAGES ? process.env.PAGES.split(",") : ["/", "/learn", "/learn/explainers/what-happens-when-you-click-a-button", "/learn/explainers/what-is-programming",
+  "/mentorship", "/about", "/contact", "/share-your-story", "/reviews", "/privacy", "/terms", "/refund-policy", "/mentorship/book/free-demo", "/mentorship/book/one-on-one"];
 const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox", ...(process.env.RESOLVE ? [`--host-resolver-rules=${process.env.RESOLVE}`] : [])] });
 const browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
 const rows = [];
