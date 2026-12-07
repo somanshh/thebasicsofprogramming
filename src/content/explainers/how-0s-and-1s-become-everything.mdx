@@ -1,0 +1,122 @@
+---
+title: "How 0s and 1s become everything"
+slug: how-0s-and-1s-become-everything
+summary: "A computer only knows two things: on and off. Here's how rows of tiny switches become numbers, letters, colours, photos and songs, starting from the light switch on your wall."
+tenSeconds: "A computer stores everything as rows of tiny on/off switches; we agree on what each pattern means, so the same 0s and 1s can be a number, a letter, a colour or a sound."
+order: 2
+prerequisites: ["what-is-programming"]
+readingMinutes: 11
+publishedAt: 2026-12-08
+updatedAt: 2026-12-08
+---
+import Imagine from "~/components/explainer/Imagine.astro";
+import SeeIt from "~/components/explainer/SeeIt.astro";
+import StepDiagram from "~/components/explainer/StepDiagram.astro";
+import BitFlipper from "~/components/explainer/BitFlipper.astro";
+import Depth from "~/components/explainer/Depth.astro";
+import RememberThis from "~/components/explainer/RememberThis.astro";
+import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
+import QuickCheck from "~/components/explainer/QuickCheck.astro";
+import SwitchesDiagram from "~/components/diagrams/SwitchesDiagram.astro";
+
+<Imagine title="A wall of light switches">
+
+Look at the light switch on your wall. It can only say two things: **on** or **off**. That doesn't sound like much.
+
+Now say you and a friend in the next room agree on a code. If the light is on, it means "yes". If it's off, it means "no". One switch, two messages.
+
+Add a second switch. Now there are four possible patterns: off-off, off-on, on-off, on-on. That's four different messages. A third switch doubles it again, to eight. Every switch you add **doubles** what you can say.
+
+With a row of **8 switches** there are **256** different patterns. That's enough to give every pattern its own number, from 0 to 255. Then you and your friend agree on one more thing: pattern number 65 means the letter **A**, 66 means **B**, and so on. Now your switches can spell words.
+
+That's the whole secret of every computer, phone and game console. Inside the chip are **billions of microscopic switches**. Each one is on or off, which we write as **1** or **0**. On their own, the patterns mean nothing. Everything else, every photo, song and message, is an **agreement about what the patterns mean**.
+
+**Here's a modern one:** the photo you took today. A 12-megapixel photo is 12 million tiny dots of colour. Each dot is three numbers. Before it's compressed, that's about **288 million switches**, all to remember one moment.
+
+</Imagine>
+
+<SeeIt title="From one switch to a letter, and beyond" intro="Step through it with the buttons, or the ← → keys once the diagram is focused. Then try the switches yourself, just below.">
+<StepDiagram id="switches" label="From light switches to numbers, letters and colours" steps={[
+  { title: "One switch, two answers", text: "A single switch is either off or on. Computers write that as <b>0</b> or <b>1</b>. One switch is called a <b>bit</b>, short for “binary digit”. Binary just means “made of two things”." },
+  { title: "Two switches, four patterns", text: "With two switches you get 00, 01, 10 and 11. Four patterns, so four different meanings. Each extra switch doubles the number of patterns.", detail: "n switches give 2<sup>n</sup> patterns: 1 → 2, 2 → 4, 3 → 8, 8 → 256, 32 → about 4.3 billion." },
+  { title: "Eight switches make a byte", text: "A row of 8 bits is called a <b>byte</b>. It has 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = <b>256</b> patterns, from 00000000 to 11111111. Bytes are the basic unit computers count in: a photo is a few million bytes, a film a few billion.", detail: "1 kilobyte (KB) = 1,000 bytes, 1 megabyte (MB) = 1,000,000 bytes, 1 gigabyte (GB) = 1,000,000,000 bytes. (Some tools count in powers of 1,024 instead, which is why a “128 GB” phone shows a bit less.)" },
+  { title: "Each switch is worth a number", text: "Give the switches values, doubling from the right: 1, 2, 4, 8, 16, 32, 64, 128. To read a byte, add up the switches that are on. Here only 64 and 1 are on, so 01000001 means <b>65</b>.", detail: "This is <b>base 2</b>. It works exactly like the base-10 numbers you already use, where the places are worth 1, 10, 100, 1000. In base 2 they are worth 1, 2, 4, 8…" },
+  { title: "The same pattern, read as a letter", text: "Long ago, people agreed on a table called <b>ASCII</b>: 65 is “A”, 66 is “B”, 97 is “a”. So when a program says “treat this byte as text”, 01000001 shows up on screen as <b>A</b>. The switches didn't change. Only the agreement did.", detail: "ASCII covers 128 characters (English letters, digits, punctuation). <b>Unicode</b> extends the idea to about 150,000 characters: Hindi, Tamil, Chinese, the rupee sign ₹ and emoji. <b>UTF-8</b> stores them in 1 to 4 bytes each." },
+  { title: "A new example: a stadium card mosaic", text: "<b>Switching examples for a moment.</b> At a big match, thousands of fans each hold up a coloured card, and from far away the cards form a picture. A screen works the same way. Each seat is one <b>pixel</b>, and each pixel holds three cards: how much <b>red</b>, <b>green</b> and <b>blue</b>, each a byte from 0 to 255. Red 255, green 0, blue 0 is bright red.", detail: "3 bytes per pixel × 1920 × 1080 pixels ≈ 6.2 million bytes for one uncompressed full-HD frame. Formats like JPEG and PNG shrink that a lot. Sound works the same way: a microphone's wave is measured tens of thousands of times a second (44,100 for CD audio), and each measurement is stored as a number." },
+  { title: "The real switch: a transistor", text: "Back to switches. Your finger flips a light switch. Inside a chip, the switch is a <b>transistor</b>, flipped by electricity instead. A small voltage on its “gate” lets current flow (1) or stops it (0). A modern phone chip has billions of them, switching billions of times a second.", detail: "Transistors are wired into <b>logic gates</b> (AND, OR, NOT). Gates build adders, adders build calculators, and enough of those, with memory, make a CPU. That's the next layer down." },
+]}>
+  <SwitchesDiagram />
+</StepDiagram>
+<div class="mt-10"><BitFlipper /></div>
+</SeeIt>
+
+<Depth title="Go one layer deeper">
+<Fragment slot="simple">
+
+A computer is made of tiny switches. Each one is **on (1)** or **off (0)**. One switch is a **bit**. Eight bits in a row are a **byte**.
+
+A byte can make 256 different patterns, so it can stand for a number from 0 to 255. We read the number by giving each switch a value (1, 2, 4, 8, 16, 32, 64, 128) and adding up the ones that are on.
+
+The clever part is the **agreements**:
+
+- **Text:** a table says which number is which letter. 65 is "A".
+- **Colour:** three numbers say how much red, green and blue to mix. Millions of coloured dots, called **pixels**, make a photo.
+- **Sound:** a microphone measures the sound wave thousands of times a second, and each measurement is a number.
+
+So the same 0s and 1s can be a number, a word, a picture or a song. It depends on which agreement the program uses to read them.
+
+</Fragment>
+<Fragment slot="deeper">
+
+**Counting in binary.** Base 10 has places worth 1, 10, 100. Base 2 has places worth 1, 2, 4, 8, 16… So `1011` is 8 + 0 + 2 + 1 = **11**. Programmers often write bytes in **hexadecimal** (base 16, digits 0–9 and A–F), because one hex digit is exactly 4 bits: `01000001` is `0x41`.
+
+**Text.** ASCII gives 128 characters numbers (A = 65, a = 97, the digit 0 = 48). That's not enough for the world's languages, so **Unicode** gives every character a number called a *code point*. The rupee sign ₹ is U+20B9. **UTF-8** stores code points in 1–4 bytes: plain English stays 1 byte per letter, ₹ takes 3 bytes (`E2 82 B9`), and an emoji takes 4.
+
+**Images.** A pixel is usually 3 bytes (red, green, blue), sometimes 4 with transparency. A colour code like `#F59E0B` is just those three bytes in hex: F5 = 245 red, 9E = 158 green, 0B = 11 blue. That's this site's saffron.
+
+**Sound.** A microphone turns air pressure into a voltage. The computer **samples** it: CD-quality audio takes 44,100 measurements per second, each a 16-bit number. Video is pictures plus sound, many frames a second.
+
+**The type is the agreement.** The bytes don't carry their meaning. The program does. Open a photo in a text editor and you get gibberish: the right bytes, read with the wrong agreement.
+
+**Where the analogy breaks:** nobody flips these switches by hand. A transistor is flipped by a voltage, billions of times a second. And unlike a light switch, it has no "on" label: whether a high voltage counts as 1 is itself an agreement made by the chip's designers.
+
+</Fragment>
+<Fragment slot="engineer">
+
+**From transistors to logic.** A modern CPU is built from **MOSFETs**: a voltage on the gate opens or closes a channel between source and drain. Pairs of them (CMOS) form **logic gates**. NAND alone is *universal*: you can build every other gate from it. Two gates make a **half adder** (XOR gives the sum bit, AND gives the carry). Chain adders and you can add 64-bit numbers in one clock cycle.
+
+**Negative numbers.** Most machines use **two's complement**. To negate, flip every bit and add 1. In 8 bits, `11111111` is −1 and the range is −128 to 127. The nice property: the same adder circuit handles signed and unsigned addition.
+
+**Fractions.** Real numbers use **IEEE 754 floating point**: a sign bit, an exponent and a fraction (a 64-bit double has 1 + 11 + 52 bits). Most decimals can't be stored exactly in base 2, which is why `0.1 + 0.2` prints `0.30000000000000004` in Python and JavaScript. Money is usually stored as whole paise or cents instead.
+
+**Text, precisely.** UTF-8 is variable-length: the first byte's leading bits say how many bytes follow (`0xxxxxxx` = 1 byte, `110xxxxx` = 2, `1110xxxx` = 3, `11110xxx` = 4). It's backwards compatible with ASCII, which is a big reason it won.
+
+**Memory.** RAM is a huge array of bytes, each with a numbered **address**. A 64-bit CPU works with 64-bit words and addresses, and **endianness** decides which byte of a multi-byte number comes first in memory.
+
+```python
+n = 65
+print(bin(n), hex(n), chr(n))          # 0b1000001 0x41 A
+print("₹".encode("utf-8"))             # b'\xe2\x82\xb9'
+print((-1).to_bytes(1, "big", signed=True))  # b'\xff'  (two's complement)
+```
+
+**Where the analogy breaks:** real transistors aren't perfect switches. They leak a little current, take a tiny time to switch, and heat up. Chip designers fight those limits with lower voltages, smaller transistors and clever cooling, and that fight is a big part of why phones got faster year after year.
+
+</Fragment>
+</Depth>
+
+<RememberThis text="Computers only know on and off. Everything else is an agreement about what the patterns mean." />
+
+<YouveMetIt items={[
+  { title: "A stadium card mosaic", text: "Thousands of fans holding coloured cards make one big picture. Every screen you own is the same trick, with pixels instead of fans." },
+  { title: "Your phone's “128 GB”", text: "That's 128 billion bytes: about a trillion tiny switches holding your photos, chats and apps." },
+  { title: "Colour codes in design apps", text: "When an app shows a colour like #FF8800, you're looking at three bytes: red, green and blue, written in hex." },
+  { title: "A QR code", text: "Black and white squares are 1s and 0s. Your camera reads the pattern, and an agreement turns it into a link or a UPI ID." },
+  { title: "Music quality settings", text: "“320 kbps” means 320,000 bits of sound every second. More bits, more detail." },
+]} />
+
+<QuickCheck id="qc" questions={[
+  { q: "How many different patterns can a row of 8 switches make?", options: ["8", "16", "256"], answer: 2, explain: "Each switch doubles the count: 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 256. That's why a byte holds a number from 0 to 255." },
+  { q: "What decides whether 01000001 means the number 65 or the letter “A”?", options: ["The switches themselves", "The agreement the program uses to read it", "How fast the computer is"], answer: 1, explain: "The bits are identical. Read as a number it's 65; read with the ASCII agreement it's “A”." },
+  { q: "How does a screen store the colour of one pixel?", options: ["As one bit: on or off", "As three numbers: how much red, green and blue", "As the letter of the colour's name"], answer: 1, explain: "Each pixel mixes red, green and blue, each usually a byte from 0 to 255, like a seat holding three coloured cards." },
+]} />

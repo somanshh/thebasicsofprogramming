@@ -66,8 +66,8 @@ const hasTime = steps.some((s) => s.time);
   .sd-svg .lane-label { fill: var(--muted); font-family: var(--font-mono); font-size: 14px; }
   .sd-svg .is-active + .lane-label, .sd-svg .lane-label.is-active { fill: #0b0b0f; font-weight: 600; }
   .sd-svg text { font-family: var(--font-mono); }
-  .sd-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
-  .sd-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+  .sd-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+  .sd-dots { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; min-width: 0; }
   .sd-dot { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; }
   .sd-dot::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: background 200ms, transform 200ms; }
   .sd-dot[aria-selected="true"]::after { background: var(--accent); transform: scale(1.35); }
@@ -76,6 +76,7 @@ const hasTime = steps.some((s) => s.time);
   .sd-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--l-cpu)); transition: width 400ms var(--ease-out); }
   .sd-steps { display: grid; gap: 1rem; counter-reset: none; }
   .sd-step { border-left: 2px solid var(--border); padding: 4px 0 4px 18px; outline: none; }
+  .sd-more { display: inline-block; margin-top: 6px; color: var(--accent-strong); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   /* Enhanced (JS) click mode: show one step at a time */
   .step-diagram.is-enhanced[data-mode="click"] .sd-step { display: none; }
   .step-diagram.is-enhanced[data-mode="click"] .sd-step.is-current { display: block; border-left-color: var(--accent); }

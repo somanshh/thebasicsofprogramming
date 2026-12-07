@@ -1,0 +1,127 @@
+---
+// "How 0s and 1s become everything": a row of light switches → bits → a byte → a number → a letter;
+// then (marked switch of example) a stadium card mosaic for pixels; then the transistor. Used inside <StepDiagram>.
+const H = "visibility:hidden;opacity:0";
+const places = [128, 64, 32, 16, 8, 4, 2, 1];
+const onAt = ["3", "3 4 5", "3", "3", "3", "3", "2 3", "1 2 3 4 5"];
+const visibleAt = ["3 4 5", "3 4 5", "3 4 5", "3 4 5", "3 4 5", "3 4 5", "2 3 4 5", "1 2 3 4 5"];
+const sx = (i: number) => 44 + i * 72;
+// Stadium mosaic: 16 × 8 seats, a heart held up in cards.
+const heart = [
+  "................",
+  "...##.....##....",
+  "..####...####...",
+  "..###########...",
+  "...#########....",
+  ".....#####......",
+  ".......#........",
+  "................",
+];
+const cell = 20;
+---
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="sw-title sw-desc">
+  <title id="sw-title">From light switches to numbers, letters and colours</title>
+  <desc id="sw-desc">First one switch, then two, then a row of eight switches labelled 128, 64, 32, 16, 8, 4, 2 and 1. The pattern 01000001 adds up to 65, which the ASCII agreement reads as the letter A. Then a stadium of fans holding coloured cards forms a heart: each seat is one pixel, made of red, green and blue values. Finally, a transistor: a tiny switch flipped by electricity.</desc>
+
+  <g data-only="1 2" style={H}>
+    {places.map((_, i) => <rect x={sx(i)} y="56" width="52" height="88" rx="12" class="slot" />)}
+  </g>
+  <g data-only="1 2 3 4 5" style={H}>
+    {places.map((p, i) => (
+      <g data-only={visibleAt[i]} style={H}>
+        <text data-only="4 5" x={sx(i) + 26} y="40" text-anchor="middle" style={`fill:var(--muted);font-size:14px;${H}`}>{p}</text>
+        <rect class="sw" data-at={onAt[i]} x={sx(i)} y="56" width="52" height="88" rx="12" />
+        <circle class="kn-off" data-at={onAt[i]} cx={sx(i) + 26} cy="118" r="15" />
+        <circle class="kn-on" data-at={onAt[i]} cx={sx(i) + 26} cy="82" r="15" />
+        <text class="bit-off" data-at={onAt[i]} x={sx(i) + 26} y="178" text-anchor="middle">0</text>
+        <text class="bit-on" data-at={onAt[i]} x={sx(i) + 26} y="178" text-anchor="middle">1</text>
+      </g>
+    ))}
+  </g>
+
+  <g data-only="1" style={H}>
+    <text x="320" y="250" text-anchor="middle" class="big">1 switch = 1 bit</text>
+    <text x="320" y="290" text-anchor="middle" class="note">off means 0 · on means 1</text>
+    <text x="320" y="318" text-anchor="middle" class="note">2 possible patterns</text>
+  </g>
+  <g data-only="2" style={H}>
+    <text x="320" y="250" text-anchor="middle" class="big">2 switches → 4 patterns</text>
+    {["00", "01", "10", "11"].map((b, k) => <g transform={`translate(${176 + k * 76} 278)`}><rect width="60" height="36" rx="8" class="chipbox" /><text x="30" y="24" text-anchor="middle" class="mono">{b}</text></g>)}
+    <text x="320" y="350" text-anchor="middle" class="note">every new switch doubles the count</text>
+  </g>
+  <g data-only="3" style={H}>
+    <text x="320" y="250" text-anchor="middle" class="big">8 switches = 1 byte → 256 patterns</text>
+    <text x="320" y="290" text-anchor="middle" class="note">2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 256</text>
+    <text x="320" y="318" text-anchor="middle" class="note">from 00000000 (0) to 11111111 (255)</text>
+  </g>
+  <g data-only="4" style={H}>
+    <text x="320" y="250" text-anchor="middle" class="big">01000001 = 64 + 1 = 65</text>
+    <text x="320" y="290" text-anchor="middle" class="note">add up the labels of the switches that are on</text>
+  </g>
+  <g data-only="5" style={H}>
+    <rect x="270" y="210" width="100" height="110" rx="16" fill="#F59E0B" />
+    <text x="320" y="294" text-anchor="middle" style="fill:#0B0B0F;font-size:84px;font-weight:700;font-family:var(--font-sans)">A</text>
+    <text x="320" y="356" text-anchor="middle" class="note">65 means “A”, because everyone agreed it does (ASCII)</text>
+  </g>
+
+  <g data-only="6" style={H}>
+    <text x="40" y="44" class="label">a stadium card mosaic</text>
+    {heart.map((row, r) => [...row].map((c, k) => (
+      <rect x={40 + k * cell} y={56 + r * cell} width={cell - 3} height={cell - 3} rx="3" fill={c === "#" ? "#EF4444" : "#94A3B8"} fill-opacity={c === "#" ? 0.95 : 0.35} />
+    )))}
+    <rect x={40 + 12 * cell - 3} y={56 + 2 * cell - 3} width={cell + 3} height={cell + 3} rx="5" fill="none" style="stroke:var(--ink)" stroke-width="2.5" />
+    <path d={`M${40 + 13 * cell} ${56 + 2 * cell + 8}H 430`} fill="none" style="stroke:var(--ink)" stroke-width="1.5" stroke-dasharray="4 4" />
+    <text x="440" y="84" class="label">one seat = one pixel</text>
+    {[["R", "255", "#EF4444"], ["G", "0", "#22C55E"], ["B", "0", "#3B82F6"]].map(([l, v, col], k) => (
+      <g transform={`translate(${440 + k * 58} 96)`}>
+        <rect width="50" height="64" rx="8" fill={col} fill-opacity="0.9" />
+        <text x="25" y="26" text-anchor="middle" style="fill:#0B0B0F;font-size:16px;font-weight:700">{l}</text>
+        <text x="25" y="50" text-anchor="middle" style="fill:#0B0B0F;font-size:14px">{v}</text>
+      </g>
+    ))}
+    <text x="440" y="190" class="note-l">3 cards per seat:</text>
+    <text x="440" y="210" class="note-l">red, green, blue,</text>
+    <text x="440" y="230" class="note-l">each a byte (0–255)</text>
+    <text x="40" y="250" class="note-l">Step back and the cards become a picture.</text>
+    <text x="40" y="274" class="note-l">A phone photo is the same idea with millions of seats.</text>
+  </g>
+
+  <g data-only="7" style={H}>
+    <text x="40" y="44" class="label">inside the chip: a transistor</text>
+    <rect x="60" y="190" width="300" height="60" rx="8" style="fill:var(--surface-2);stroke:var(--border-strong)" stroke-width="1.5" />
+    <rect x="60" y="190" width="70" height="60" rx="8" fill="#3B82F6" fill-opacity="0.5" />
+    <rect x="290" y="190" width="70" height="60" rx="8" fill="#3B82F6" fill-opacity="0.5" />
+    <text x="95" y="226" text-anchor="middle" class="mono">in</text>
+    <text x="325" y="226" text-anchor="middle" class="mono">out</text>
+    <rect x="150" y="140" width="120" height="34" rx="6" fill="#F59E0B" />
+    <text x="210" y="162" text-anchor="middle" style="fill:#0B0B0F;font-size:14px;font-weight:600">gate</text>
+    <path d="M130 220H290" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8" />
+    <text x="210" y="290" text-anchor="middle" class="note">voltage on the gate → current flows → 1</text>
+    <text x="210" y="314" text-anchor="middle" class="note">no voltage → no current → 0</text>
+    <g transform="translate(420 120)">
+      <rect width="180" height="180" rx="14" style="fill:var(--surface-2);stroke:var(--ink)" stroke-width="2" />
+      {Array.from({ length: 10 }, (_, r) => Array.from({ length: 10 }, (_, c) => <rect x={14 + c * 15.5} y={14 + r * 15.5} width="11" height="11" rx="2" fill={(r * 7 + c * 3) % 5 === 0 ? "#F59E0B" : "#94A3B8"} fill-opacity={(r * 7 + c * 3) % 5 === 0 ? 0.95 : 0.4} />))}
+      <text x="90" y="210" text-anchor="middle" class="note">billions of them, on one chip</text>
+    </g>
+  </g>
+</svg>
+<style>
+  .sw { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; transition: fill 250ms var(--ease-out), stroke 250ms; }
+  .sw.is-active { fill: #F59E0B; stroke: #B45309; }
+  .kn-off, .kn-on { fill: var(--ink); transition: opacity 200ms var(--ease-out); }
+  .kn-on { opacity: 0; fill: #0B0B0F; }
+  .kn-on.is-active { opacity: 1; }
+  .kn-off.is-active { opacity: 0; }
+  .bit-off, .bit-on { font-size: 22px; font-weight: 600; transition: opacity 200ms; }
+  .bit-off { fill: var(--subtle); }
+  .bit-on { fill: var(--ink); opacity: 0; }
+  .bit-on.is-active { opacity: 1; }
+  .bit-off.is-active { opacity: 0; }
+  .big { fill: var(--ink); font-size: 26px; font-weight: 600; }
+  .note { fill: var(--muted); font-size: 16px; }
+  .note-l { fill: var(--muted); font-size: 16px; }
+  .label { fill: var(--subtle); font-size: 13px; }
+  .mono { fill: var(--ink); font-size: 16px; }
+  .slot { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .chipbox { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; }
+</style>

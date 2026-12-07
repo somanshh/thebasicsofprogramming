@@ -1,0 +1,135 @@
+---
+title: "What is a database?"
+slug: what-is-a-database
+summary: "Every app you use remembers things: your messages, your orders, your followers. They all live in databases. Here's how one works, through the most organised place you know: a library with a good librarian."
+tenSeconds: "A database is an organised store of information: tables keep it in rows and columns, indexes find things fast, and transactions make sure a change happens completely or not at all."
+order: 4
+prerequisites: ["what-is-programming"]
+readingMinutes: 12
+publishedAt: 2026-12-08
+updatedAt: 2026-12-08
+---
+import Imagine from "~/components/explainer/Imagine.astro";
+import SeeIt from "~/components/explainer/SeeIt.astro";
+import StepDiagram from "~/components/explainer/StepDiagram.astro";
+import Depth from "~/components/explainer/Depth.astro";
+import RememberThis from "~/components/explainer/RememberThis.astro";
+import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
+import QuickCheck from "~/components/explainer/QuickCheck.astro";
+import LibraryDiagram from "~/components/diagrams/LibraryDiagram.astro";
+
+<Imagine title="A library with a very good librarian">
+
+Picture your college library: fifty thousand books. If they were piled on the floor, finding one would take all day. So the library keeps things in order.
+
+First, there's a **register**: one line for every book, with the same headings on every line: an ID number, the title, the author, the year, the shelf. Members have their own register too, and there's a third one for **loans**: which book is with which member, and when it's due.
+
+Next, there's the **catalogue**: cards sorted by author. To find R. K. Narayan's books, you don't walk every shelf. You flip to "N" and the cards tell you exactly where to look.
+
+And you don't go into the stacks yourself. You **ask the librarian**: "Do you have Narayan's books from before 1950?" She knows the fastest way to find them, and comes back with exactly those.
+
+One more rule: when you borrow a book, two things must happen **together**: the book is marked as issued, and the loan is written down. If the power went out halfway, she'd rather undo the whole thing than end up with a book that's "out" with nobody's name next to it.
+
+That is a **database**. The registers are **tables**, each line is a **row**, each heading is a **column**. The catalogue is an **index**. Your question is a **query**. The librarian is the **database engine**. And "both or neither" is a **transaction**.
+
+**You use one every few minutes:** when you search for a username, open your order history or pay by UPI, a database answers in milliseconds.
+
+</Imagine>
+
+<SeeIt title="Ask the librarian a question" intro="Step through it with the buttons, or the ← → keys once the diagram is focused.">
+<StepDiagram id="library" label="A library register as a database table, with a catalogue as its index" steps={[
+  { title: "Information with no order", text: "A pile of books is information, but you can't use it quickly. Finding one means checking every book. Apps have the same problem with millions of users, messages and orders." },
+  { title: "A register: the table", text: "So we keep a <b>table</b>. Every book gets one <b>row</b>. Every row has the same <b>columns</b>: id, title, author, year. The id is unique, so no two books are ever confused.", detail: "The unique column is the <b>primary key</b>. A table's columns and their types (text, number, date) are its <b>schema</b>: the rules every row must follow." },
+  { title: "A question, the slow way", text: "You ask: “R. K. Narayan's books from before 1950?” Without help, the librarian reads <b>every row</b>, one by one, and checks each. Fine for six books. For six million, far too slow.", detail: "This is a <b>full table scan</b>. Its cost grows with the size of the table: twice the rows, twice the work." },
+  { title: "The catalogue: an index", text: "The catalogue is sorted by author, so the librarian jumps straight to “Narayan” and finds the three matching row ids. That's an <b>index</b>: a sorted shortcut to the rows you want.", detail: "Most databases store indexes as <b>B-trees</b>: sorted, very wide trees. Even a table with a billion rows needs only a handful of steps to reach any value." },
+  { title: "The answer", text: "Of those three rows, two are from before 1950. The librarian hands you <i>Malgudi Days</i> (1943) and <i>Swami and Friends</i> (1935). The question you asked is a <b>query</b>, and many databases understand a language for it called <b>SQL</b>.", detail: "The database's <b>query planner</b> decides whether to use the index or scan the table. You say <i>what</i> you want; it works out <i>how</i>." },
+  { title: "Registers that point to each other", text: "Loans live in their own table. A loan row doesn't copy the book's title or the member's name. It just stores their ids: book 2, member 42. Keeping each fact in one place means it never goes out of date.", detail: "book_id is a <b>foreign key</b>: it must match an id in the books table. Combining tables on these ids at query time is a <b>join</b>." },
+  { title: "All or nothing: a transaction", text: "Borrowing a book is two changes: mark book 2 as issued, and add the loan row. A <b>transaction</b> groups them. Either both happen, or, if anything fails, neither does. Nobody ever sees half a loan.", detail: "This is the <b>A</b> (atomicity) in <b>ACID</b>. The database writes its intentions to a log first, so it can finish or undo the work even after a crash." },
+]}>
+  <LibraryDiagram />
+</StepDiagram>
+</SeeIt>
+
+<Depth title="Go one layer deeper">
+<Fragment slot="simple">
+
+A **database** is where an app keeps the things it needs to remember, organised so they're quick to find and hard to mess up.
+
+- **Tables** hold the information, like registers. Each **row** is one thing (a book, a user, an order). Each **column** is one kind of fact about it (title, name, price).
+- An **index** is like the library catalogue: a sorted shortcut that finds the right rows without reading all of them.
+- A **query** is a question you ask the database, like asking the librarian.
+- A **transaction** bundles changes that must happen together. Both happen, or neither does.
+
+Why not just keep everything in a file? Because a database also stops two people from booking the same seat at the same moment, keeps your data safe if the power goes out, and still answers in milliseconds when there are millions of rows.
+
+</Fragment>
+<Fragment slot="deeper">
+
+Most databases you'll meet first are **relational**, and you talk to them in **SQL**. The library, in SQL:
+
+```sql
+CREATE TABLE books (
+  id     INTEGER PRIMARY KEY,
+  title  TEXT NOT NULL,
+  author TEXT NOT NULL,
+  year   INTEGER
+);
+
+-- the catalogue
+CREATE INDEX books_author_idx ON books (author);
+
+-- the question
+SELECT title, year FROM books
+WHERE author = 'R. K. Narayan' AND year < 1950;
+```
+
+**Why the index matters.** Without it, the database scans every row. With it, the cost barely grows. Picture a social app finding `@yourname` among 2 billion accounts. If you could halve the list with each check, like looking up a word in a dictionary, you'd need only about **31 checks**, because 2³¹ is just over 2 billion. Indexes give databases that kind of shortcut.
+
+**The cost of an index.** Like a real catalogue, it has to be updated every time a book is added or moved. So indexes make reads faster and writes a little slower, and they take space. You add them for the questions you ask often.
+
+**Transactions:**
+
+```sql
+BEGIN;
+UPDATE books SET status = 'issued' WHERE id = 2;
+INSERT INTO loans (book_id, member_id, due) VALUES (2, 42, '2026-12-20');
+COMMIT;   -- or ROLLBACK, and neither change happens
+```
+
+**Where the analogy breaks:** a librarian helps one person at a time and can guess what you meant by a vague question. A database serves thousands of queries at once, never gets tired, and needs your question to be exact. And a library has one copy of each book, while a big database keeps copies on several machines, so losing one machine loses nothing.
+
+</Fragment>
+<Fragment slot="engineer">
+
+**B-tree intuition.** An index is a balanced tree of **pages** (often 4–16 KB). Each page holds hundreds of sorted keys and pointers to child pages. With a fan-out of a few hundred, 3–4 levels cover hundreds of millions of rows, so a lookup is a few page reads, and the top levels are almost always already in memory. Range queries (`year < 1950`) walk the sorted leaves in order. Composite indexes such as `(author, year)` follow a **leftmost-prefix** rule: they help `WHERE author = ?` but not `WHERE year = ?` alone. Check what the planner chose with `EXPLAIN`.
+
+**ACID:**
+- **Atomicity:** all of a transaction or none of it, usually via a **write-ahead log (WAL)**: changes are appended to the log before they touch the data files.
+- **Consistency:** every committed transaction leaves the data obeying its constraints (keys, `NOT NULL`, `CHECK`).
+- **Isolation:** concurrent transactions don't see each other's half-done work. Levels range from *read committed* to *serializable*; weaker levels allow anomalies like non-repeatable reads in exchange for speed.
+- **Durability:** once `COMMIT` returns, the change survives a crash, because the log was flushed to disk.
+
+**SQL vs NoSQL.** Relational databases (PostgreSQL, MySQL, SQLite) give you schemas, joins and strong transactions. "NoSQL" is a family of other shapes: **document** stores (MongoDB) keep nested JSON-like records together; **key-value** stores (Redis) do one thing very fast; **wide-column** stores (Cassandra) spread huge write-heavy tables across many machines. The trade-off is usually flexibility and horizontal scale against joins and cross-record transactions, and the lines have blurred: Postgres stores JSON, and several NoSQL systems now offer transactions.
+
+**UPI, precisely.** Inside one bank's database, debiting your account and writing the ledger entry is a single transaction. But a UPI payment spans **two banks** coordinated through NPCI, so no single database transaction covers both sides. The all-or-nothing promise is kept by a protocol instead: if the credit fails after the debit, the debit is **reversed**. That's why you sometimes see "money will be refunded within a few days".
+
+**Where the analogy breaks:** a library catalogue is one sorted list. A B-tree is a tree of small sorted lists, built so that adding a row never means re-sorting everything. And a librarian is one person; a database engine runs many queries at once and uses locks or multiple versions of each row to keep them from colliding.
+
+</Fragment>
+</Depth>
+
+<RememberThis text="A database is a library with a perfect librarian: tables keep things in order, indexes find them fast, and transactions make sure nothing is ever half-done." />
+
+<YouveMetIt items={[
+  { title: "Searching for @yourname", text: "A social app finds one username among billions of accounts almost instantly, thanks to an index on usernames." },
+  { title: "Paying with UPI", text: "Money leaves your account and reaches the other person's, or the payment fails and you're refunded. It's never left halfway." },
+  { title: "Booking a train seat", text: "Two people tap the last seat at the same moment. Transactions make sure only one of them gets it." },
+  { title: "Your phone's contacts", text: "Android and iPhone apps commonly keep data like this in SQLite, a small database that lives inside the app." },
+  { title: "Exam results by roll number", text: "Type your roll number and your marks appear at once: one indexed lookup among lakhs of rows." },
+]} />
+
+<QuickCheck id="qc" questions={[
+  { q: "What does an index do?", options: ["Finds the right rows without reading every row", "Makes a backup copy of the table", "Encrypts the data"], answer: 0, explain: "Like a library catalogue, an index is a sorted shortcut to the rows you need." },
+  { q: "In a table of books, what is one row?", options: ["One kind of fact, like “author”", "One book, with all its facts", "The whole library"], answer: 1, explain: "A row is one record. A column is one kind of fact that every row has." },
+  { q: "Money is taken from your account, then the system crashes before it reaches your friend. With a transaction, what happens?", options: ["Your friend gets paid twice", "The money stays missing", "The whole change is undone: neither side changes"], answer: 2, explain: "A transaction is all or nothing. If it can't finish, it is rolled back. (Across two banks, as with UPI, a reversal does the same job.)" },
+]} />
