@@ -52,6 +52,14 @@ export const contactMessages = sqliteTable(
   ],
 );
 
+export const BOOKING_TIERS = ["standard", "sliding", "free_seat", "free_demo"] as const;
+export const BOOKING_STATUSES = [
+  "pending_payment", "payment_submitted", "confirmed", "cancelled", "free_seat_requested",
+  "pending_confirmation", "declined", "awaiting_bank_details", "bank_details_sent",
+] as const;
+export const PAYMENT_METHODS = ["upi", "bank_transfer", "none"] as const;
+export const PAYMENT_PROVIDERS = ["upi_manual", "bank_transfer", "razorpay"] as const;
+
 export const bookings = sqliteTable(
   "bookings",
   {
@@ -59,7 +67,7 @@ export const bookings = sqliteTable(
     ref: text("ref").notNull().unique(),
     createdAt: createdAt(),
     serviceSlug: text("service_slug").notNull(),
-    tier: text("tier", { enum: ["standard", "sliding", "free_seat"] }).notNull(),
+    tier: text("tier", { enum: BOOKING_TIERS }).notNull(),
     amountInr: integer("amount_inr").notNull(),
     name: text("name").notNull(),
     email: text("email").notNull(),
@@ -69,17 +77,28 @@ export const bookings = sqliteTable(
     preferredSlots: text("preferred_slots"),
     notes: text("notes"),
     freeSeatReason: text("free_seat_reason"),
-    status: text("status", {
-      enum: ["pending_payment", "payment_submitted", "confirmed", "cancelled", "free_seat_requested"],
-    }).notNull(),
+    status: text("status", { enum: BOOKING_STATUSES }).notNull(),
+    /** R2 (§0d.10): how the student pays. */
+    paymentMethod: text("payment_method", { enum: PAYMENT_METHODS }).notNull().default("upi"),
+    /** R2 (§0d.5): normalised identity for the one-demo-per-person rule (trimmed lowercase email; last 10 digits of phone). */
+    emailNorm: text("email_norm"),
+    phoneNorm: text("phone_norm"),
+    /** The time the admin confirmed (free text, e.g. "Sat 14 Dec, 6 pm IST"). */
+    scheduledFor: text("scheduled_for"),
+    confirmedAt: text("confirmed_at"),
+    bankDetailsSentAt: text("bank_details_sent_at"),
+    bankDetailsSends: integer("bank_details_sends").notNull().default(0),
   },
   (t) => [
     index("bookings_status_idx").on(t.status),
-    check("bookings_tier_ck", sql`${t.tier} IN ('standard','sliding','free_seat')`),
+    index("bookings_tier_email_idx").on(t.tier, t.emailNorm),
+    index("bookings_tier_phone_idx").on(t.tier, t.phoneNorm),
+    check("bookings_tier_ck", sql`${t.tier} IN ('standard','sliding','free_seat','free_demo')`),
     check(
       "bookings_status_ck",
-      sql`${t.status} IN ('pending_payment','payment_submitted','confirmed','cancelled','free_seat_requested')`,
+      sql`${t.status} IN ('pending_payment','payment_submitted','confirmed','cancelled','free_seat_requested','pending_confirmation','declined','awaiting_bank_details','bank_details_sent')`,
     ),
+    check("bookings_payment_method_ck", sql`${t.paymentMethod} IN ('upi','bank_transfer','none')`),
   ],
 );
 
@@ -91,15 +110,19 @@ export const payments = sqliteTable(
       .notNull()
       .references(() => bookings.id),
     createdAt: createdAt(),
-    provider: text("provider").notNull().default("upi_manual"),
+    provider: text("provider", { enum: PAYMENT_PROVIDERS }).notNull().default("upi_manual"),
     amountInr: integer("amount_inr").notNull(),
+    /** UPI transaction reference (12 digits). Unique: a UTR can be used once. */
     utr: text("utr").unique(),
+    /** Bank-transfer reference (format varies by bank). Unique when present. */
+    reference: text("reference").unique(),
     status: text("status", { enum: ["submitted", "verified", "rejected"] }).notNull(),
     verifiedAt: text("verified_at"),
   },
   (t) => [
     index("payments_booking_idx").on(t.bookingId),
     check("payments_status_ck", sql`${t.status} IN ('submitted','verified','rejected')`),
+    check("payments_provider_ck", sql`${t.provider} IN ('upi_manual','bank_transfer','razorpay')`),
   ],
 );
 

@@ -1,9 +1,11 @@
 /**
  * Mentorship services: all copy and prices live here.
- * Prices are in whole rupees. Default prices are flagged for review in FINAL_REPORT_R1.md.
+ * Prices are in whole rupees. Default prices are flagged for review in the final reports.
  */
-export type ServiceSlug = "one-on-one" | "four-session-pack" | "group-session" | "workshop";
+export type ServiceSlug = "free-demo" | "one-on-one" | "four-session-pack" | "group-session" | "workshop";
+/** Tiers a student can choose for paid services. `free_demo` is implied by the free-demo service (§0d.5). */
 export type Tier = "standard" | "sliding" | "free_seat";
+export type BookingTier = Tier | "free_demo";
 
 export interface Service {
   slug: ServiceSlug;
@@ -14,9 +16,26 @@ export interface Service {
   duration: string;
   bullets: string[];
   bookable: boolean; // false → inquiry only (no tiers)
+  /** The free first-timer demo: no tiers, no payment step, one per person. */
+  demo?: boolean;
 }
 
 export const SERVICES: Service[] = [
+  {
+    slug: "free-demo",
+    title: "Free 30-minute demo",
+    short: "Your first session is a free 30-minute demo. No payment, no card, and no obligation to continue.",
+    priceInr: 0,
+    unit: "first session",
+    duration: "30 min",
+    bullets: [
+      "See how I teach before you decide anything",
+      "Bring one topic or question",
+      "One free demo per person",
+    ],
+    bookable: true,
+    demo: true,
+  },
   {
     slug: "one-on-one",
     title: "1:1 Session",
@@ -78,5 +97,8 @@ export const TIERS: { value: Tier; label: string; help: string }[] = [
 ];
 
 export const getService = (slug: string) => SERVICES.find((s) => s.slug === slug);
+/** Services that go through /mentorship/book/[service]. */
+export const BOOKABLE = SERVICES.filter((s) => s.bookable);
+export const PAID_SERVICES = SERVICES.filter((s) => s.bookable && !s.demo);
 
-export const formatInr = (n: number) => "₹" + n.toLocaleString("en-IN");
+export const formatInr = (n: number) => (n === 0 ? "Free" : "₹" + n.toLocaleString("en-IN"));

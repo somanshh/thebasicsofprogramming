@@ -18,7 +18,7 @@ const reviewsOn = showReviews(approved);
 const reviews = reviewsOn ? await getFeaturedReviews(db, 3) : [];
 const explainers = (await getCollection("explainers", (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const videos = await getCollection("videos");
-const teaser = SERVICES.filter((s) => s.bookable).slice(0, 3);
+const teaser = SERVICES.filter((s) => s.bookable && !s.demo).slice(0, 3);
 const how = [
   { n: "01", t: "Start with life", d: "Every idea starts as something you already know: a recipe, a food-delivery app, the post office." },
   { n: "02", t: "See it work", d: "Step through a live diagram until you can picture what's happening, one move at a time." },
@@ -99,9 +99,13 @@ const how = [
           <a href={`/mentorship#${s.slug}`} class="card card-link flex flex-col p-6">
             <h3 class="h3">{s.title}</h3>
             <p class="mt-2 flex-1 text-muted">{s.short}</p>
-            <p class="mt-6 font-mono text-lg font-semibold">{s.priceInr ? formatInr(s.priceInr) : "Quote"}<span class="text-sm font-normal text-subtle"> {s.unit}</span></p>
+            <p class="mt-6 font-mono text-lg font-semibold">{s.priceInr === null ? "Quote" : formatInr(s.priceInr)}<span class="text-sm font-normal text-subtle"> {s.unit}</span></p>
           </a>
         ))}
+      </div>
+      <div class="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-accent/40 bg-accent-soft p-5 sm:flex-row sm:items-center">
+        <p class="flex-1"><span class="font-semibold">New here? Your first session is free.</span> <span class="text-muted">A 30-minute demo, one per person, no payment and no obligation.</span></p>
+        <a href="/mentorship/book/free-demo" class="btn btn-primary" data-home-demo>Book a free demo <Icon name="arrow-right" size={16} /></a>
       </div>
       <p class="mt-6 flex items-start gap-2 text-sm text-muted"><Icon name="heart" size={16} class="mt-0.5 text-accent" />Prices are on a sliding scale. Pay what you can, and ask for a free seat if you need one.</p>
     </div>

@@ -1,0 +1,159 @@
+---
+import Base from "~/layouts/Base.astro";
+import Field from "~/components/forms/Field.astro";
+import Turnstile from "~/components/forms/Turnstile.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { BOOKABLE, TIERS, formatInr, slidingMinimum, type Service } from "~/config/services";
+import { SITE } from "~/config/site";
+export const prerender = true;
+export function getStaticPaths() {
+  return BOOKABLE.map((s) => ({ params: { service: s.slug }, props: { service: s } }));
+}
+const { service } = Astro.props as { service: Service };
+const price = service.priceInr ?? 0;
+const demo = !!service.demo;
+---
+<Base title={demo ? "Book your free demo" : `Book: ${service.title}`} description={demo ? "Book a free 30-minute first session. No payment, no card, and no obligation to continue." : `Book a ${service.title} with Somansh. ${service.short}`} hideBadge>
+  <section class="container-x pt-12 pb-20 md:pt-16">
+    <a href="/mentorship" class="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={16} /> All options</a>
+    <div class="mt-4 grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <aside>
+        <p class="eyebrow">{demo ? "free first session" : "book a session"}</p>
+        <h1 class="h1 mt-3">{demo ? "Book your free 30-minute demo." : service.title}</h1>
+        <div class="card mt-6 p-5">
+          <p class="flex items-baseline gap-2"><span class="font-mono text-3xl font-semibold tracking-tight">{demo ? "Free" : formatInr(price)}</span><span class="text-sm text-subtle">{service.unit} · {service.duration}</span></p>
+          <p class="mt-3 text-sm text-muted">{service.short}</p>
+          <ul class="mt-4 grid gap-2 text-sm">
+            {service.bullets.map((b) => <li class="flex gap-2"><Icon name="check" size={18} class="mt-0.5 shrink-0 text-accent-strong" />{b}</li>)}
+          </ul>
+        </div>
+        <ol class="mt-8 grid gap-4 text-sm">
+          <li class="flex gap-3"><span class="step-dot">1</span><span><b>Send this form.</b> {demo ? "No payment and no card." : "You'll see the payment step next."}</span></li>
+          <li class="flex gap-3"><span class="step-dot">2</span><span><b>{demo ? "I confirm a time" : "Pay or wait for approval"}</b> {demo ? "within 24 hours, by email." : "UPI in India; bank transfer from abroad; free seats are approved by hand."}</span></li>
+          <li class="flex gap-3"><span class="step-dot">3</span><span><b>Meet online.</b> The Google Meet or Zoom link is emailed before the session.</span></li>
+        </ol>
+        <p class="mt-8 text-sm text-subtle">Questions first? Write to <a class="text-accent-strong underline underline-offset-4" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+      </aside>
+
+      <div class="card p-6 md:p-8">
+        <form id="booking-form" data-api="/api/bookings" data-schema="booking" data-manual class="grid gap-5" data-price={price} data-demo={demo ? "1" : undefined}>
+          <input type="hidden" name="service" value={service.slug} />
+          {!demo && (
+            <fieldset class="grid gap-2" data-tier-group>
+              <legend class="label mb-2">How would you like to pay?</legend>
+              <div class="grid gap-2 sm:grid-cols-3">
+                {TIERS.map((t, i) => (
+                  <label class="tier-option flex min-h-11 cursor-pointer flex-col gap-1 rounded-xl border border-border-strong bg-surface p-3 text-sm">
+                    <span class="flex items-center gap-2 font-medium"><input type="radio" name="tier" value={t.value} checked={i === 0} class="accent-[var(--accent)]" />{t.label}</span>
+                    <span class="text-xs text-subtle">{t.value === "standard" ? formatInr(price) : t.value === "sliding" ? `From ${formatInr(slidingMinimum(price))}` : t.help}</span>
+                  </label>
+                ))}
+              </div>
+              <p class="field-error" data-error-for="tier" role="alert"></p>
+            </fieldset>
+          )}
+          {!demo && (
+            <div data-when-tier="sliding" hidden>
+              <Field name="amount" label="Amount you can pay (₹)" hint={`Anything from ${formatInr(slidingMinimum(price))} to ${formatInr(price)}. No proof needed.`}>
+                <input id="f-amount" name="amount" type="number" inputmode="numeric" min={slidingMinimum(price)} max={price} step="1" class="input" data-number data-optional aria-describedby="f-amount-hint f-amount-error" />
+              </Field>
+            </div>
+          )}
+          {!demo && (
+            <div data-when-tier="free_seat" hidden>
+              <Field name="freeSeatReason" label="Tell me a little about your situation" hint="A sentence or two is enough. This stays private.">
+                <textarea id="f-freeSeatReason" name="freeSeatReason" class="input !min-h-24" rows="3" maxlength="1000" data-optional aria-describedby="f-freeSeatReason-hint f-freeSeatReason-error"></textarea>
+              </Field>
+            </div>
+          )}
+          <div class="grid gap-5 sm:grid-cols-2">
+            <Field name="name" label="Your name"><input id="f-name" name="name" class="input" autocomplete="name" required maxlength="100" aria-describedby="f-name-error" /></Field>
+            <Field name="email" label="Email"><input id="f-email" name="email" type="email" class="input" autocomplete="email" required maxlength="254" aria-describedby="f-email-error" /></Field>
+            <Field name="phone" label="Phone (WhatsApp is fine)" hint="Optional outside India. Never shown publicly."><input id="f-phone" name="phone" type="tel" class="input" autocomplete="tel" maxlength="20" data-optional aria-describedby="f-phone-hint f-phone-error" /></Field>
+            <Field name="country" label="Country"><input id="f-country" name="country" class="input" autocomplete="country-name" value="India" required maxlength="60" aria-describedby="f-country-error" /></Field>
+          </div>
+          <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface-2/60 px-4 py-3 text-sm">
+            <input type="checkbox" data-outside-india class="h-4 w-4 accent-[var(--accent)]" /> <span><b>I'm outside India</b>{!demo && <span class="text-muted"> · pay by bank transfer instead of UPI</span>}</span>
+          </label>
+          <p class="hidden rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent-strong" data-intl-note role="note">{demo ? "Welcome! The demo is free wherever you are. Times are agreed in your timezone." : "UPI only works with Indian bank apps, so you'll pay by bank transfer. I'll email the bank details within 24 hours, and you add the transfer reference on your booking page."}</p>
+          <Field name="timezone" label="Your timezone" hint="Detected from your browser; edit if needed."><input id="f-timezone" name="timezone" class="input" value="Asia/Kolkata" required maxlength="64" aria-describedby="f-timezone-hint f-timezone-error" /></Field>
+          <fieldset class="grid gap-3">
+            <legend class="label mb-1">Two or three times that suit you</legend>
+            <p class="hint -mt-1" id="slots-hint">Type them (e.g. “Sat 14 Dec, 6–8 pm”) or use the date picker.</p>
+            {[1, 2, 3].map((n) => (
+              <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
+                <div>
+                  <label for={`f-slot${n}`} class="sr-only">Preferred time {n}{n > 1 ? " (optional)" : ""}</label>
+                  <input id={`f-slot${n}`} name={`slot${n}`} class="input" maxlength="120" placeholder={n === 1 ? "First choice" : n === 2 ? "Second choice (optional)" : "Third choice (optional)"} required={n === 1} data-optional={n > 1 ? "" : undefined} aria-describedby={`slots-hint f-slot${n}-error`} />
+                  <p class="field-error" id={`f-slot${n}-error`} data-error-for={`slot${n}`} role="alert"></p>
+                </div>
+                <label class="sr-only" for={`f-slot${n}-picker`}>Pick a date and time for choice {n}</label>
+                <input id={`f-slot${n}-picker`} type="datetime-local" class="input sm:w-56" data-slot-picker={`f-slot${n}`} tabindex="0" />
+              </div>
+            ))}
+          </fieldset>
+          <Field name="notes" label={demo ? "What would you like to look at in the demo?" : "What would you like to learn or fix?"}>
+            <textarea id="f-notes" name="notes" class="input" rows="4" required minlength="10" maxlength="2000" placeholder="e.g. Recursion makes no sense to me and I have a DSA exam in three weeks." aria-describedby="f-notes-error"></textarea>
+          </Field>
+          <Turnstile action="booking" />
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="btn btn-primary">{demo ? "Book my free demo" : "Continue"} <Icon name="arrow-right" size={18} /></button>
+            <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
+          </div>
+          <div class="hidden rounded-xl border border-border bg-surface-2/60 p-4 text-sm" data-demo-used>
+            <p>Looks like you've already had your free demo. Here are the regular options.</p>
+            <a href="/mentorship#services-h" class="btn btn-secondary btn-sm mt-3">See sessions and prices</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .tier-option:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  .tier-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .step-dot { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font: 600 13px/1 var(--font-mono, monospace); }
+</style>
+<script>
+  import { enhance } from "~/scripts/forms";
+  const form = document.getElementById("booking-form") as HTMLFormElement | null;
+  if (form) {
+    const country = form.querySelector<HTMLInputElement>("#f-country")!;
+    const outside = form.querySelector<HTMLInputElement>("[data-outside-india]")!;
+    const note = form.querySelector<HTMLElement>("[data-intl-note]")!;
+    const tz = form.querySelector<HTMLInputElement>("#f-timezone")!;
+    try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || tz.value; } catch {}
+    const isIndia = (v: string) => /^(india|in|bharat|ind)$/i.test(v.trim());
+    const sync = () => {
+      const tier = form.querySelector<HTMLInputElement>("input[name=tier]:checked")?.value ?? "standard";
+      form.querySelectorAll<HTMLElement>("[data-when-tier]").forEach((el) => {
+        const on = el.dataset.whenTier === tier;
+        el.hidden = !on;
+        el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((i) => (i.disabled = !on));
+      });
+      note.classList.toggle("hidden", isIndia(country.value));
+    };
+    outside.addEventListener("change", () => {
+      if (outside.checked && isIndia(country.value)) { country.value = ""; country.focus(); }
+      if (!outside.checked && !country.value.trim()) country.value = "India";
+      sync();
+    });
+    country.addEventListener("input", () => { outside.checked = !isIndia(country.value) && country.value.trim() !== ""; sync(); });
+    form.addEventListener("change", sync);
+    sync();
+    form.querySelectorAll<HTMLInputElement>("[data-slot-picker]").forEach((picker) => {
+      picker.addEventListener("change", () => {
+        const target = document.getElementById(picker.dataset.slotPicker!) as HTMLInputElement;
+        if (!picker.value) return;
+        const d = new Date(picker.value);
+        target.value = d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+      });
+    });
+    const used = form.querySelector<HTMLElement>("[data-demo-used]")!;
+    form.addEventListener("form:error", (e) => {
+      const err = (e as CustomEvent<{ code?: string } | null>).detail;
+      used.classList.toggle("hidden", err?.code !== "demo_already_used");
+    });
+    enhance(form, { onSuccess: (data) => { location.href = (data as { next: string }).next; } });
+  }
+</script>

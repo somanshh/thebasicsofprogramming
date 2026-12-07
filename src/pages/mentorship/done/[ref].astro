@@ -1,0 +1,75 @@
+---
+import Base from "~/layouts/Base.astro";
+import Icon from "~/components/ui/Icon.astro";
+import BookingSummary from "~/components/BookingSummary.astro";
+import { getBookingByRef, publicBooking } from "~/server/bookings";
+import { REF_PATTERN } from "~/lib/booking";
+import { SITE } from "~/config/site";
+export const prerender = false;
+
+const ref = (Astro.params.ref ?? "").toUpperCase();
+const row = REF_PATTERN.test(ref) ? await getBookingByRef(Astro.locals.runtime.env, ref) : undefined;
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+if (!row) Astro.response.status = 404;
+const b = row ? publicBooking(row) : null;
+
+type Step = { label: string; state: "done" | "now" | "next" };
+function timeline(): { title: string; lead: string; steps: Step[] } {
+  if (!b) return { title: "", lead: "", steps: [] };
+  const s = b.status;
+  if (s === "confirmed") return { title: "You're confirmed.", lead: `${b.scheduledFor ? `We meet at ${b.scheduledFor}. ` : ""}The meeting link will be emailed before the session.`, steps: [
+    { label: "Booking received", state: "done" }, { label: b.tier === "free_demo" ? "Time confirmed" : b.paymentMethod === "none" ? "Free seat approved" : "Payment verified", state: "done" }, { label: "Session: link arrives by email", state: "now" }] };
+  if (s === "cancelled") return { title: "This booking is cancelled.", lead: "If that's a surprise, reply to any of our emails and we'll sort it out.", steps: [] };
+  if (s === "declined") return { title: "This request wasn't scheduled.", lead: "You should have an email with the other options. The sliding scale is always open.", steps: [] };
+  if (b.tier === "free_demo") return { title: "Your free demo is booked.", lead: "No payment needed. I'll email you within 24 hours to confirm a time.", steps: [
+    { label: "Request received", state: "done" }, { label: "I confirm a time by email (within 24 hours)", state: "now" }, { label: "30-minute demo on Google Meet or Zoom", state: "next" }] };
+  if (s === "free_seat_requested") return { title: "Free seat requested.", lead: "I'll read your note and reply within 24 hours.", steps: [
+    { label: "Request received", state: "done" }, { label: "Approval by email (within 24 hours)", state: "now" }, { label: "Session", state: "next" }] };
+  if (s === "payment_submitted") return { title: "Thanks, payment received for checking.", lead: "I match payments by hand, usually within a few hours and always within 24. You'll get a confirmation email.", steps: [
+    { label: "Booking received", state: "done" }, { label: "Payment reference submitted", state: "done" }, { label: "Payment verified and time confirmed", state: "now" }, { label: "Session", state: "next" }] };
+  return { title: "Your booking is saved.", lead: "Finish the payment step to confirm it.", steps: [
+    { label: "Booking received", state: "done" }, { label: "Payment", state: "now" }, { label: "Session", state: "next" }] };
+}
+const t = timeline();
+const payPending = !!b && (b.status === "pending_payment" || b.status === "bank_details_sent" || b.status === "awaiting_bank_details");
+---
+<Base title={b ? `Booking ${b.ref}` : "Booking not found"} description="Your booking status." noindex hideBadge>
+  <section class="container-x pt-12 pb-20 md:pt-16">
+    {!b ? (
+      <div class="mx-auto max-w-xl text-center">
+        <h1 class="h1">We couldn't find that booking.</h1>
+        <p class="mt-4 text-muted">Check the link in your confirmation email, or write to <a class="text-accent-strong underline" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+      </div>
+    ) : (
+      <div class="mx-auto grid max-w-3xl gap-8">
+        <div>
+          <div class="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="check" size={24} /></div>
+          <h1 class="h1 mt-4" data-done-title>{t.title}</h1>
+          <p class="lede mt-3">{t.lead}</p>
+        </div>
+        <div class="card p-6"><BookingSummary b={b} /></div>
+        {t.steps.length > 0 && (
+          <div>
+            <h2 class="h3">What happens next</h2>
+            <ol class="mt-4 grid gap-3">
+              {t.steps.map((s) => (
+                <li class="flex items-start gap-3">
+                  <span class:list={["mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs", s.state === "done" ? "bg-success/15 text-success" : s.state === "now" ? "bg-accent-soft text-accent-strong" : "border border-border text-subtle"]}>
+                    {s.state === "done" ? <Icon name="check" size={14} /> : s.state === "now" ? "•" : ""}
+                  </span>
+                  <span class:list={[s.state === "next" && "text-muted"]}>{s.label}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        <div class="flex flex-wrap gap-3">
+          {payPending && <a href={`/mentorship/pay/${b.ref}`} class="btn btn-primary">Go to payment <Icon name="arrow-right" size={18} /></a>}
+          <a href="/learn" class="btn btn-secondary">Explore the free explainers</a>
+        </div>
+        <p class="text-sm text-subtle">A confirmation email is on its way. Questions? Reply to it, or write to <a class="text-accent-strong underline underline-offset-4" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+      </div>
+    )}
+  </section>
+</Base>

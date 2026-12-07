@@ -1,7 +1,7 @@
 // Progressive form handling: client-side Zod validation (same schemas as the server), JSON POST,
 // inline field errors, success state, Turnstile reset on failure.
 import type { ZodTypeAny } from "zod";
-import { contactSchema, fieldErrors, mentorshipRequestSchema, testimonialSchema, loginSchema } from "~/lib/validation";
+import { bookingSchema, contactSchema, fieldErrors, mentorshipRequestSchema, paymentSchema, testimonialSchema, loginSchema } from "~/lib/validation";
 
 import "./turnstile";
 
@@ -10,6 +10,8 @@ const SCHEMAS: Record<string, ZodTypeAny> = {
   mentorship: mentorshipRequestSchema,
   testimonial: testimonialSchema,
   login: loginSchema,
+  booking: bookingSchema,
+  payment: paymentSchema,
 };
 
 function collect(form: HTMLFormElement): Record<string, unknown> {
@@ -82,7 +84,7 @@ export function enhance(form: HTMLFormElement, opts: { onSuccess?: (data: unknow
     if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Sending…"; }
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(data) });
-      const body = (await res.json().catch(() => ({}))) as { error?: { message: string; fields?: Record<string, string> } };
+      const body = (await res.json().catch(() => ({}))) as { error?: { code?: string; message: string; fields?: Record<string, string> } };
       if (res.ok) {
         if (opts.onSuccess) opts.onSuccess(body);
         else {
@@ -92,6 +94,7 @@ export function enhance(form: HTMLFormElement, opts: { onSuccess?: (data: unknow
         }
         return;
       }
+      form.dispatchEvent(new CustomEvent("form:error", { detail: body.error ?? null }));
       if (body.error?.fields) showErrors(form, body.error.fields);
       setStatus(form, body.error?.message ?? "Something went wrong. Please try again.");
       window.turnstile?.reset();

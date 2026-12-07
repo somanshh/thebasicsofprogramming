@@ -1,18 +1,25 @@
 ---
 import Admin from "~/layouts/Admin.astro";
 import { getDb, schema, count, eq, desc } from "~/lib/db";
+import { inArray } from "drizzle-orm";
 import { REVIEWS_THRESHOLD } from "~/config/site";
 export const prerender = false;
 const db = getDb(Astro.locals.runtime.env.DB);
-const t = schema.testimonials, m = schema.contactMessages;
-const [[pending], [approved], [newMsgs], recentReviews, recentMsgs] = await Promise.all([
+const t = schema.testimonials, m = schema.contactMessages, bk = schema.bookings;
+const [[pending], [approved], [newMsgs], [toVerify], [needsTime], [needsBank], recentReviews, recentMsgs] = await Promise.all([
   db.select({ n: count() }).from(t).where(eq(t.status, "pending")),
   db.select({ n: count() }).from(t).where(eq(t.status, "approved")),
   db.select({ n: count() }).from(m).where(eq(m.status, "new")),
+  db.select({ n: count() }).from(bk).where(eq(bk.status, "payment_submitted")),
+  db.select({ n: count() }).from(bk).where(inArray(bk.status, ["pending_confirmation", "free_seat_requested"])),
+  db.select({ n: count() }).from(bk).where(eq(bk.status, "awaiting_bank_details")),
   db.select({ id: t.id, name: t.fullName, status: t.status, at: t.createdAt }).from(t).orderBy(desc(t.createdAt)).limit(5),
   db.select({ id: m.id, name: m.name, subject: m.subject, status: m.status, at: m.createdAt }).from(m).orderBy(desc(m.createdAt)).limit(5),
 ]);
 const stats = [
+  { label: "Payments to verify", n: toVerify?.n ?? 0, href: "/admin/bookings?filter=action" },
+  { label: "Demos & free seats to answer", n: needsTime?.n ?? 0, href: "/admin/bookings?filter=action" },
+  { label: "Bank details to send", n: needsBank?.n ?? 0, href: "/admin/bookings?filter=action" },
   { label: "Pending reviews", n: pending?.n ?? 0, href: "/admin/reviews?status=pending" },
   { label: "Approved reviews", n: approved?.n ?? 0, href: "/admin/reviews?status=approved", note: (approved?.n ?? 0) >= REVIEWS_THRESHOLD ? "Reviews are live on the site" : `Reviews go live at ${REVIEWS_THRESHOLD}` },
   { label: "New messages", n: newMsgs?.n ?? 0, href: "/admin/messages" },

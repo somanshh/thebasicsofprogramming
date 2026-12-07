@@ -1,9 +1,15 @@
 // Admin actions: POST to the JSON endpoint named on the button, then refresh the page.
-async function post(url: string, method = "POST") {
-  const res = await fetch(url, { method, headers: { accept: "application/json" } });
+// Optional: data-confirm="question" (native confirm dialog), data-body='{"k":v}' (JSON body),
+// data-with="#input-id" (adds that input's value as scheduledFor).
+async function post(url: string, method = "POST", body?: Record<string, unknown>) {
+  const res = await fetch(url, {
+    method,
+    headers: { accept: "application/json", ...(body ? { "content-type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
   if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-    throw new Error(body.error?.message ?? `Request failed (${res.status})`);
+    const data = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+    throw new Error(data.error?.message ?? `Request failed (${res.status})`);
   }
 }
 
@@ -15,13 +21,19 @@ document.querySelector("[data-logout]")?.addEventListener("click", async () => {
 document.addEventListener("click", async (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-act]");
   if (!btn) return;
+  if (btn.dataset.confirm && !window.confirm(btn.dataset.confirm)) return;
+  const body: Record<string, unknown> = btn.dataset.body ? JSON.parse(btn.dataset.body) : {};
+  if (btn.dataset.with) {
+    const v = document.querySelector<HTMLInputElement>(btn.dataset.with)?.value.trim();
+    if (v) body.scheduledFor = v;
+  }
   btn.disabled = true;
+  const status = document.querySelector<HTMLElement>("[data-admin-status]");
   try {
-    await post(btn.dataset.act!, btn.dataset.method ?? "POST");
+    await post(btn.dataset.act!, btn.dataset.method ?? "POST", Object.keys(body).length ? body : undefined);
     location.reload();
   } catch (err) {
     btn.disabled = false;
-    const status = document.querySelector<HTMLElement>("[data-admin-status]");
     if (status) status.textContent = (err as Error).message;
   }
 });

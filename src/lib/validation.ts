@@ -5,6 +5,7 @@ export const TOPICS = ["Python", "C++", "Java", "C", "DSA", "UNIX/Linux", "Web d
 export const FORMATS = ["one_on_one", "group", "workshop"] as const;
 export const FORMAT_LABELS: Record<(typeof FORMATS)[number], string> = { one_on_one: "1:1", group: "Group", workshop: "Workshop" };
 export const REQUEST_SERVICES = ["one-on-one", "four-session-pack", "group-session", "workshop"] as const;
+export const BOOKING_SERVICES = ["free-demo", "one-on-one", "four-session-pack", "group-session"] as const;
 
 const trimmed = (min: number, max: number, label: string) =>
   z.string({ required_error: `${label} is required` })
@@ -49,6 +50,44 @@ export const mentorshipRequestSchema = z
     }
   });
 export type MentorshipRequestInput = z.infer<typeof mentorshipRequestSchema>;
+
+/** POST /api/bookings (§6.5). The price check against the service (sliding minimum) happens on the server. */
+export const bookingSchema = z
+  .object({
+    service: z.enum(BOOKING_SERVICES, { errorMap: () => ({ message: "Choose a service" }) }),
+    tier: z.enum(["standard", "sliding", "free_seat"], { errorMap: () => ({ message: "Choose a pricing option" }) }).optional(),
+    amount: z.coerce.number().int("Whole rupees only").positive("Enter an amount").max(1_000_000).optional(),
+    freeSeatReason: z.string().trim().max(1000, "At most 1000 characters").optional(),
+    name: trimmed(1, 100, "Name"),
+    email,
+    phone: z.string().trim().max(20, "At most 20 characters").regex(/^\+?[\d\s()-]{7,20}$/, "Enter a valid phone number").optional().or(z.literal("").transform(() => undefined)),
+    country: trimmed(2, 60, "Country"),
+    timezone: trimmed(1, 64, "Timezone"),
+    slot1: trimmed(3, 120, "First preferred time"),
+    slot2: z.string().trim().max(120).optional(),
+    slot3: z.string().trim().max(120).optional(),
+    notes: trimmed(10, 2000, "Goal"),
+    turnstileToken: turnstile,
+  })
+  .superRefine((v, ctx) => {
+    if (v.service === "free-demo") return;
+    if (!v.tier) ctx.addIssue({ code: "custom", path: ["tier"], message: "Choose a pricing option" });
+    if (v.tier === "sliding" && v.amount === undefined) ctx.addIssue({ code: "custom", path: ["amount"], message: "Enter the amount you can pay" });
+    if (v.tier === "free_seat" && (!v.freeSeatReason || v.freeSeatReason.length < 20)) {
+      ctx.addIssue({ code: "custom", path: ["freeSeatReason"], message: "A couple of sentences (20+ characters) helps me understand" });
+    }
+    if (/^(india|in|bharat|ind)$/i.test(v.country.trim()) && !v.phone) {
+      ctx.addIssue({ code: "custom", path: ["phone"], message: "Phone is required in India (optional elsewhere)" });
+    }
+  });
+export type BookingInput = z.infer<typeof bookingSchema>;
+
+/** POST /api/payments/utr: a 12-digit UPI UTR, or a bank-transfer reference (validated against the booking's method). */
+export const paymentSchema = z.object({
+  ref: z.string().trim().toUpperCase().regex(/^TBOP-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{6}$/, "Invalid booking reference"),
+  utr: z.string().trim().max(40, "Too long").min(1, "Enter the reference from your payment app or bank"),
+  turnstileToken: turnstile,
+});
 
 const linkedin = z
   .string()

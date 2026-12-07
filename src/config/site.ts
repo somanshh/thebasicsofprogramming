@@ -41,7 +41,7 @@ export const activeSocials = (Object.keys(SOCIALS) as SocialKey[])
 
 /** Feature flags: later releases switch these on (SPEC §0c). */
 export const FEATURES = {
-  booking: false, // R2: full booking + UPI. R1 uses the "Request a session" form.
+  booking: true, // R2: full booking (free demo, UPI, bank transfer). Replaced the R1 "Request a session" form.
   newsletter: false, // R3
   search: false, // R3 (Pagefind ⌘K)
   explainerFeedback: false, // R3 (<WasThisClear>)

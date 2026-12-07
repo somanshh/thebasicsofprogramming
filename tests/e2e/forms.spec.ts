@@ -23,16 +23,14 @@ test("contact form shows inline errors", async ({ page }) => {
   await expect(page.locator('[data-error-for="email"]')).not.toBeEmpty();
 });
 
-test("mentorship request saves and confirms", async ({ page }) => {
+test("workshop inquiry saves and confirms", async ({ page }) => {
   await page.goto("/mentorship#request");
   const form = page.locator("#request-form");
-  await form.locator("#f-service").selectOption("one-on-one");
-  await form.locator('input[name="tier"][value="standard"]').check({ force: true });
   await form.locator('[name="name"]').fill("[TEST] E2E Learner");
   await form.locator('[name="email"]').fill("e2e@example.com");
   await form.locator('[name="country"]').fill("India");
-  await form.locator('[name="preferredSlots"]').fill("Weekday evenings");
-  await form.locator('[name="goal"]').fill("[TEST] Understand recursion properly.");
+  await form.locator('[name="preferredSlots"]').fill("Any weekday in late January");
+  await form.locator('[name="goal"]').fill("[TEST] 60 second-year students, intro to recursion.");
   await waitTurnstile(page);
   await form.locator("[type=submit]").click();
   await expect(page.locator("#request-success")).toBeVisible();

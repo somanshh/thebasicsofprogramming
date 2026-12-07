@@ -1,0 +1,123 @@
+---
+import QRCode from "qrcode";
+import Base from "~/layouts/Base.astro";
+import Field from "~/components/forms/Field.astro";
+import Turnstile from "~/components/forms/Turnstile.astro";
+import Icon from "~/components/ui/Icon.astro";
+import BookingSummary from "~/components/BookingSummary.astro";
+import { getBookingByRef, publicBooking } from "~/server/bookings";
+import { REF_PATTERN, upiLink } from "~/lib/booking";
+import { formatInr } from "~/config/services";
+export const prerender = false;
+
+const ref = (Astro.params.ref ?? "").toUpperCase();
+const env = Astro.locals.runtime.env;
+const row = REF_PATTERN.test(ref) ? await getBookingByRef(env, ref) : undefined;
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+if (!row) Astro.response.status = 404;
+if (row && (row.paymentMethod === "none" || ["payment_submitted", "confirmed", "cancelled", "declined"].includes(row.status))) {
+  return Astro.redirect(`/mentorship/done/${row.ref}`, 303);
+}
+const b = row ? publicBooking(row) : null;
+const upi = !!b && b.paymentMethod === "upi" && b.status === "pending_payment";
+const bankForm = !!b && b.paymentMethod === "bank_transfer" && b.status === "bank_details_sent";
+const bankWaiting = !!b && b.paymentMethod === "bank_transfer" && b.status === "awaiting_bank_details";
+const upiConfigured = !!(env.UPI_ID && env.UPI_PAYEE_NAME);
+const link = upi && upiConfigured ? upiLink({ upiId: env.UPI_ID, payeeName: env.UPI_PAYEE_NAME, amountInr: b!.amountInr, ref: b!.ref }) : "";
+const qr = link ? await QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B0B0F", light: "#FFFFFF" } }) : "";
+---
+<Base title={b ? `Pay for ${b.ref}` : "Booking not found"} description="Complete your booking." noindex hideBadge>
+  <section class="container-x pt-12 pb-20 md:pt-16">
+    {!b ? (
+      <div class="mx-auto max-w-xl text-center">
+        <h1 class="h1">We couldn't find that booking.</h1>
+        <p class="mt-4 text-muted">Check the link in your confirmation email, or write to us and we'll sort it out.</p>
+        <a href="/mentorship" class="btn btn-secondary mt-6">Back to mentorship</a>
+      </div>
+    ) : (
+      <div class="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+        <aside>
+          <p class="eyebrow">step 2 of 3 · payment</p>
+          <h1 class="h1 mt-3">{upi ? `Pay ${formatInr(b.amountInr)} with UPI.` : bankForm ? "Add your transfer reference." : "Bank details are on the way."}</h1>
+          <div class="card mt-6 p-5"><BookingSummary b={b} /></div>
+          <p class="mt-6 text-sm text-subtle">Keep this page's link: it's how you come back to your booking. It never shows your email or phone.</p>
+        </aside>
+        <div class="card p-6 md:p-8">
+          {upi && (
+            upiConfigured ? (
+              <div class="grid gap-6">
+                <div class="grid items-center gap-6 sm:grid-cols-[220px_1fr]">
+                  <div class="qr rounded-2xl border border-border bg-white p-3" role="img" aria-label={`UPI QR code to pay ${formatInr(b.amountInr)} for ${b.ref}`} set:html={qr} data-upi-qr />
+                  <div class="grid gap-3 text-sm">
+                    <p>Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM or your bank's app).</p>
+                    <a href={link} class="btn btn-primary w-full sm:hidden" data-upi-link>Pay with a UPI app <Icon name="arrow-up-right" size={18} /></a>
+                    <div>
+                      <p class="text-subtle">Or pay to this UPI ID</p>
+                      <div class="mt-1 flex items-center gap-2">
+                        <code class="rounded-lg bg-surface-2 px-3 py-2 font-mono" data-upi-id>{env.UPI_ID}</code>
+                        <button type="button" class="btn btn-secondary btn-sm" data-copy={env.UPI_ID} aria-label="Copy UPI ID"><Icon name="copy" size={16} /> Copy</button>
+                      </div>
+                    </div>
+                    <p class="rounded-xl bg-accent-soft px-3 py-2 text-accent-strong">Add the reference <b class="font-mono">{b.ref}</b> in the payment note.</p>
+                  </div>
+                </div>
+                <hr class="border-border" />
+                <form id="pay-form" data-api="/api/payments/utr" data-schema="payment" data-manual class="grid gap-4">
+                  <input type="hidden" name="ref" value={b.ref} />
+                  <Field name="utr" label="UTR (12-digit transaction reference)" hint="After paying, open the payment in your UPI app. The UTR (or UPI Ref No.) is a 12-digit number.">
+                    <input id="f-utr" name="utr" class="input font-mono" inputmode="numeric" pattern="\d{12}" maxlength="12" autocomplete="off" required aria-describedby="f-utr-hint f-utr-error" />
+                  </Field>
+                  <Turnstile action="payment" />
+                  <div class="flex flex-wrap items-center gap-4">
+                    <button type="submit" class="btn btn-primary">I've paid: submit UTR <Icon name="arrow-right" size={18} /></button>
+                    <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
+                  </div>
+                </form>
+              </div>
+            ) : (
+              <p>UPI payments are being set up. I'll email you payment details within 24 hours. Your booking is saved.</p>
+            )
+          )}
+          {bankWaiting && (
+            <div class="grid gap-4" data-bank-waiting>
+              <p>UPI only works with Indian bank apps, so you'll pay by <b>bank transfer</b>.</p>
+              <ol class="grid gap-3 text-sm">
+                <li class="flex gap-3"><Icon name="circle-check" size={18} class="mt-0.5 shrink-0 text-success" /> Booking received.</li>
+                <li class="flex gap-3"><Icon name="clock" size={18} class="mt-0.5 shrink-0 text-accent-strong" /> Within 24 hours, I'll email you the bank details, the exact amount ({formatInr(b.amountInr)}) and the reference <b class="font-mono">{b.ref}</b> for the transfer remarks.</li>
+                <li class="flex gap-3"><Icon name="arrow-right" size={18} class="mt-0.5 shrink-0 text-subtle" /> After the transfer, come back to this page and add the bank's transfer reference.</li>
+              </ol>
+            </div>
+          )}
+          {bankForm && (
+            <form id="pay-form" data-api="/api/payments/utr" data-schema="payment" data-manual class="grid gap-4">
+              <p class="text-sm">Bank details were emailed to you. Send exactly <b>{formatInr(b.amountInr)}</b> with <b class="font-mono">{b.ref}</b> in the transfer remarks, then enter the reference your bank gives you.</p>
+              <input type="hidden" name="ref" value={b.ref} />
+              <Field name="utr" label="Bank transfer reference" hint="Shown on your bank's confirmation or statement (6–35 letters or digits).">
+                <input id="f-utr" name="utr" class="input font-mono" maxlength="40" autocomplete="off" required aria-describedby="f-utr-hint f-utr-error" />
+              </Field>
+              <Turnstile action="payment" />
+              <div class="flex flex-wrap items-center gap-4">
+                <button type="submit" class="btn btn-primary">Submit reference <Icon name="arrow-right" size={18} /></button>
+                <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    )}
+  </section>
+</Base>
+<style>
+  .qr :global(svg) { width: 100%; height: auto; display: block; }
+</style>
+<script>
+  import { enhance } from "~/scripts/forms";
+  const form = document.getElementById("pay-form") as HTMLFormElement | null;
+  if (form) enhance(form, { onSuccess: (d) => { location.href = (d as { next: string }).next; } });
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy ?? ""); b.lastChild!.textContent = " Copied"; } catch { /* the ID stays visible to copy by hand */ }
+    }),
+  );
+</script>

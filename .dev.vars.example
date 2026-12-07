@@ -7,3 +7,10 @@ EMAIL_MODE=log
 RESEND_API_KEY=
 UPI_ID=
 UPI_PAYEE_NAME=
+# Bank transfer (§0d.10). Use obviously fake values locally; real ones only via `wrangler secret put`.
+BANK_ACCOUNT_NAME=TEST ACCOUNT
+BANK_ACCOUNT_NUMBER=000000001234
+BANK_ACCOUNT_TYPE=Savings
+BANK_NAME=Example Test Bank
+BANK_IFSC=TEST0000001
+BANK_SWIFT=TESTINBBXXX

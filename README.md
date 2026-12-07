@@ -61,10 +61,10 @@ scripts/secret-scan.sh   # run before every push
 
 ## Deploys
 
-- **CI** (`ci.yml`, every push and PR): types → typecheck → Vitest → build → Playwright (axe in both themes, forms, review approve×3 flow) → Lighthouse CI → lychee.
+- **CI** (`ci.yml`, every push and PR): types → typecheck → Vitest (incl. booking API and migration tests) → build → bank-number check → Playwright (axe in both themes, forms, review approve×3 flow, full booking flows) → Lighthouse CI → lychee.
 - **Deploy** (`deploy.yml`, after CI passes on `main`): staging (migrate → deploy → `scripts/smoke.sh` → Playwright against staging) and then production (migrate → deploy → smoke, including the Turnstile rejection and admin 401 checks).
 - **Backup** (`backup.yml`, daily and on demand): production D1 export → AES-256 (gpg, `BACKUP_PASSPHRASE`) → 90-day artifact. To restore: download the artifact, run `gpg -d backup-….sql.gpg > restore.sql`, then `npx wrangler d1 execute tbop-db --remote --file restore.sql`.
-- **Uptime** (`uptime.yml`, hourly): probes `/`, `/learn` and the stats API with retries, then opens or updates a "Site down" issue.
+- **Uptime** (`uptime.yml`, hourly): probes `/`, `/learn`, the stats API and the portfolio (https://somansh.pages.dev/) with retries, then opens or updates a "Site down" issue.
 
 Production is served at the apex and `www` (Workers custom domains in `wrangler.jsonc`). Staging lives at `tbop-platform-staging.thebasicsofprograming.workers.dev` and is `noindex`.
 
@@ -74,7 +74,10 @@ Production is served at the apex and `www` (Workers custom domains in `wrangler.
 - **Add an explainer:** add `src/content/explainers/<slug>.mdx` (copy an existing one for the frontmatter and components). Set `draft: true` until it is reviewed.
 - **Add a video:** add `src/content/videos/<id>.yaml`. The Videos section appears automatically once one exists.
 - **Add or remove a free resource:** see the section below.
-- **Change prices:** `src/config/services.ts` (the sliding-scale minimum is 20%).
+- **Change prices:** `src/config/services.ts` (the sliding-scale minimum is 20%). The free 30-minute demo is the `free-demo` entry (price 0).
+- **Handle bookings:** `/admin/bookings`. The "Needs action" tab lists payments to verify, demos and free seats to answer, and international bookings waiting for bank details. Open a booking to verify a UTR or transfer reference, reject it (the student is asked to re-check), confirm a demo, approve or decline a free seat, send bank details, or cancel. Type the agreed time in "Scheduled for" before confirming, so the confirmation email includes it. Requests from the old Release 1 form stay under Messages.
+- **Booking flow:** `/mentorship/book/<service>` → `/mentorship/pay/<ref>` (UPI QR + `upi://` link in India; bank transfer outside India) → `/mentorship/done/<ref>`. Refs look like `TBOP-7K3QXM`. Public pages never show the booker's email or phone. One free demo per person (same email or phone); a cancelled demo frees it again.
+- **Bank details (international payments):** stored only as Worker secrets `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`, `BANK_ACCOUNT_TYPE`, `BANK_NAME`, `BANK_IFSC` and optional `BANK_SWIFT`. They are never in the repo, D1, logs or the page HTML; they are only put into the email sent from the admin "Approve & send bank details" button (at most 3 sends per booking, 10 minutes apart). To change them: `printf '%s' "<value>" | npx wrangler secret put BANK_IFSC` (add `--env staging` for staging, which uses obviously fake values). `scripts/check-no-bank.sh dist` checks the build never contains an account number.
 - **Rotate a secret:** `printf '%s' "<value>" | npx wrangler secret put NAME [--env staging]`.
 
 ## Add or remove a free resource

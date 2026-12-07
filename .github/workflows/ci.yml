@@ -27,6 +27,8 @@ jobs:
         run: npm test
       - name: Build (staging flavour)
         run: npm run build
+      - name: Bank details never reach the bundle
+        run: scripts/check-no-bank.sh dist
       - name: Local env for wrangler dev (test-only values)
         run: |
           cat > .dev.vars <<'VARS'
@@ -36,8 +38,14 @@ jobs:
           FORWARD_TO_EMAIL=admin@example.com
           EMAIL_MODE=log
           RESEND_API_KEY=
-          UPI_ID=
-          UPI_PAYEE_NAME=
+          UPI_ID=test-payee@upi
+          UPI_PAYEE_NAME=Test Payee
+          BANK_ACCOUNT_NAME=TEST ACCOUNT
+          BANK_ACCOUNT_NUMBER=000000001234
+          BANK_ACCOUNT_TYPE=Savings
+          BANK_NAME=Example Test Bank
+          BANK_IFSC=TEST0000001
+          BANK_SWIFT=TESTINBBXXX
           VARS
           npx wrangler d1 migrations apply tbop-db-staging --env staging --local
       - name: Install Playwright browser

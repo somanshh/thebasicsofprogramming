@@ -7,20 +7,22 @@ import { SERVICES, TIERS, formatInr, slidingMinimum } from "~/config/services";
 import { SITE } from "~/config/site";
 export const prerender = true;
 
-const offers = SERVICES.filter((s) => s.priceInr !== null).map((s) => ({
-  "@type": "Offer", name: s.title, price: s.priceInr, priceCurrency: "INR", url: `${SITE.productionUrl}/mentorship#request`,
+const offers = SERVICES.filter((s) => s.bookable && s.priceInr !== null).map((s) => ({
+  "@type": "Offer", name: s.title, price: s.priceInr, priceCurrency: "INR", url: `${SITE.productionUrl}/mentorship/book/${s.slug}`,
 }));
+const workshop = SERVICES.find((s) => s.slug === "workshop")!;
 const serviceLd = {
   "@context": "https://schema.org", "@type": "Service", name: "Programming mentorship", serviceType: "1-on-1 and small-group programming tutoring",
   provider: { "@id": `${SITE.productionUrl}/#org` }, areaServed: "Worldwide",
   offers, description: "Live sessions in Python, C++, Java, DSA, UNIX and web basics, with sliding-scale fees and free seats.",
 };
 const faqs = [
-  { q: "How do sessions work?", a: "Sessions are live on Google Meet or Zoom, with screen-share. After you send a request, I reply within 24 hours to agree a time and share payment details. Once it's confirmed, the meeting link is emailed to you." },
+  { q: "Is the first session really free?", a: "Yes. Your first session is a free 30-minute demo. No payment, no card, and no obligation to continue. It's one per person, so I can keep offering it." },
+  { q: "How do sessions work?", a: "Sessions are live on Google Meet or Zoom, with screen-share. Book a session, pay with UPI (or wait for approval if you asked for a free seat), and I confirm a time within 24 hours. The meeting link is emailed to you before the session." },
   { q: "What should I prepare?", a: "Just your question or goal: a topic that confuses you, an assignment you're stuck on, or an interview you're preparing for. If you have code, keep it handy to share. No setup is needed beyond a laptop and a stable connection." },
   { q: "Can I reschedule?", a: "Yes. You can reschedule once for free, as long as you tell me before the session starts. Just reply to your confirmation email." },
   { q: "What's the refund policy?", a: "Cancel at least 24 hours before your session for a full refund, sent back via UPI within 7 days. Details are on the refund policy page." },
-  { q: "I'm outside India. Can I still book?", a: "Yes. Students have joined from Sri Lanka, the US, the UK, Canada and the UAE. UPI only works with Indian bank apps, so I'll email you international payment options when I reply to your request." },
+  { q: "I'm outside India. Can I still book?", a: "Yes. Students have joined from Sri Lanka, the US, the UK, Canada and the UAE. UPI only works with Indian bank apps, so choose “I'm outside India” when you book: I'll email you bank-transfer details within 24 hours, and you add the transfer reference on your booking page." },
   { q: "How does the sliding scale work?", a: "Choose “Sliding scale” and enter what you can afford, from 20% of the listed price. No proof or explanation is needed. If even that isn't possible, request a free seat and tell me a little about your situation." },
   { q: "Which topics can we cover?", a: "Python, C++, Java, C, data structures and algorithms, UNIX/Linux and the basics of the web. If you're unsure whether your topic fits, just ask in the request." },
 ];
@@ -31,20 +33,20 @@ const faqs = [
     <h1 class="h-display mt-3 max-w-[20ch]">Learn 1-on-1 with someone who explains it until it clicks.</h1>
     <p class="lede mt-6 max-w-[58ch]">Live sessions in Python, C++, Java, DSA, UNIX and web basics. The same basics-first method as the explainers, built around your question.</p>
     <div class="mt-8 flex flex-wrap gap-3">
-      <a href="#request" class="btn btn-primary">Request a session <Icon name="arrow-right" size={18} /></a>
-      <a href="#pay-what-you-can" class="btn btn-secondary">How pricing works</a>
+      <a href="/mentorship/book/free-demo" class="btn btn-primary">Book a free 30-minute demo <Icon name="arrow-right" size={18} /></a>
+      <a href="#services-h" class="btn btn-secondary">See sessions and prices</a>
     </div>
     <p class="mt-6 font-mono text-sm text-subtle">50+ students taught worldwide since 2023 · fees always on a sliding scale</p>
   </section>
 
   <section class="container-x pb-16" aria-labelledby="services-h">
-    <h2 id="services-h" class="sr-only">Services</h2>
-    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <h2 id="services-h" class="sr-only scroll-mt-24">Services</h2>
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
       {SERVICES.map((s, i) => (
-        <article id={s.slug} class:list={["card flex scroll-mt-24 flex-col p-6", i === 0 && "ring-2 ring-accent/60"]}>
+        <article id={s.slug} class:list={["card flex scroll-mt-24 flex-col p-6", s.demo && "ring-2 ring-accent/60"]}>
           <div class="flex items-center justify-between gap-2">
             <p class="font-mono text-xs uppercase tracking-wider text-subtle">{s.duration}</p>
-            {i === 0 && <span class="chip !border-accent/40 !bg-accent-soft !text-accent-strong">start here</span>}
+            {s.demo && <span class="chip !border-accent/40 !bg-accent-soft !text-accent-strong">start here</span>}
           </div>
           <h3 class="h3 mt-3">{s.title}</h3>
           <p class="mt-4 flex items-baseline gap-2">
@@ -56,9 +58,9 @@ const faqs = [
             {s.bullets.map((b) => <li class="flex gap-2"><Icon name="check" size={18} class="mt-0.5 shrink-0 text-accent-strong" />{b}</li>)}
           </ul>
           <div class="mt-auto pt-6">
-            <a href={`?service=${s.slug}#request`} data-pick-service={s.slug} class:list={["btn w-full", i === 0 ? "btn-primary" : "btn-secondary"]}>
-              {s.bookable ? "Request this" : "Ask for a quote"}
-            </a>
+            {s.bookable
+              ? <a href={`/mentorship/book/${s.slug}`} data-book={s.slug} class:list={["btn w-full", s.demo ? "btn-primary" : "btn-secondary"]}>{s.demo ? "Book my free demo" : "Book this"}</a>
+              : <a href="#request" class="btn btn-secondary w-full">Ask for a quote</a>}
           </div>
         </article>
       ))}
@@ -71,7 +73,7 @@ const faqs = [
         <div>
           <p class="eyebrow">pay what you can</p>
           <h2 class="h2 mt-3">Cost should never be the reason someone can't learn.</h2>
-          <p class="mt-5 text-muted">My fees have always been on a sliding scale. Every bookable session has three ways to pay, and you choose. No proof, no awkward questions.</p>
+          <p class="mt-5 text-muted">My fees have always been on a sliding scale. Every paid session has three ways to pay, and you choose. No proof, no awkward questions. And your first session is a free demo either way.</p>
         </div>
         <ol class="grid gap-4">
           {TIERS.map((t, i) => (
@@ -94,10 +96,10 @@ const faqs = [
 
   <section class="container-x section" aria-labelledby="how-h">
     <p class="eyebrow">how it works</p>
-    <h2 id="how-h" class="h2 mt-3">From request to session in three steps.</h2>
+    <h2 id="how-h" class="h2 mt-3">From booking to session in three steps.</h2>
     <ol class="mt-10 grid gap-5 md:grid-cols-3">
-      <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">01 · today</span><h3 class="mt-3 font-semibold">Send a request</h3><p class="mt-2 text-sm text-muted">Pick a service and a pricing option, share a few times that suit you, and tell me your goal.</p></li>
-      <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">02 · within 24 hours</span><h3 class="mt-3 font-semibold">Get a time and payment details</h3><p class="mt-2 text-sm text-muted">I reply by email to confirm a time. UPI in India; international options by email.</p></li>
+      <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">01 · today</span><h3 class="mt-3 font-semibold">Book</h3><p class="mt-2 text-sm text-muted">Pick a service and a pricing option, share a few times that suit you, and tell me your goal. Start with the free demo if you're new.</p></li>
+      <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">02 · within 24 hours</span><h3 class="mt-3 font-semibold">Pay and get a time</h3><p class="mt-2 text-sm text-muted">Pay with a UPI QR code in India, or by bank transfer from abroad. I confirm your time by email.</p></li>
       <li class="rounded-2xl border border-border p-6"><span class="font-mono text-sm text-accent-strong">03 · the session</span><h3 class="mt-3 font-semibold">Learn it until it clicks</h3><p class="mt-2 text-sm text-muted">A live call with screen-share, then notes and next steps to keep going.</p></li>
     </ol>
   </section>
@@ -105,63 +107,37 @@ const faqs = [
   <section id="request" class="scroll-mt-20 container-x pb-16 md:pb-24" aria-labelledby="request-h">
     <div class="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
       <div>
-        <p class="eyebrow">request a session</p>
-        <h2 id="request-h" class="h2 mt-3">Tell me what you'd like to learn.</h2>
-        <p class="mt-4 text-muted">I'll reply within 24 hours with a time and payment details. Nothing is charged until we've agreed a time.</p>
+        <p class="eyebrow">workshops</p>
+        <h2 id="request-h" class="h2 mt-3">Planning a workshop for your college or school?</h2>
+        <p class="mt-4 text-muted">{workshop.short} Tell me about your audience and I'll reply within 24 hours with a plan and a quote.</p>
         <p class="mt-4 text-sm text-subtle">Prefer email? Write to <a class="text-accent-strong underline underline-offset-4" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
       </div>
       <div class="card p-6 md:p-8">
         <form id="request-form" data-api="/api/mentorship-request" data-schema="mentorship" data-success="request-success" class="grid gap-5">
-          <Field name="service" label="Service">
-            <select id="f-service" name="service" class="input" required aria-describedby="f-service-error">
-              {SERVICES.map((s) => <option value={s.slug} data-price={s.priceInr ?? ""}>{s.title}{s.priceInr !== null ? ` · ${formatInr(s.priceInr)}` : " · Quote"}</option>)}
-            </select>
-          </Field>
-          <fieldset class="grid gap-2" data-tier-group>
-            <legend class="label mb-2">How would you like to pay?</legend>
-            <div class="grid gap-2 sm:grid-cols-3">
-              {TIERS.map((t, i) => (
-                <label class="tier-option flex min-h-11 cursor-pointer flex-col gap-1 rounded-xl border border-border-strong bg-surface p-3 text-sm">
-                  <span class="flex items-center gap-2 font-medium"><input type="radio" name="tier" value={t.value} checked={i === 0} class="accent-[var(--accent)]" />{t.label}</span>
-                  <span class="text-xs text-subtle">{t.help}</span>
-                </label>
-              ))}
-            </div>
-            <p class="field-error" data-error-for="tier" role="alert"></p>
-          </fieldset>
-          <div data-when-tier="sliding" hidden>
-            <Field name="amount" label="Amount you can pay (₹)" hint="">
-              <input id="f-amount" name="amount" type="number" inputmode="numeric" min="1" step="1" class="input" data-number data-optional aria-describedby="f-amount-hint f-amount-error" />
-            </Field>
-          </div>
-          <div data-when-tier="free_seat" hidden>
-            <Field name="freeSeatReason" label="Tell me a little about your situation" hint="A sentence or two is enough. This stays private.">
-              <textarea id="f-freeSeatReason" name="freeSeatReason" class="input !min-h-24" rows="3" maxlength="1000" data-optional aria-describedby="f-freeSeatReason-hint f-freeSeatReason-error"></textarea>
-            </Field>
-          </div>
+          <input type="hidden" name="service" value="workshop" />
+          <input type="hidden" name="tier" value="standard" />
           <div class="grid gap-5 sm:grid-cols-2">
             <Field name="name" label="Your name"><input id="f-name" name="name" class="input" autocomplete="name" required maxlength="100" aria-describedby="f-name-error" /></Field>
             <Field name="email" label="Email"><input id="f-email" name="email" type="email" class="input" autocomplete="email" required maxlength="254" aria-describedby="f-email-error" /></Field>
             <Field name="country" label="Country"><input id="f-country" name="country" class="input" autocomplete="country-name" value="India" required maxlength="60" aria-describedby="f-country-error" /></Field>
             <Field name="timezone" label="Timezone" hint="Detected from your browser; edit if needed."><input id="f-timezone" name="timezone" class="input" value="Asia/Kolkata" required maxlength="64" aria-describedby="f-timezone-hint f-timezone-error" /></Field>
           </div>
-          <p class="hidden text-sm text-accent-strong" data-intl-note role="note">Outside India? No problem. UPI only works with Indian bank apps, so I'll email you international payment options within 24 hours.</p>
-          <Field name="preferredSlots" label="Two or three times that suit you" hint="For example: “Sat 10am–1pm, Sun evening, weekdays after 8pm”.">
+          <Field name="preferredSlots" label="Dates or weeks that could work" hint="For example: “any weekday in the second half of January”.">
             <textarea id="f-preferredSlots" name="preferredSlots" class="input !min-h-24" rows="3" required maxlength="500" aria-describedby="f-preferredSlots-hint f-preferredSlots-error"></textarea>
           </Field>
-          <Field name="goal" label="What would you like to learn or fix?">
-            <textarea id="f-goal" name="goal" class="input" rows="4" required minlength="10" maxlength="2000" placeholder="e.g. Recursion makes no sense to me and I have a DSA exam in three weeks." aria-describedby="f-goal-error"></textarea>
+          <Field name="goal" label="Who is it for, and what should they learn?">
+            <textarea id="f-goal" name="goal" class="input" rows="4" required minlength="10" maxlength="2000" placeholder="e.g. 60 second-year students, a 2-hour intro to recursion and DSA, online." aria-describedby="f-goal-error"></textarea>
           </Field>
-          <Turnstile action="mentorship" />
+          <Turnstile action="workshop" />
           <div class="flex flex-wrap items-center gap-4">
-            <button type="submit" class="btn btn-primary">Send request <Icon name="arrow-right" size={18} /></button>
+            <button type="submit" class="btn btn-primary">Send inquiry <Icon name="arrow-right" size={18} /></button>
             <p class="text-sm text-error" data-form-status role="status" aria-live="polite"></p>
           </div>
         </form>
         <div id="request-success" hidden tabindex="-1" class="py-6 text-center outline-none">
           <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="check" size={24} /></div>
-          <h3 class="h3 mt-4">Request received.</h3>
-          <p class="mx-auto mt-2 max-w-[40ch] text-muted">I'll reply within 24 hours with a time and payment details. A confirmation is on its way to your inbox.</p>
+          <h3 class="h3 mt-4">Inquiry received.</h3>
+          <p class="mx-auto mt-2 max-w-[40ch] text-muted">I'll reply within 24 hours with a plan and a quote. A confirmation is on its way to your inbox.</p>
           <a href="/learn" class="btn btn-secondary mt-6">Explore the explainers meanwhile</a>
         </div>
       </div>
@@ -190,48 +166,6 @@ const faqs = [
 </style>
 <script>
   import "~/scripts/forms";
-  const form = document.getElementById("request-form") as HTMLFormElement | null;
-  if (form) {
-    const service = (form.querySelector("#f-service") as unknown as HTMLSelectElement);
-    const amount = form.querySelector<HTMLInputElement>("#f-amount")!;
-    const amountHint = form.querySelector<HTMLElement>("#f-amount-hint");
-    const tierGroup = form.querySelector<HTMLElement>("[data-tier-group]")!;
-    const country = form.querySelector<HTMLInputElement>("#f-country")!;
-    const intl = form.querySelector<HTMLElement>("[data-intl-note]")!;
-    const tz = form.querySelector<HTMLInputElement>("#f-timezone")!;
-    try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || tz.value; } catch {}
-    const preset = new URLSearchParams(location.search).get("service");
-    if (preset && [...service.options].some((o) => o.value === preset)) service.value = preset;
-    const sync = () => {
-      const opt = service.selectedOptions[0];
-      const price = Number(opt?.dataset.price || 0);
-      const quote = !price;
-      tierGroup.hidden = quote;
-      const tier = (form.querySelector<HTMLInputElement>("input[name=tier]:checked")?.value) ?? "standard";
-      form.querySelectorAll<HTMLElement>("[data-when-tier]").forEach((el) => {
-        const on = !quote && el.dataset.whenTier === tier;
-        el.hidden = !on;
-        el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach((i) => (i.disabled = !on));
-      });
-      if (price) {
-        const min = Math.ceil(price * 0.2);
-        amount.min = String(min); amount.max = String(price);
-        if (amountHint) amountHint.textContent = `Anything from ₹${min.toLocaleString("en-IN")} to ₹${price.toLocaleString("en-IN")}.`;
-      }
-      intl.classList.toggle("hidden", /^(india|in|bharat)?$/i.test(country.value.trim()));
-    };
-    form.addEventListener("change", sync);
-    country.addEventListener("input", sync);
-    sync();
-    document.querySelectorAll<HTMLAnchorElement>("[data-pick-service]").forEach((a) =>
-      a.addEventListener("click", (e) => {
-        e.preventDefault();
-        service.value = a.dataset.pickService!;
-        sync();
-        history.replaceState(null, "", `?service=${a.dataset.pickService}#request`);
-        document.getElementById("request")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        service.focus({ preventScroll: true });
-      }),
-    );
-  }
+  const tz = document.querySelector<HTMLInputElement>("#request-form #f-timezone");
+  try { if (tz) tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || tz.value; } catch {}
 </script>

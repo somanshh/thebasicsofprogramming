@@ -1,0 +1,47 @@
+---
+import Admin from "~/layouts/Admin.astro";
+import { listBookings, tierLabel } from "~/server/bookings";
+import { STATUS_LABELS, type BookingStatus } from "~/lib/booking";
+import { formatInr, getService } from "~/config/services";
+export const prerender = false;
+const FILTERS: { k: string; label: string; statuses: BookingStatus[] }[] = [
+  { k: "action", label: "Needs action", statuses: ["payment_submitted", "pending_confirmation", "free_seat_requested", "awaiting_bank_details"] },
+  { k: "waiting", label: "Waiting on student", statuses: ["pending_payment", "bank_details_sent"] },
+  { k: "confirmed", label: "Confirmed", statuses: ["confirmed"] },
+  { k: "closed", label: "Cancelled / declined", statuses: ["cancelled", "declined"] },
+  { k: "all", label: "All", statuses: [] },
+];
+const k = Astro.url.searchParams.get("filter") ?? "action";
+const filter = FILTERS.find((f) => f.k === k) ?? FILTERS[0]!;
+const rows = await listBookings(Astro.locals.runtime.env, filter.statuses);
+---
+<Admin title="Bookings" active="bookings">
+  <h1 class="h2">Bookings</h1>
+  <nav class="mt-4 flex flex-wrap gap-2" aria-label="Filter bookings">
+    {FILTERS.map((f) => <a href={`?filter=${f.k}`} aria-current={f.k === filter.k ? "page" : undefined} class:list={["chip !min-h-9 !px-3", f.k === filter.k && "!border-accent !bg-accent-soft !text-accent-strong"]}>{f.label}</a>)}
+  </nav>
+  {rows.length === 0 && <p class="mt-8 text-muted">Nothing here.</p>}
+  {rows.length > 0 && (
+    <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-surface">
+      <table class="w-full min-w-[720px] text-left text-sm">
+        <thead class="border-b border-border text-xs uppercase tracking-wider text-subtle">
+          <tr><th class="p-3">Ref</th><th class="p-3">Student</th><th class="p-3">Service</th><th class="p-3">Option</th><th class="p-3">Amount</th><th class="p-3">Status</th><th class="p-3">Created</th></tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          {rows.map((r) => (
+            <tr data-booking-row={r.ref}>
+              <td class="p-3 font-mono"><a class="text-accent-strong underline underline-offset-4" href={`/admin/bookings/${r.ref}`}>{r.ref}</a></td>
+              <td class="p-3">{r.name}<br /><span class="text-xs text-subtle">{r.country}{r.paymentMethod === "bank_transfer" ? " · bank transfer" : ""}</span></td>
+              <td class="p-3">{getService(r.serviceSlug)?.title ?? r.serviceSlug}</td>
+              <td class="p-3">{tierLabel(r.tier)}</td>
+              <td class="p-3 font-mono">{r.amountInr === 0 ? "Free" : formatInr(r.amountInr)}</td>
+              <td class="p-3"><span class="chip">{STATUS_LABELS[r.status]}</span></td>
+              <td class="p-3 font-mono text-xs text-subtle">{r.createdAt.slice(0, 16).replace("T", " ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+  <p class="mt-6 text-sm text-subtle">Requests sent with the old “Request a session” form (Release 1) stay under <a class="underline" href="/admin/messages">Messages</a>.</p>
+</Admin>
