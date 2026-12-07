@@ -1,5 +1,6 @@
 ---
-import { NAV } from "~/config/site";
+import { NAV, SITE } from "~/config/site";
+import Avatar from "./Avatar.astro";
 import Monogram from "./Monogram.astro";
 import Wordmark from "./Wordmark.astro";
 import SocialLinks from "./SocialLinks.astro";
@@ -52,6 +53,11 @@ const links = [...NAV, { href: "/reviews", label: "Reviews" }];
           <li><a href="/contact" class="block rounded-lg px-3 py-3 text-lg hover:bg-surface-2">Contact</a></li>
         </ul>
         <a href="/mentorship" class="btn btn-primary mt-6 w-full">Book a session</a>
+        <a href={SITE.founderPath} class="mt-3 flex min-h-11 items-center gap-3 rounded-xl border border-border px-3 py-2 hover:border-accent" data-menu-founder>
+          <Avatar size={96} display={32} alt="" />
+          <span class="flex-1">Meet Somansh, the teacher</span>
+          <Icon name="arrow-up-right" size={16} class="text-accent-strong" />
+        </a>
       </nav>
       <div class="border-t border-border px-3 py-4">
         <p class="px-3 pb-2 font-mono text-xs uppercase tracking-wider text-subtle">Theme</p>

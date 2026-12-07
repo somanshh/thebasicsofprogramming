@@ -18,8 +18,7 @@ import Avatar from "./Avatar.astro";
   .by-badge:hover { border-color: var(--accent); transform: translateY(-2px); }
   .by-badge[data-hidden="true"] { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
   .by-arrow { color: var(--accent-strong); }
-  @media (max-width: 767px) {
-    .by-badge { padding: 7px; gap: 0; min-width: 44px; justify-content: center; }
-    .by-label, .by-arrow { display: none; }
-  }
+  /* §0d.14: a floating badge can't avoid covering content on narrow screens, so phones get the same link
+     inside the menu ("Meet Somansh"), the hero chip and the footer instead. */
+  @media (max-width: 767px) { .by-badge { display: none; } }
 </style>

@@ -26,9 +26,9 @@ const how = [
 ];
 ---
 <Base description="Learn programming from the ground up. Free interactive explainers that start from real life and peel tech down to the 0s and 1s, plus affordable one-on-one mentorship." showReviews={reviewsOn}>
-  <section class="hero container-x pt-12 pb-16 md:pt-20 lg:min-h-[calc(100svh-64px)]" data-hero>
-    <div class="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-      <div>
+  <section class="hero container-x pt-12 pb-16 md:pt-16 lg:flex lg:h-[calc(100svh-4.25rem)] lg:min-h-[600px] lg:flex-col lg:justify-center lg:py-10" data-hero>
+    <div class="grid items-center gap-10 lg:h-full lg:grid-cols-[1.05fr_1fr] lg:items-stretch lg:gap-16">
+      <div class="lg:self-center">
         <a href={SITE.founderPath} class="hero-chip"><span>👋 Meet your teacher</span><Icon name="arrow-right" size={14} /></a>
         <h1 class="h-display mt-6 max-w-[16ch]">Everything in tech is layers on top of 0s and 1s.</h1>
         <p class="lede mt-5 max-w-[46ch]">We peel them, one at a time. Start from something you already know, and keep going until nothing looks like magic.</p>
@@ -41,7 +41,7 @@ const how = [
     </div>
   </section>
 
-  <section class="section border-t border-border" aria-labelledby="how-h">
+  <section class="section border-t border-border lg:!pt-16" aria-labelledby="how-h">
     <div class="container-x">
       <p class="eyebrow">how we teach</p>
       <h2 id="how-h" class="h2 mt-3 max-w-[22ch]">Basics first. Analogy first. Then one layer at a time.</h2>
@@ -110,7 +110,7 @@ const how = [
   <section class="section pt-0" aria-label="Who teaches here">
     <div class="container-x">
       <div class="flex flex-col items-start gap-6 rounded-3xl border border-border bg-surface p-6 md:flex-row md:items-center md:p-10">
-        <Avatar size={192} display={72} />
+        <Avatar size={192} display={72} eager />
         <p class="flex-1 text-step-1 leading-snug tracking-tight">Taught by Somansh, a software engineer building AI agents, who has taught 50+ students worldwide since 2023.</p>
         <a href={SITE.founderPath} class="btn btn-secondary">Meet Somansh <Icon name="arrow-up-right" size={16} /></a>
       </div>

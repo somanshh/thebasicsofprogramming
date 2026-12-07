@@ -3,7 +3,7 @@
 import type { ZodTypeAny } from "zod";
 import { contactSchema, fieldErrors, mentorshipRequestSchema, testimonialSchema, loginSchema } from "~/lib/validation";
 
-declare global { interface Window { turnstile?: { reset: (el?: Element | string) => void } } }
+import "./turnstile";
 
 const SCHEMAS: Record<string, ZodTypeAny> = {
   contact: contactSchema,

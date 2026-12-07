@@ -1,10 +1,22 @@
 ---
-import { TURNSTILE_SITE_KEY } from "~/config/site";
+// Turnstile is rendered explicitly by src/scripts/turnstile.ts so it follows the site theme, and so the box is never
+// blank: a placeholder shows while loading, and a clear fallback message shows if Cloudflare's script fails (§0d.14).
+import { SITE, TURNSTILE_SITE_KEY } from "~/config/site";
 interface Props { action?: string }
 const { action } = Astro.props;
 ---
-<div class="min-h-[65px]">
-  <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-action={action} data-theme="auto" data-size="flexible" data-response-field-name="cf-turnstile-response"></div>
+<div class="ts-box" data-ts-box>
+  <div class="cf-turnstile" data-ts data-sitekey={TURNSTILE_SITE_KEY} data-action={action}></div>
+  <p class="ts-note" data-ts-loading>Loading a quick spam check…</p>
+  <p class="ts-note ts-failed" data-ts-failed hidden>The spam check didn't load. Check your connection and refresh the page, or email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
   <p class="field-error mt-1" data-error-for="turnstileToken" role="alert"></p>
 </div>
-<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+  .ts-box { min-height: 65px; }
+  .ts-note { display: flex; align-items: center; min-height: 65px; padding: 0 14px; border: 1px dashed var(--border-strong); border-radius: 10px; font-size: 0.875rem; color: var(--muted); }
+  .ts-failed a { color: var(--accent-strong); text-decoration: underline; }
+  .ts-box.is-ready .ts-note { display: none; }
+</style>
+<script>
+  import "~/scripts/turnstile";
+</script>

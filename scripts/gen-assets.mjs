@@ -18,7 +18,7 @@ await sharp({ create: { width: 512, height: 512, channels: 4, background: "#0B0B
 const head = process.argv[2];
 if (head && existsSync(head)) {
   for (const w of [96, 192, 384]) {
-    const base = sharp(head).rotate().extract({ left: 230, top: 130, width: 620, height: 620 }).resize(w, w);
+    const base = sharp(head).rotate().extract({ left: 60, top: 80, width: 960, height: 960 }) // head-and-shoulders: face ≈ 52% of the frame (§0d.6).resize(w, w);
     await base.clone().avif({ quality: 55 }).toFile(`public/images/somansh-${w}.avif`);
     await base.clone().webp({ quality: 78 }).toFile(`public/images/somansh-${w}.webp`);
     await base.clone().jpeg({ quality: 80, mozjpeg: true }).toFile(`public/images/somansh-${w}.jpg`);

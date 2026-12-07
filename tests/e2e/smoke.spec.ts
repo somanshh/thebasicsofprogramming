@@ -103,3 +103,50 @@ test("security headers are present", async ({ request }) => {
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["referrer-policy"]).toBeTruthy();
 });
+
+test.describe("polish (§0d.6, §0d.14)", () => {
+  test("founder avatars load (not blank) on home and about", async ({ page }) => {
+    for (const path of ["/", "/about"]) {
+      await page.goto(path);
+      const imgs = page.locator("main picture img");
+      const n = await imgs.count();
+      expect(n).toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) {
+        const img = imgs.nth(i);
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+        expect(await img.evaluate((el) => getComputedStyle(el).objectFit)).toBe("cover");
+      }
+    }
+  });
+
+  test("the 'by Somansh' badge never covers the footer, and phones use the menu link instead", async ({ page, isMobile }) => {
+    await page.goto("/about");
+    const badge = page.locator("[data-by-badge]");
+    if (isMobile) {
+      await expect(badge).toBeHidden();
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(page.locator("[data-menu-founder]")).toHaveAttribute("href", "/somansh");
+      return;
+    }
+    await expect(badge).toBeVisible();
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(badge).toBeHidden();
+  });
+
+  test("forms still look complete when Turnstile can't load", async ({ page }) => {
+    await page.route("https://challenges.cloudflare.com/**", (r) => r.abort());
+    await page.goto("/contact");
+    await expect(page.locator("[data-ts-failed]")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("[data-ts-failed]")).toContainText("didn't load");
+  });
+});
+
+test("no horizontal overflow on phones", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  for (const path of ["/", "/about", "/learn", "/mentorship", "/contact"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  }
+});
