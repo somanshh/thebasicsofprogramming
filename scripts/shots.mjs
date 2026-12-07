@@ -14,7 +14,7 @@ const sizes = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, hei
 for (const [dev, viewport] of Object.entries(sizes)) {
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: dev === "mobile" ? 2 : 1, isMobile: dev === "mobile", hasTouch: dev === "mobile" });
-    await ctx.addInitScript((t) => { try { localStorage.setItem("tbop-theme", t); } catch {} }, theme);
+    await ctx.addInitScript(([k, t]) => { try { localStorage.setItem(k, t); } catch {} }, [process.env.THEME_KEY ?? "tbop-theme", theme]);
     const page = await ctx.newPage();
     for (const p of paths) {
       const slug = p === "/" ? "home" : p.replace(/^\//, "").replace(/[/?#=&]+/g, "_");
