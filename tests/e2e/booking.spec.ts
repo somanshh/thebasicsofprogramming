@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 // Full booking flows (§6.5, §0d.5, §0d.10). Local/staging only: Turnstile test keys, Resend in log mode, fake bank secrets.
@@ -157,4 +158,24 @@ test("international: bank details sent by admin → reference → verify → con
   await page.waitForURL(`**/mentorship/done/${ref}`);
   await adminAct(admin, ref, /verify/i, "Sat 10am EST");
   await expect(admin.locator("[data-admin-booking-status]")).toHaveAttribute("data-admin-booking-status", "confirmed");
+});
+
+test("pay and done pages pass axe in both themes (UPI and bank transfer)", async ({ page }) => {
+  const make = async (extra: Record<string, unknown>) => {
+    const res = await page.request.post("/api/bookings", { data: { service: "one-on-one", tier: "standard", name: "[TEST] Axe Check", email: `axe${uniq()}@example.com`, timezone: "Asia/Kolkata", slot1: "Mon 7pm", notes: "[TEST] Accessibility check of the payment pages.", turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", ...extra } });
+    expect(res.status()).toBe(201);
+    return ((await res.json()) as { ref: string }).ref;
+  };
+  const upi = await make({ country: "India", phone: "+91 90000 44444" });
+  const bank = await make({ country: "Canada" });
+  for (const theme of ["light", "dark"] as const) {
+    await page.addInitScript((t) => localStorage.setItem("tbop-theme", t), theme);
+    for (const path of [`/mentorship/pay/${upi}`, `/mentorship/pay/${bank}`, `/mentorship/done/${upi}`]) {
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const axe = await new AxeBuilder({ page }).exclude(".cf-turnstile").analyze();
+      const bad = axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), `${theme} ${path}`).toEqual([]);
+    }
+  }
 });
