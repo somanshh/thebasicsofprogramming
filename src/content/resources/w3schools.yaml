@@ -1,0 +1,7 @@
+title: "W3Schools"
+url: "https://www.w3schools.com/"
+group: reference
+order: 50
+why: "A fast way to look up syntax and try a small example in the browser. Great for a quick reminder; not a substitute for the official docs above."
+forWho: "Anyone who needs a quick syntax check in the middle of writing code."
+draft: false

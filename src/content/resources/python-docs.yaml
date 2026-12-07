@@ -1,0 +1,7 @@
+title: "Python: the official tutorial"
+url: "https://docs.python.org/3/tutorial/"
+group: official
+order: 20
+why: "Written by the people who make Python. Clear, current and free, and it teaches you how to read real documentation."
+forWho: "Anyone whose first language is Python, once the very first steps feel comfortable."
+draft: false

@@ -1,12 +1,12 @@
 ---
-// "What is programming": a chai recipe run by a perfectly literal chef. Used inside <StepDiagram>.
+// "What is programming": an instant-noodles recipe run by a perfectly literal chef. Used inside <StepDiagram>.
 const lines = [
-  "1  Pour 1 cup of water into the pan.",
+  "1  Pour 1½ cups of water into the pan.",
   "2  Heat until it boils.",
-  "3  Add 1 tsp of tea leaves.",
+  "3  Add the noodles.",
   "",
-  "5  Add ½ cup of milk.",
-  "6  Boil 2 min. Strain into a cup.",
+  "5  Cook 2 min, stirring.",
+  "6  Turn off the heat. Serve in a bowl.",
 ];
 const activeAt = ["2", "3", "4", "5 6", "7", "7"];
 const y = (k: number) => 96 + k * 46;
@@ -14,17 +14,17 @@ const H = "visibility:hidden;opacity:0";
 ---
 <svg viewBox="0 0 640 400" role="img" aria-labelledby="recipe-title recipe-desc">
   <title id="recipe-title">A recipe card run line by line by a literal chef</title>
-  <desc id="recipe-desc">A six-line chai recipe. A marker moves from line to line in order. Line 4 first says "add some sugar", which confuses the chef. It is fixed to "add 1 teaspoon of sugar". At the end, a cup of chai is ready.</desc>
+  <desc id="recipe-desc">A six-line recipe for instant noodles. A marker moves from line to line in order. Line 4 first says "add some spice mix", which confuses the chef. It is fixed to "add 1 sachet of spice mix". At the end, a bowl of noodles is ready.</desc>
   <rect x="12" y="16" width="372" height="368" rx="18" style="fill:var(--surface-2);stroke:var(--border)" />
-  <text x="36" y="56" style="fill:var(--subtle);font-size:13px">chai.recipe</text>
+  <text x="36" y="56" style="fill:var(--subtle);font-size:13px">noodles.recipe</text>
   {lines.map((t, k) => (
     <g>
       <rect class="hl" data-at={activeAt[k]} x="24" y={y(k) - 26} width="348" height="38" rx="8" fill="#F59E0B" />
       {t && <text x="48" y={y(k)} style="fill:var(--ink);font-size:14.5px">{t}</text>}
     </g>
   ))}
-  <text data-only="1 2 3 4 5" x="48" y={y(3)} style="fill:var(--ink);font-size:14.5px">4  Add <tspan style="fill:#EF4444;font-weight:700">some</tspan> sugar.</text>
-  <text data-from="6" x="48" y={y(3)} style={`fill:var(--ink);font-size:14.5px;${H}`}>4  Add <tspan style="fill:#16A34A;font-weight:700">1 tsp</tspan> of sugar.</text>
+  <text data-only="1 2 3 4 5" x="48" y={y(3)} style="fill:var(--ink);font-size:14.5px">4  Add <tspan style="fill:#EF4444;font-weight:700">some</tspan> spice mix.</text>
+  <text data-from="6" x="48" y={y(3)} style={`fill:var(--ink);font-size:14.5px;${H}`}>4  Add <tspan style="fill:#16A34A;font-weight:700">1 sachet</tspan> of spice mix.</text>
   <circle data-dot cx="34" cy={y(0) - 5} r="5" fill="#F59E0B" style={H} />
 
   <!-- the pan -->
@@ -34,8 +34,8 @@ const H = "visibility:hidden;opacity:0";
       <path d="M60 150c-8-12 8-18 0-30M90 150c-8-12 8-18 0-30M120 150c-8-12 8-18 0-30" fill="none" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
     </g>
     <rect data-from="2" x="22" y="196" width="136" height="70" rx="6" fill="#3B82F6" fill-opacity="0.55" style={H} />
-    <rect data-from="4" x="22" y="196" width="136" height="70" rx="6" fill="#92400E" fill-opacity="0.75" style={H} />
-    <rect data-from="7" x="22" y="196" width="136" height="70" rx="6" fill="#C08457" style={H} />
+    <rect data-from="4" x="22" y="196" width="136" height="70" rx="6" fill="#E8B04A" fill-opacity="0.85" style={H} />
+    <rect data-from="7" x="22" y="196" width="136" height="70" rx="6" fill="#D98E2B" style={H} />
     <path d="M14 170h152v96a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14z" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linejoin="round" />
     <path d="M166 186h34" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" />
     <path d="M30 300h120" style="stroke:var(--border-strong)" stroke-width="6" stroke-linecap="round" />
@@ -46,11 +46,11 @@ const H = "visibility:hidden;opacity:0";
     </g>
     <g data-only="6" style={H}>
       <rect x="-20" y="80" width="200" height="44" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
-      <text x="80" y="107" text-anchor="middle" style="fill:#166534;font-size:13px;font-weight:600">1 tsp. Got it.</text>
+      <text x="80" y="107" text-anchor="middle" style="fill:#166534;font-size:13px;font-weight:600">1 sachet. Got it.</text>
     </g>
     <g data-from="7" style={H}>
-      <path d="M44 330h92l-8 50H52z" fill="#C08457" style="stroke:var(--ink)" stroke-width="3" stroke-linejoin="round" />
-      <text x="90" y="398" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:600">chai ✓</text>
+      <path d="M40 330h100c0 28-22 46-50 46s-50-18-50-46z" fill="#E8B04A" style="stroke:var(--ink)" stroke-width="3" stroke-linejoin="round" />
+      <text x="90" y="398" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:600">noodles ✓</text>
     </g>
   </g>
 </svg>

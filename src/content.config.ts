@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { resourceSchema } from "./lib/resource-schema";
 
 const explainers = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/explainers" }),
@@ -18,18 +19,11 @@ const explainers = defineCollection({
   }),
 });
 
+// Free resources (§0d.7). One YAML file per item; `draft: true` hides it. See README → "Add or remove a free resource".
+
 const resources = defineCollection({
   loader: glob({ pattern: "**/*.yaml", base: "./src/content/resources" }),
-  schema: z.object({
-    title: z.string(),
-    url: z.string().url(),
-    provider: z.string(),
-    group: z.enum(["Start from zero", "Python", "Web development", "Go deeper", "Practice"]),
-    free: z.boolean().default(true),
-    why: z.string(),
-    forWhom: z.string(),
-    order: z.number().int().default(100),
-  }),
+  schema: resourceSchema,
 });
 
 const videos = defineCollection({

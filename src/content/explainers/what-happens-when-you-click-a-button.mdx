@@ -7,7 +7,7 @@ order: 5
 prerequisites: ["what-is-programming"]
 readingMinutes: 14
 publishedAt: 2026-12-07
-updatedAt: 2026-12-07
+updatedAt: 2026-12-08
 flagship: true
 ---
 import Imagine from "~/components/explainer/Imagine.astro";
@@ -19,15 +19,15 @@ import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
 import QuickCheck from "~/components/explainer/QuickCheck.astro";
 import ClickJourneyDiagram from "~/components/diagrams/ClickJourneyDiagram.astro";
 
-<Imagine title="Ordering chai at a busy railway station">
+<Imagine title="Ordering food in a delivery app">
 
-You're on a platform, and you wave at the chai stall across the tracks. Think about everything that happens next.
+You're hungry, so you open a food-delivery app, fill your basket and tap **Place order**. A second later the screen says **"Order accepted. Ready in 25 minutes."** Think about everything that had to happen in that second.
 
-The stall owner **notices** your wave. They work out that it was **you** who waved, not the person next to you. They **decide what it means**: one chai, please. They **send a helper** running across the footbridge with your order and a token number. On the far side there's a **kitchen**, and someone checks the **order book** to see how you like it: less sugar, extra ginger. The chai is made, the helper runs back, and the cup **appears in your hand**.
+The phone **notices** your thumb. The app works out that you pressed **Place order**, not "Add more items". It **writes up the order**: what you want, from which restaurant, to which address. Then the order has to **find the restaurant**: the app looks up where it actually is. The order **travels there**, sealed so nobody on the way can read it. In the restaurant, the **kitchen gets the ticket** and checks it makes sense. Someone **checks the store room**: is there enough paneer for two plates? Then the answer goes back, and **your screen updates**.
 
-You only did one thing: you waved. But a whole chain of people, each doing one small job, made the chai appear.
+You did one thing: you tapped. A whole chain of helpers, each doing one small job, did the rest.
 
-Clicking a button is exactly like this. Your finger is the wave. The screen, the operating system, the browser, the code, the internet, the server and the database are the chain of helpers. The only difference is speed: the whole trip takes about **a tenth of a second**.
+Clicking any button works the same way. Your tap is the order. The screen, the operating system, the browser, the code, the internet, the server and the database are the chain of helpers. The difference is speed: the whole trip takes about **a tenth of a second**.
 
 </Imagine>
 
@@ -36,27 +36,27 @@ Clicking a button is exactly like this. Your finger is the wave. The screen, the
 <h2 id="seeit-h" class="h2 mt-2">Follow one click, layer by layer</h2>
 <p class="mt-3 max-w-[62ch] text-muted">Scroll on a large screen, or use Next and Prev (or the ← → keys). The ribbon shows roughly how much time has passed. Choose <b>Deeper</b> or <b>Engineer</b> below to see more detail at every step.</p>
 <div class="mt-8">
-<StepDiagram id="click-journey" mode="scroll" label="The journey of one click" timeNote="Times are approximate orders of magnitude for a typical phone on a good connection. Real numbers vary a lot with the device, the network and the distance to the server." steps={[
+<StepDiagram id="click-journey" mode="scroll" label="The path of one click" timeNote="Times are approximate orders of magnitude for a typical phone on a good connection. Real numbers vary a lot with the device, the network and the distance to the server." steps={[
   { title: "Your finger touches the glass", time: "≈ 0–10 ms", dot: [520, 42],
-    text: "Under the glass is a fine grid of transparent wires. Your finger conducts a tiny bit of electricity, so it changes the electric field where it lands. The touch controller (a small chip) scans the grid many times a second, notices the change, and works out where your finger is: a pair of coordinates, like x 212, y 488.",
+    text: "<b>In the food app:</b> your thumb presses “Place order”. <b>In the tech:</b> under the glass is a fine grid of transparent wires. Your finger conducts a tiny bit of electricity, so it changes the electric field where it lands. The touch controller (a small chip) scans the grid many times a second, notices the change, and works out where your finger is: a pair of coordinates, like x 212, y 488.",
     detail: "This is <b>capacitive</b> sensing. The controller measures changes in capacitance at each row/column crossing, then sends coordinates to the main processor over a bus (often I²C or SPI) and raises an <b>interrupt</b>. Scan rates of 120–240 Hz mean detection itself can take a few milliseconds." },
   { title: "The operating system turns it into an event", time: "≈ 10 ms", dot: [520, 98],
-    text: "The operating system (Android, iOS, Windows…) is the manager of the whole device. It receives the coordinates, packages them as an <i>input event</i> (“touch down at x 212, y 488”), and delivers it to the app that's on screen. Here, that's your browser.",
+    text: "<b>In the food app:</b> the phone notices the press and hands it to the app. <b>In the tech:</b> the operating system (Android, iOS, Windows…) is the manager of the whole device. It receives the coordinates, packages them as an <i>input event</i> (“touch down at x 212, y 488”), and delivers it to the app that's on screen. Here, that's your browser.",
     detail: "The interrupt wakes a <b>driver</b> in the kernel. The input subsystem turns the raw report into a timestamped event and queues it for the app that owns the window under the touch." },
   { title: "The browser finds the button", time: "≈ 11 ms", dot: [520, 154],
-    text: "The browser knows where every box on the page was drawn. It checks which element sits under x 212, y 488. This is called <b>hit-testing</b>. It's the button. So the browser fires a <code>click</code> event on that button.",
+    text: "<b>In the food app:</b> the app works out you pressed “Place order”, not “Add more items”. <b>In the tech:</b> the browser knows where every box on the page was drawn. It checks which element sits under x 212, y 488. This is called <b>hit-testing</b>. It's the button. So the browser fires a <code>click</code> event on that button.",
     detail: "Touch first produces <code>pointerdown</code>/<code>pointerup</code> (and <code>touchstart</code>/<code>touchend</code>). The browser then synthesises a <code>click</code> and dispatches it through the DOM: <b>capture</b> phase down from the document, the target, then <b>bubble</b> back up." },
   { title: "JavaScript runs and sends a request", time: "≈ 12 ms", dot: [520, 210],
-    text: "Someone wrote JavaScript that says “when this button is clicked, do this”. That function, the <b>event handler</b>, now runs. Say it saves your order. It calls <code>fetch('/api/orders')</code>, which asks the browser to send a message to a server.",
+    text: "<b>In the food app:</b> the order is written up and sent. <b>In the tech:</b> someone wrote JavaScript that says “when this button is clicked, do this”. That function, the <b>event handler</b>, now runs. Say it saves your order. It calls <code>fetch('/api/orders')</code>, which asks the browser to send a message to a server.",
     detail: "The click is a task on the <b>event loop</b>. The handler runs to completion on the main thread. <code>fetch()</code> returns a Promise immediately; the network work happens off the main thread, so the page stays responsive." },
   { title: "The message crosses the internet", time: "≈ 15–60 ms", dot: [520, 266],
-    text: "First, the browser looks up the server's address, like checking a phone book (<b>DNS</b>). Then it opens a reliable, private connection: a handshake (<b>TCP</b>) and a secure, sealed envelope (<b>TLS</b>). Your request is split into small numbered <b>packets</b>. Routers pass them along, hop by hop, towards the server.",
+    text: "<b>In the food app:</b> the order finds the restaurant and travels there, sealed. <b>In the tech:</b> first, the browser looks up the server's address, the way the app looks up where the restaurant is (<b>DNS</b>). Then it opens a reliable, private connection: a handshake (<b>TCP</b>) and a sealed bag that nobody on the way can open (<b>TLS</b>). Your request is split into small numbered <b>packets</b>. Routers pass them along, hop by hop, towards the server.",
     detail: "DNS resolves the name to an IP address (often cached, taking 0 ms). TCP's three-way handshake costs a round trip; TLS 1.3 adds one more (HTTP/3 over QUIC combines them). Reused connections skip all of this. Each packet carries source and destination IP addresses; routers forward them using routing tables." },
   { title: "The server and its database answer", time: "≈ 60–75 ms", dot: [520, 378],
-    text: "At the other end, a load balancer hands your request to one of many servers. The <b>API</b> code checks the input (is it a real order?), then asks the <b>database</b> with a query. The database uses an <b>index</b>, like a book's index, to jump straight to the right rows instead of reading everything. It finds them on disk or in memory.",
+    text: "<b>In the food app:</b> the kitchen gets the ticket, checks it, and checks the store room. <b>In the tech:</b> at the other end, a load balancer hands your request to one of many servers. The <b>API</b> code checks the input (is it a real order?), then asks the <b>database</b> with a query. The database uses an <b>index</b>, like a book's index, to jump straight to the right rows instead of reading everything. It finds them on disk or in memory.",
     detail: "The handler validates the JSON body, then runs SQL such as <code>SELECT … WHERE user_id = ?</code>. A <b>B-tree index</b> turns a scan of millions of rows into a handful of page reads. Hot pages usually sit in the database's memory cache, so the lookup takes microseconds to a few milliseconds." },
   { title: "The answer comes back and becomes pixels", time: "≈ 75–120 ms", dot: [520, 42],
-    text: "The server replies with a small piece of text (<b>JSON</b>). It travels back as packets. JavaScript reads it and updates the page (“Order placed ✓”). The browser works out the new styles and layout, paints the changed parts, and the graphics chip (<b>GPU</b>) puts the new pixels on the screen at the next screen refresh.",
+    text: "<b>In the food app:</b> “Order accepted” comes back and your screen updates. <b>In the tech:</b> the server replies with a small piece of text (<b>JSON</b>). It travels back as packets. JavaScript reads it and updates the page (“Order placed ✓”). The browser works out the new styles and layout, paints the changed parts, and the graphics chip (<b>GPU</b>) puts the new pixels on the screen at the next screen refresh.",
     detail: "The Promise resolves and your code mutates the <b>DOM</b>. The rendering pipeline runs: <b>style → layout → paint → composite</b>. The compositor hands layers to the GPU, and the frame appears at the next vsync: every ~16.7 ms at 60 Hz, ~8.3 ms at 120 Hz." },
   { title: "Zoom out: it was all 0s and 1s", time: "≈ 0.1 s · billions of steps",
     dot: [320, 505],
@@ -71,22 +71,22 @@ Clicking a button is exactly like this. Your finger is the wave. The screen, the
 <Depth title="The same click, at three depths">
 <Fragment slot="simple">
 
-A click is a relay race with seven runners.
+A click is a food order passed along a chain of helpers. Here are the seven, with their food-app twins:
 
-1. **The screen** feels your finger and works out where it touched.
-2. **The operating system** turns that into a message: "touch here".
-3. **The browser** finds the button under your finger and says "it was clicked".
-4. **The code** (JavaScript) decides what clicking should do, and sends a request.
-5. **The internet** carries the request, in small pieces, to a computer far away: a **server**.
-6. **The server** checks the request and asks its **database**, a super-organised filing system, for the answer.
-7. The answer comes back, and the browser **draws** the new screen.
+1. **The screen** feels your finger and works out where it touched. *(The phone notices your thumb.)*
+2. **The operating system** turns that into a message: "touch here". *(It hands the press to the app.)*
+3. **The browser** finds the button under your finger and says "it was clicked". *(The app knows you meant "Place order".)*
+4. **The code** (JavaScript) decides what clicking should do, and sends a request. *(The order is written up and sent.)*
+5. **The internet** carries the request, in small pieces, to a computer far away: a **server**. *(The order finds the restaurant.)*
+6. **The server** checks the request and asks its **database**, a super-organised store of information, for the answer. *(The kitchen reads the ticket and checks the store room.)*
+7. The answer comes back, and the browser **draws** the new screen. *("Order accepted" appears.)*
 
-Each runner only knows its own job. That's what makes it work, and it's why programmers talk about **layers**. You can learn one layer at a time.
+Each helper only knows its own job. That's what makes it work, and it's why programmers talk about **layers**. You can learn one layer at a time.
 
 </Fragment>
 <Fragment slot="deeper">
 
-The same race, with the real names:
+The same chain, with the real names:
 
 - **Touch → input event.** The capacitive touch controller reports coordinates. The OS's input system turns them into an event for the browser.
 - **Event → DOM.** The browser *hit-tests* its layout to find the element, then dispatches `pointerdown`, `pointerup` and `click` events through the **DOM** (the browser's tree of everything on the page).
@@ -95,7 +95,9 @@ The same race, with the real names:
 - **Network → server.** A **load balancer** picks a server. The **API** handler validates the input and runs a **SQL** query. The database uses an **index** to find rows fast.
 - **Server → screen.** A **JSON** response returns. JavaScript updates the DOM. The browser recalculates **style** and **layout**, **paints**, and the **compositor** and **GPU** show the new frame.
 
-If any runner drops the baton, you see it: a frozen page (the main thread is busy), a spinner (the network is slow), or an error (the server or database said no).
+If any helper in the chain gets stuck, you see it: a frozen page (the main thread is busy), a spinner (the network is slow), or an error (the server or database said no).
+
+**Where the analogy breaks:** a food order goes to one restaurant, once. A real click can fan out to many servers at the same time, retry automatically if a packet is lost, and come back in a tenth of a second instead of 25 minutes. And the "sealed bag" (TLS) is maths, not plastic: only your browser and the server hold the keys.
 
 </Fragment>
 <Fragment slot="engineer">
@@ -112,18 +114,18 @@ A tighter look at where the ~100 ms goes, and why:
 </Fragment>
 </Depth>
 
-<RememberThis text="A click is a relay race through layers, from glass to code to the internet to a database and back. Every runner is just 0s and 1s." />
+<RememberThis text="A click is an order passed through layers, from glass to code to the internet to a database and back. Every helper in the chain is just 0s and 1s." />
 
 <YouveMetIt items={[
   { title: "“Pay” in a UPI app", text: "Tap → app code → secure request to your bank's servers → databases check your balance → “Payment successful” pixels." },
   { title: "Booking a train ticket", text: "One tap starts a request that queries seat availability in a huge database, in a fraction of a second." },
   { title: "Liking a post", text: "The heart turns red instantly (JavaScript updates the page first), while the request travels to the server in the background." },
   { title: "Checking a live cricket score", text: "Your app asks a server again and again for the latest score, which is read from a database." },
-  { title: "A slow, spinning loader", text: "Now you know which runners might be slow: a weak network, a busy server, or a database without the right index." },
+  { title: "A slow, spinning loader", text: "Now you know which helpers might be slow: a weak network, a busy server, or a database without the right index." },
 ]} />
 
 <QuickCheck id="qc" questions={[
-  { q: "What does DNS do when you click?", options: ["Encrypts your message", "Looks up the server's address, like a phone book", "Draws the new pixels"], answer: 1, explain: "DNS turns a name like example.com into an IP address, the server's “phone number”. TLS is what encrypts." },
+  { q: "What does DNS do when you click?", options: ["Encrypts your message", "Looks up the server's address, like finding where the restaurant is", "Draws the new pixels"], answer: 1, explain: "DNS turns a name like example.com into an IP address: where the server actually is. TLS is what encrypts." },
   { q: "Why does a database use an index?", options: ["To find the right rows without reading every row", "To make the website colourful", "To speed up your Wi-Fi"], answer: 0, explain: "Like the index at the back of a book, it lets the database jump straight to the rows it needs." },
   { q: "At the very bottom, what is every step of a click?", options: ["Electric signals in the touchscreen only", "Instructions the CPU fetches, decodes and executes as 0s and 1s", "Pictures sent by the GPU"], answer: 1, explain: "Every layer, from the operating system to the browser to the database, is a program the CPU runs as binary instructions." },
 ]} />

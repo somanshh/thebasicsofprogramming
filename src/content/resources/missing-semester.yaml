@@ -1,8 +1,0 @@
-title: "The Missing Semester of Your CS Education"
-url: "https://missing.csail.mit.edu/"
-provider: "MIT CSAIL"
-group: "Go deeper"
-free: true
-order: 10
-why: "The shell, Git, editors and debugging: the everyday tools most courses never teach."
-forWhom: "Students who already code a little and want to work like engineers."

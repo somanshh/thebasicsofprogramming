@@ -1,0 +1,12 @@
+title: "C++: cplusplus.com"
+url: "https://cplusplus.com/doc/tutorial/"
+group: official
+order: 10
+why: "A plain, complete tutorial, plus a reference that lists every standard library function with a small example."
+forWho: "Students learning C++ in college, and anyone who wants to look up exactly what a function does."
+links:
+  - label: "Tutorial"
+    url: "https://cplusplus.com/doc/tutorial/"
+  - label: "Reference"
+    url: "https://cplusplus.com/reference/"
+draft: false

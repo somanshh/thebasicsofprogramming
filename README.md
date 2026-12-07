@@ -73,8 +73,46 @@ Production is served at the apex and `www` (Workers custom domains in `wrangler.
 - **Moderate reviews:** `/admin/reviews`. Approve, hide, feature on home. The public site never shows reviewer emails.
 - **Add an explainer:** add `src/content/explainers/<slug>.mdx` (copy an existing one for the frontmatter and components). Set `draft: true` until it is reviewed.
 - **Add a video:** add `src/content/videos/<id>.yaml`. The Videos section appears automatically once one exists.
+- **Add or remove a free resource:** see the section below.
 - **Change prices:** `src/config/services.ts` (the sliding-scale minimum is 20%).
 - **Rotate a secret:** `printf '%s' "<value>" | npx wrangler secret put NAME [--env staging]`.
+
+## Add or remove a free resource
+
+The **Free resources** list on `/learn` is built from one small file per item in
+[`src/content/resources/`](src/content/resources/). Nothing else needs to change.
+
+**Add one**
+
+1. Copy an existing file, for example `src/content/resources/python-docs.yaml`, to a new name such as `kotlin-docs.yaml`:
+
+   ```yaml
+   title: "Python: the official tutorial"      # shown as the card title
+   url: "https://docs.python.org/3/tutorial/"   # main link (must start with https://)
+   group: official                               # featured | official | reference
+   order: 20                                     # lower numbers come first
+   why: "Why it's worth someone's time, in one or two sentences."
+   forWho: "Who it suits best."
+   draft: false                                  # true hides it without deleting it
+   # links:                                      # optional extra buttons
+   #   - label: "Reference"
+   #     url: "https://example.com/reference"
+   ```
+
+2. Edit the values. `group` decides the section: `featured` (the full-width card at the top), `official` ("Go to the source"), or `reference` ("Quick reference").
+3. Commit. If a field is missing or `group` is misspelled, the build fails with a clear message instead of publishing a broken card.
+
+**From the GitHub website (no tools needed)**
+
+1. Open the repository on GitHub and go to `src/content/resources/`.
+2. To edit: open a file, click the **pencil icon** (Edit this file), change the text, then click **Commit changes**.
+3. To add: click **Add file → Create new file**, name it `something.yaml`, paste the example above, fill it in, then **Commit changes**.
+4. The deploy workflow tests and publishes the change automatically. It is live in a few minutes (watch the **Actions** tab).
+
+**Hide or delete one**
+
+- **Hide (keep for later):** set `draft: true` and commit. The item disappears from the site but the file stays.
+- **Delete:** open the file on GitHub, click the **⋯** menu (or the trash icon) → **Delete file** → **Commit changes**.
 
 ## Legacy
 

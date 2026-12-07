@@ -139,3 +139,15 @@ test.describe("hero fills large screens: pin ≤ 1 viewport, no blank band > 120
     });
   }
 });
+
+test("analogies (§0d.9): no chai or tea stall anywhere; the flagship carries the food-app analogy through its steps", async ({ page }) => {
+  for (const path of ["/", "/about", "/learn", "/mentorship", FLAGSHIP, "/learn/explainers/what-is-programming"]) {
+    await page.goto(path);
+    const text = (await page.locator("body").textContent()) ?? "";
+    expect(text, path).not.toMatch(/\bchai\b|tea stall/i);
+  }
+  await page.goto(FLAGSHIP);
+  await expect(page.getByRole("heading", { name: /Ordering food in a delivery app/ })).toBeVisible();
+  const steps = await page.locator("body").textContent();
+  expect((steps!.match(/In the food app:/g) ?? []).length).toBeGreaterThanOrEqual(7);
+});
