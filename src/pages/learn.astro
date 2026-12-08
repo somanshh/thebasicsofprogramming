@@ -4,10 +4,10 @@ import ExplainerCard from "~/components/ExplainerCard.astro";
 import Icon from "~/components/ui/Icon.astro";
 import { getCollection } from "astro:content";
 import { SOCIALS } from "~/config/site";
+import { COMING_SOON } from "~/config/roadmap";
 export const prerender = true;
 const explainers = (await getCollection("explainers", (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const first = explainers[0]!;
-const flagship = explainers.find((e) => e.data.flagship);
 const resources = (await getCollection("resources", (r) => !r.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const featured = resources.filter((r) => r.data.group === "featured");
 const groups = [
@@ -15,7 +15,8 @@ const groups = [
   { key: "reference", title: "Quick reference", note: "For a fast syntax check. Use it alongside the official docs, not instead of them." },
 ] as const;
 const videos = (await getCollection("videos")).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
-const comingSoon = ["How 0s and 1s become everything", "How the internet delivers a message", "What is a database?"];
+const live = new Set(explainers.map((e) => e.data.slug));
+const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title).slice(0, 4);
 ---
 <Base title="Learn" description="Free, interactive explainers that take tech from a real-life analogy down to the 0s and 1s, plus the best free courses we recommend.">
   <section class="container-x pt-16 pb-12 md:pt-24">
@@ -35,10 +36,9 @@ const comingSoon = ["How 0s and 1s become everything", "How the internet deliver
       <div class="rounded-2xl bg-surface-2 p-5">
         <p class="font-mono text-xs uppercase tracking-wider text-subtle">the path</p>
         <ol class="mt-4 grid gap-3">
-          <li class="flex items-center gap-3"><span class="grid h-7 w-7 place-items-center rounded-full bg-accent font-mono text-xs font-semibold text-[#0B0B0F]">1</span><a class="hover:underline" href={`/learn/explainers/${first.data.slug}`}>{first.data.title}</a></li>
-          {comingSoon.map((t, i) => <li class="flex items-center gap-3 text-subtle"><span class="grid h-7 w-7 place-items-center rounded-full border border-dashed border-border-strong font-mono text-xs">{i + 2}</span>{t}<span class="chip !py-0 text-[0.65rem]">soon</span></li>)}
-          {flagship && <li class="flex items-center gap-3"><span class="grid h-7 w-7 place-items-center rounded-full bg-ink font-mono text-xs font-semibold text-paper">5</span><a class="hover:underline" href={`/learn/explainers/${flagship.data.slug}`}>{flagship.data.title}</a></li>}
+          {explainers.map((e, i) => <li class="flex items-center gap-3"><span class:list={["grid h-7 w-7 shrink-0 place-items-center rounded-full font-mono text-xs font-semibold", e.data.flagship ? "bg-ink text-paper" : "bg-accent text-[#0B0B0F]"]}>{i + 1}</span><a class="hover:underline" href={`/learn/explainers/${e.data.slug}`}>{e.data.title}</a></li>)}
         </ol>
+        <a href="/learn/roadmap" class="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent-strong hover:underline">See the full roadmap <Icon name="route" size={16} /></a>
       </div>
     </div>
   </section>

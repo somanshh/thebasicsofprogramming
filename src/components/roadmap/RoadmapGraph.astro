@@ -1,0 +1,129 @@
+---
+/**
+ * The /learn/roadmap node graph. Published explainers are links; "coming soon" topics are dimmed, focusable groups.
+ * Arrows run from a prerequisite to the explainer that builds on it (transitively implied arrows are dropped).
+ * Keyboard: Tab moves through nodes in reading order; arrow keys move to the nearest node in that direction.
+ */
+import type { RoadmapNode } from "~/lib/roadmap";
+interface Props { nodes: RoadmapNode[] }
+const { nodes } = Astro.props;
+
+const W = 236, Hh = 80, CX = 322, RY = 112, PAD = 16;
+const pos = (n: RoadmapNode) => ({ x: PAD + n.col * CX, y: PAD + n.row * RY });
+const byId = new Map(nodes.map((n) => [n.id, n]));
+const ancestors = (id: string, seen = new Set<string>()): Set<string> => {
+  for (const p of byId.get(id)?.prerequisites ?? []) if (!seen.has(p)) { seen.add(p); ancestors(p, seen); }
+  return seen;
+};
+const edges = nodes.flatMap((n) =>
+  n.prerequisites
+    .filter((p) => byId.has(p) && !n.prerequisites.some((q) => q !== p && ancestors(q).has(p)))
+    .map((p) => ({ from: p, to: n.id, soon: n.soon })),
+);
+const maxCol = Math.max(...nodes.map((n) => n.col));
+const maxRow = Math.max(...nodes.map((n) => n.row));
+const vbW = PAD * 2 + maxCol * CX + W;
+const vbH = PAD * 2 + maxRow * RY + Hh;
+
+function lines(title: string, max = 24): string[] {
+  const out: string[] = [];
+  for (const w of title.split(" ")) {
+    const last = out[out.length - 1];
+    if (last !== undefined && (last + " " + w).length <= max) out[out.length - 1] = `${last} ${w}`;
+    else out.push(w);
+  }
+  return out.slice(0, 2);
+}
+const needs = (n: RoadmapNode) => n.prerequisites.map((p) => byId.get(p)?.title).filter(Boolean).join(", ");
+---
+<div class="rm-scroll" role="region" aria-label="Roadmap graph. Use Tab or the arrow keys to move between topics." tabindex="-1">
+  <svg class="rm" viewBox={`0 0 ${vbW} ${vbH}`} width={vbW} height={vbH} data-roadmap aria-labelledby="rm-title">
+    <title id="rm-title">Roadmap: which explainers build on which</title>
+    <defs>
+      <marker id="rm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" class="rm-head" />
+      </marker>
+    </defs>
+    <g aria-hidden="true">
+      {edges.map((e) => {
+        const a = pos(byId.get(e.from)!), b = pos(byId.get(e.to)!);
+        const x1 = a.x + W, y1 = a.y + Hh / 2, x2 = b.x - 4, y2 = b.y + Hh / 2, mx = (x1 + x2) / 2;
+        return <path d={`M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`} class:list={["rm-edge", e.soon && "is-soon"]} data-from={e.from} data-to={e.to} marker-end="url(#rm-arrow)" />;
+      })}
+    </g>
+    {nodes.map((n) => {
+      const { x, y } = pos(n);
+      const t = lines(n.title);
+      const label = n.soon ? `Coming soon: ${n.title}.` : `${n.title}. ${n.kicker}.`;
+      const full = `${label}${n.prerequisites.length ? ` Builds on: ${needs(n)}.` : " Start here."}`;
+      const body = (
+        <>
+          <rect x={x} y={y} width={W} height={Hh} rx="14" class="rm-box" />
+          <text x={x + 16} y={y + 22} class="rm-kicker">{n.soon ? "coming soon" : n.kicker}</text>
+          {t.map((l, i) => <text x={x + 16} y={y + 44 + i * 20} class="rm-title">{l}</text>)}
+        </>
+      );
+      return n.soon
+        ? <g class="rm-node is-soon" tabindex="0" role="group" aria-label={full} data-node={n.id} data-cx={x + W / 2} data-cy={y + Hh / 2}>{body}</g>
+        : <a href={n.href} class:list={["rm-node", n.flagship && "is-flagship"]} aria-label={full} data-node={n.id} data-cx={x + W / 2} data-cy={y + Hh / 2}>{body}</a>;
+    })}
+  </svg>
+</div>
+
+<style>
+  .rm-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; }
+  .rm { display: block; width: 100%; min-width: 720px; height: auto; font-family: var(--font-mono); }
+  .rm-edge { fill: none; stroke: var(--border-strong); stroke-width: 1.75; transition: stroke 0.2s, stroke-width 0.2s; }
+  .rm-edge.is-soon { stroke-dasharray: 5 6; }
+  .rm-edge.is-lit { stroke: var(--accent-strong); stroke-width: 2.5; }
+  .rm-head { fill: var(--border-strong); }
+  .rm-box { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; transition: stroke 0.2s, fill 0.2s; }
+  .rm-kicker { fill: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .rm-title { fill: var(--ink); font-family: var(--font-sans); font-size: 16px; font-weight: 600; }
+  .rm-node { cursor: pointer; outline: none; }
+  .rm-node.is-flagship .rm-box { stroke: var(--accent); stroke-width: 2; }
+  .rm-node.is-soon { cursor: default; }
+  .rm-node.is-soon .rm-box { fill: transparent; stroke-dasharray: 6 6; }
+  .rm-node.is-soon .rm-title { fill: var(--muted); font-weight: 500; }
+  .rm-node:hover .rm-box { stroke: var(--accent-strong); }
+  .rm-node:focus-visible .rm-box { stroke: var(--accent-strong); stroke-width: 3; }
+  .rm-node:not(.is-soon):hover .rm-box, .rm-node:not(.is-soon):focus-visible .rm-box { fill: var(--accent-soft); }
+  @media (prefers-reduced-motion: reduce) { .rm-edge, .rm-box { transition: none; } }
+</style>
+
+<script>
+  function init() {
+    const svg = document.querySelector<SVGSVGElement>("[data-roadmap]");
+    if (!svg || svg.dataset.ready) return;
+    svg.dataset.ready = "1";
+    const nodes = [...svg.querySelectorAll<SVGElement>("[data-node]")];
+    const edges = [...svg.querySelectorAll<SVGPathElement>(".rm-edge")];
+    const light = (id: string | null) => edges.forEach((e) => e.classList.toggle("is-lit", !!id && (e.dataset.from === id || e.dataset.to === id)));
+    const c = (n: SVGElement) => ({ x: Number(n.dataset.cx), y: Number(n.dataset.cy) });
+    nodes.forEach((n) => {
+      n.addEventListener("focus", () => light(n.dataset.node ?? null));
+      n.addEventListener("mouseenter", () => light(n.dataset.node ?? null));
+      n.addEventListener("mouseleave", () => light((document.activeElement as SVGElement | null)?.dataset?.node ?? null));
+      n.addEventListener("blur", () => light(null));
+      n.addEventListener("keydown", (ev) => {
+        const dir = ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] } as Record<string, [number, number]>)[ev.key];
+        if (!dir) return;
+        ev.preventDefault();
+        const a = c(n);
+        let best: SVGElement | null = null, score = Infinity;
+        for (const m of nodes) {
+          if (m === n) continue;
+          const b = c(m), dx = b.x - a.x, dy = b.y - a.y;
+          const along = dx * dir[0] + dy * dir[1];
+          if (along <= 1) continue;
+          const across = Math.abs(dx * dir[1] - dy * dir[0]);
+          const s = along + across * 2;
+          if (s < score) { score = s; best = m; }
+        }
+        best?.focus();
+      });
+    });
+  }
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>
