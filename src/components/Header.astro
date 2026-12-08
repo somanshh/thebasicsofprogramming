@@ -6,6 +6,8 @@ import Wordmark from "./Wordmark.astro";
 import SocialLinks from "./SocialLinks.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import Icon from "./ui/Icon.astro";
+import Search from "./Search.astro";
+import { FEATURES } from "~/config/site";
 interface Props { showReviews?: boolean }
 const { showReviews } = Astro.props;
 const path = Astro.url.pathname;
@@ -30,9 +32,11 @@ const links = [...NAV, { href: "/reviews", label: "Reviews" }];
       </ul>
     </nav>
     <div class="ml-auto flex items-center gap-1">
+      {FEATURES.search && <Search variant="desktop" />}
       <SocialLinks class="hidden xl:flex" size={17} itemClass="icon-btn !w-9 !h-9" />
       <ThemeToggle class="hidden md:inline-flex" />
       <a href="/mentorship" class="btn btn-primary btn-sm ml-1 hidden sm:inline-flex">Book a session</a>
+      {FEATURES.search && <Search variant="mobile" />}
       <button type="button" class="icon-btn md:hidden" data-menu-open aria-label="Open menu" aria-haspopup="dialog" aria-controls="mobile-menu"><Icon name="menu" size={22} /></button>
     </div>
   </div>

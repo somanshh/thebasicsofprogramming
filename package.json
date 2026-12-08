@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/postbuild.mjs",
+    "build": "astro build && pagefind --site dist --output-subdir pagefind && node scripts/postbuild.mjs",
     "preview": "wrangler dev --port 8787",
     "check": "astro check && tsc --noEmit",
     "test": "vitest run && node scripts/contrast.mjs",
@@ -42,6 +42,7 @@
     "@playwright/test": "1.65.2",
     "@types/qrcode": "^1.5.6",
     "drizzle-kit": "0.31.11",
+    "pagefind": "1.6.0",
     "typescript": "5.9.3",
     "vitest": "~4.1.0",
     "wrangler": "4.171.0"

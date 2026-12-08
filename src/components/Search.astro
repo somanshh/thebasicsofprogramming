@@ -1,0 +1,68 @@
+---
+/**
+ * ⌘K search (Pagefind). The index is built after `astro build` from prerendered pages whose <main> carries
+ * data-pagefind-body (see Base.astro). Opens with ⌘K / Ctrl+K, "/" or the header button. Pagefind's JS and
+ * index load only on first open, so this costs nothing until someone searches.
+ */
+import Icon from "./ui/Icon.astro";
+interface Props { variant: "desktop" | "mobile" }
+const { variant } = Astro.props;
+---
+{variant === "desktop" ? (
+  <button type="button" class="search-trigger hidden lg:inline-flex" data-search-open aria-haspopup="dialog" aria-controls="search-dialog" aria-keyshortcuts="Control+K Meta+K">
+    <Icon name="search" size={16} />
+    <span>Search</span>
+    <kbd class="search-kbd" data-search-kbd>Ctrl K</kbd>
+  </button>
+) : (
+  <button type="button" class="icon-btn lg:hidden" data-search-open aria-label="Search" aria-haspopup="dialog" aria-controls="search-dialog"><Icon name="search" size={21} /></button>
+)}
+{variant === "desktop" && (
+  <dialog id="search-dialog" class="search-dialog" aria-label="Search the site">
+    <div class="search-panel">
+      <form class="search-bar" role="search" data-search-form>
+        <Icon name="search" size={20} class="shrink-0 text-subtle" />
+        <label for="search-input" class="sr-only">Search explainers and pages</label>
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search explainers and pages…"
+          role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" data-search-input />
+        <button type="button" class="search-esc" data-search-close aria-label="Esc: close search">Esc</button>
+      </form>
+      <div class="search-body">
+        <p class="search-status" role="status" aria-live="polite" data-search-status>Type to search. Try “DNS”, “index” or “bits”.</p>
+        <ul id="search-results" role="listbox" aria-label="Results" class="search-results" data-search-results></ul>
+      </div>
+      <p class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
+    </div>
+  </dialog>
+)}
+
+<style is:global>
+  .search-trigger { align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.5rem 0 0.75rem; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface); color: var(--muted); font-size: 0.9375rem; transition: border-color 150ms, color 150ms; }
+  .search-trigger:hover { color: var(--ink); border-color: var(--border-strong); }
+  .search-kbd, .search-foot kbd { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1; padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: 0.375rem; background: var(--surface); color: var(--muted); }
+  .search-dialog { width: min(40rem, calc(100vw - 1.5rem)); max-width: none; max-height: none; margin: 10vh auto auto; padding: 0; border: 1px solid var(--border); border-radius: 1.25rem; background: var(--surface-2); color: var(--ink); box-shadow: 0 24px 64px rgb(0 0 0 / 0.28); }
+  .search-dialog::backdrop { background: rgb(11 11 15 / 0.45); backdrop-filter: blur(3px); }
+  .search-dialog[open] { animation: search-in 180ms var(--ease-out); }
+  @keyframes search-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .search-dialog[open] { animation: none; } }
+  .search-panel { display: flex; flex-direction: column; max-height: min(36rem, 80vh); }
+  .search-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .search-bar input { flex: 1; min-width: 0; min-height: 2.75rem; background: transparent; border: 0; outline: none; font-size: 1.0625rem; color: var(--ink); }
+  .search-bar input::placeholder { color: var(--subtle); }
+  .search-bar input::-webkit-search-cancel-button { display: none; }
+  .search-esc { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.4rem 0.5rem; min-height: 2rem; border: 1px solid var(--border); border-radius: 0.375rem; color: var(--muted); }
+  .search-body { overflow-y: auto; padding: 0.5rem; }
+  .search-status { padding: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
+  .search-status:empty { display: none; }
+  .search-results { display: grid; gap: 0.25rem; }
+  .search-results a { display: block; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid transparent; }
+  .search-results a[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .search-results a:hover { border-color: var(--border); background: var(--surface); }
+  .search-results .r-kicker { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .search-results .r-title { display: block; margin-top: 0.125rem; font-weight: 600; }
+  .search-results .r-excerpt { display: block; margin-top: 0.25rem; font-size: 0.9375rem; color: var(--muted); }
+  .search-results mark { background: transparent; color: var(--accent-strong); font-weight: 600; }
+  .search-foot { display: flex; gap: 1.25rem; padding: 0.625rem 1rem; border-top: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted); }
+  .search-foot span { display: inline-flex; align-items: center; gap: 0.25rem; }
+  @media (max-width: 640px) { .search-dialog { margin-top: 0.75rem; } .search-foot { display: none; } }
+</style>

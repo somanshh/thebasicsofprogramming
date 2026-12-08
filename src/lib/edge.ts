@@ -28,7 +28,8 @@ export function wwwRedirect(request: Request): Response | null {
 export function buildCsp(scriptHashes: string[], opts: { https: boolean }): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", ...scriptHashes.map((h) => `'${h}'`), "https://challenges.cloudflare.com", "https://static.cloudflareinsights.com"],
+    // 'wasm-unsafe-eval' lets Pagefind's WebAssembly search run; it does not allow eval() of JS strings.
+    "script-src": ["'self'", "'wasm-unsafe-eval'", ...scriptHashes.map((h) => `'${h}'`), "https://challenges.cloudflare.com", "https://static.cloudflareinsights.com"],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "https://i.ytimg.com"],
     "font-src": ["'self'"],

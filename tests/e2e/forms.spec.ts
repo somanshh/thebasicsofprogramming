@@ -20,7 +20,7 @@ test("contact form saves and shows confirmation", async ({ page }) => {
 test("contact form shows inline errors", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("button", { name: /send message/i }).click();
-  await expect(page.locator('[data-error-for="email"]')).not.toBeEmpty();
+  await expect(page.locator('#contact-form [data-error-for="email"]')).not.toBeEmpty();
 });
 
 test("workshop inquiry saves and confirms", async ({ page }) => {

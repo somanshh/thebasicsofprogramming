@@ -43,13 +43,14 @@ const { showReviews, hideBadge = false, bare = false, ...seo } = Astro.props;
   <body>
     <a href="#main" class="skip-link btn btn-primary">Skip to content</a>
     {!bare && <Header showReviews={showReviews} />}
-    <main id="main" class="flex-1">
+    <main id="main" class="flex-1" data-pagefind-body={!bare && !seo.noindex ? "" : undefined}>
       <slot />
     </main>
     {!bare && <Footer />}
     {!bare && !hideBadge && <ByBadge />}
     <script>
       import "~/scripts/shell";
+      import "~/scripts/search";
     </script>
   </body>
 </html>

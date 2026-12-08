@@ -14,7 +14,7 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /\.prod\.spec\.ts/ },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(smoke|explainers)\.spec\.ts/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(smoke|explainers|learn)\.spec\.ts/ },
     // Post-deploy checks against production only (deploy.yml): `E2E_BASE_URL=https://… npx playwright test --project=production`.
     { name: "production", use: { ...devices["Desktop Chrome"] }, testMatch: /\.prod\.spec\.ts/ },
   ],

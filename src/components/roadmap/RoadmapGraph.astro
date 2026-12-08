@@ -54,18 +54,20 @@ const needs = (n: RoadmapNode) => n.prerequisites.map((p) => byId.get(p)?.title)
     {nodes.map((n) => {
       const { x, y } = pos(n);
       const t = lines(n.title);
-      const label = n.soon ? `Coming soon: ${n.title}.` : `${n.title}. ${n.kicker}.`;
-      const full = `${label}${n.prerequisites.length ? ` Builds on: ${needs(n)}.` : " Start here."}`;
+      // The accessible name comes from the visible text (kicker + title); the prerequisites are the description.
+      const desc = n.prerequisites.length ? `Builds on: ${needs(n)}.` : "Start here.";
+      const descId = `rm-d-${n.id}`;
       const body = (
         <>
+          <desc id={descId}>{desc}</desc>
           <rect x={x} y={y} width={W} height={Hh} rx="14" class="rm-box" />
           <text x={x + 16} y={y + 22} class="rm-kicker">{n.soon ? "coming soon" : n.kicker}</text>
           {t.map((l, i) => <text x={x + 16} y={y + 44 + i * 20} class="rm-title">{l}</text>)}
         </>
       );
       return n.soon
-        ? <g class="rm-node is-soon" tabindex="0" role="group" aria-label={full} data-node={n.id} data-cx={x + W / 2} data-cy={y + Hh / 2}>{body}</g>
-        : <a href={n.href} class:list={["rm-node", n.flagship && "is-flagship"]} aria-label={full} data-node={n.id} data-cx={x + W / 2} data-cy={y + Hh / 2}>{body}</a>;
+        ? <g class="rm-node is-soon" tabindex="0" role="group" aria-label={`Coming soon: ${n.title}`} aria-describedby={descId} data-node={n.id} data-cx={x + W / 2} data-cy={y + Hh / 2}>{body}</g>
+        : <a href={n.href} class:list={["rm-node", n.flagship && "is-flagship"]} aria-describedby={descId} data-node={n.id} data-cx={x + W / 2} data-cy={y + Hh / 2}>{body}</a>;
     })}
   </svg>
 </div>

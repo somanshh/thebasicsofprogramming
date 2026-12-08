@@ -17,8 +17,8 @@ const presets = [["A", 65], ["a", 97], ["0", 48], ["all off", 0], ["all on", 255
   </div>
   <div class="bf-row mt-5" role="group" aria-labelledby="flip-h">
     {places.map((p, i) => (
-      <button type="button" class="bf-sw" aria-pressed={bits[i] ? "true" : "false"} data-place={p} aria-label={`Switch worth ${p}`}>
-        <span class="bf-place" aria-hidden="true">{p}</span>
+      <button type="button" class="bf-sw" aria-pressed={bits[i] ? "true" : "false"} data-place={p}>
+        <span class="bf-place"><span class="sr-only">Switch worth </span>{p}</span>
         <span class="bf-body" aria-hidden="true"><span class="bf-knob"></span></span>
         <span class="bf-bit" aria-hidden="true" data-bit>{bits[i]}</span>
       </button>

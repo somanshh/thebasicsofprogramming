@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES = ["/", "/learn", "/learn/explainers/what-is-programming", "/learn/explainers/what-happens-when-you-click-a-button", "/mentorship", "/mentorship/book/free-demo", "/mentorship/book/one-on-one", "/about", "/contact", "/privacy", "/terms", "/refund-policy", "/share-your-story", "/reviews", "/admin/login"];
+const ROUTES = ["/", "/learn", "/learn/explainers/what-is-programming", "/learn/explainers/what-happens-when-you-click-a-button", "/learn/explainers/how-0s-and-1s-become-everything", "/learn/explainers/how-the-internet-delivers-a-message", "/learn/explainers/what-is-a-database", "/learn/roadmap", "/mentorship", "/mentorship/book/free-demo", "/mentorship/book/one-on-one", "/about", "/contact", "/privacy", "/terms", "/refund-policy", "/share-your-story", "/reviews", "/admin/login"];
 
 for (const path of ROUTES) {
   test(`${path} renders without console errors and passes axe in both themes`, async ({ page }) => {
@@ -138,8 +138,8 @@ test.describe("polish (§0d.6, §0d.14)", () => {
   test("forms still look complete when Turnstile can't load", async ({ page }) => {
     await page.route("https://challenges.cloudflare.com/**", (r) => r.abort());
     await page.goto("/contact");
-    await expect(page.locator("[data-ts-failed]")).toBeVisible({ timeout: 15000 });
-    await expect(page.locator("[data-ts-failed]")).toContainText("didn't load");
+    await expect(page.locator("#contact-form [data-ts-failed]")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("#contact-form [data-ts-failed]")).toContainText("didn't load");
   });
 });
 
