@@ -19,7 +19,7 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "12.6.13",
+    "@astrojs/cloudflare": "14.4.10",
     "@astrojs/mdx": "4.3.14",
     "@astrojs/sitemap": "3.7.7",
     "@fontsource-variable/geist": "5.3.1",
