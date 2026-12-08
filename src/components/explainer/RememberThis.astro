@@ -19,7 +19,8 @@ const { text } = Astro.props;
 <script>
   document.querySelectorAll<HTMLButtonElement>("[data-share]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const url = location.origin + location.pathname + "#remember";
+      // A dedicated page so the link previews as this Remember card (its own OG image).
+      const url = location.origin + location.pathname.replace(/\.html$/, "").replace(/\/$/, "") + "/remember";
       const label = btn.querySelector("[data-share-label]")!;
       const data = { title: document.title, text: btn.dataset.shareText ?? "", url };
       try {

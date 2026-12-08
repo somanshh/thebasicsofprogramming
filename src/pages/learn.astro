@@ -18,7 +18,7 @@ const videos = (await getCollection("videos")).sort((a, b) => +b.data.publishedA
 const live = new Set(explainers.map((e) => e.data.slug));
 const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title).slice(0, 4);
 ---
-<Base title="Learn" description="Free, interactive explainers that take tech from a real-life analogy down to the 0s and 1s, plus the best free courses we recommend.">
+<Base title="Learn" description="Free, interactive explainers that take tech from a real-life analogy down to the 0s and 1s, plus the best free courses we recommend." ogCard={{ eyebrow: "learn · always free", title: "Learn the basics, the way they finally make sense." }}>
   <section class="container-x pt-16 pb-12 md:pt-24">
     <p class="eyebrow">learn · always free</p>
     <h1 class="h-display mt-3 max-w-[18ch]">Learn the basics, the way they finally make sense.</h1>

@@ -1,0 +1,35 @@
+---
+/**
+ * Share target for an explainer's <RememberThis> card. Its OG image is the Remember card itself
+ * (scripts/og.mjs → /og/remember/<slug>.png), so a shared link previews as that one sentence.
+ */
+import { getCollection } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import Icon from "~/components/ui/Icon.astro";
+export const prerender = true;
+export async function getStaticPaths() {
+  const all = await getCollection("explainers", (e) => !e.data.draft);
+  return all.map((entry) => {
+    const m = entry.body?.match(/<RememberThis\s+text=(["'])([\s\S]*?)\1/);
+    if (!m) throw new Error(`${entry.data.slug}: no <RememberThis text="…" />`);
+    return { params: { slug: entry.data.slug }, props: { title: entry.data.title, text: m[2]!, slug: entry.data.slug } };
+  });
+}
+const { title, text, slug } = Astro.props;
+---
+<Base title={`Remember this: ${title}`} description={text} noindex ogCard={{ key: `remember/${slug}`, kind: "remember", title: text, sub: `From “${title}”` }}>
+  <section class="container-x py-16 md:py-24">
+    <p class="eyebrow">remember this · from an explainer</p>
+    <div class="relative mt-4 overflow-hidden rounded-3xl bg-[#0B0B0F] p-8 text-[#FAFAF7] md:p-14">
+      <svg class="pointer-events-none absolute -right-6 -bottom-8 h-48 w-48 opacity-90 md:h-72 md:w-72" viewBox="0 0 200 200" aria-hidden="true">
+        {["#F59E0B","#A855F7","#3B82F6","#14B8A6","#22C55E","#EF4444","#64748B"].map((c, i) => <rect x={30 + i * 6} y={20 + i * 22} width="140" height="16" rx="5" fill={c} opacity={0.9 - i * 0.06} />)}
+      </svg>
+      <h1 class="relative max-w-[24ch] text-step-4 font-semibold leading-tight tracking-tight">{text}</h1>
+      <p class="relative mt-6 font-mono text-sm text-[#D6D3CD]">from “{title}”</p>
+    </div>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={`/learn/explainers/${slug}`} class="btn btn-primary">Read the explainer <Icon name="arrow-right" size={18} /></a>
+      <a href="/learn" class="btn btn-secondary">All explainers</a>
+    </div>
+  </section>
+</Base>

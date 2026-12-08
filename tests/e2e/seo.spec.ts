@@ -25,7 +25,30 @@ test("indexable pages: canonical, unique title/description, one h1; sitemap neve
     expect(titles.get(title), `${p} duplicates the title of ${titles.get(title)}`).toBeUndefined();
     expect(descs.get(desc), `${p} duplicates the description of ${descs.get(desc)}`).toBeUndefined();
     titles.set(title, p); descs.set(desc, p);
+    // R3: every page has its own generated OG image (or the branded default for SSR pages), and it loads.
+    const og = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!).pathname;
+    if (p !== "/") expect(og, `${p} og:image`).not.toBe("/og/default.png");
+    const img = await request.get(og);
+    expect(img.status(), `${p} ${og}`).toBe(200);
+    expect(img.headers()["content-type"]).toContain("image/png");
   }
+});
+
+test("Remember cards: share page previews as the card itself", async ({ page, request }) => {
+  test.skip(test.info().project.name !== "desktop", "one pass is enough");
+  await page.goto("/learn/explainers/what-is-a-database/remember");
+  await expect(page.locator("h1")).toContainText("library");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  const og = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!).pathname;
+  expect(og).toBe("/og/remember/what-is-a-database.png");
+  expect((await request.get(og)).status()).toBe(200);
+  // The Share button falls back to copying the /remember link.
+  await page.goto("/learn/explainers/what-is-a-database");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined }); });
+  await page.locator("[data-share]").click();
+  await expect(page.locator("[data-share-label]")).toHaveText("Link copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/learn\/explainers\/what-is-a-database\/remember$/);
 });
 
 test("reviews sitemap matches the page's indexability", async ({ page, request }) => {

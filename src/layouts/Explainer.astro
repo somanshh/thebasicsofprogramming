@@ -16,7 +16,7 @@ const article = {
   "@context": "https://schema.org", "@type": "Article", headline: d.title, description: d.summary,
   datePublished: d.publishedAt.toISOString(), dateModified: d.updatedAt.toISOString(),
   author: { "@type": "Person", name: "Somansh", url: `${SITE.productionUrl}/about#founder` },
-  publisher: { "@id": `${SITE.productionUrl}/#org` }, mainEntityOfPage: url, image: `${SITE.productionUrl}/og/default.png`,
+  publisher: { "@id": `${SITE.productionUrl}/#org` }, mainEntityOfPage: url, image: `${SITE.productionUrl}/og/p/learn/explainers/${d.slug}.png`,
   isAccessibleForFree: true, inLanguage: "en",
 };
 const crumbs = {
@@ -31,7 +31,7 @@ const toc = [
   ["#imagine-h", "The analogy"], ["#seeit-h", "See it"], ["#depth-h", "Go deeper"], ["#remember", "Remember this"], ["#met-h", "In the wild"], ["#qc-h", "Quick check"],
 ];
 ---
-<Base title={d.title} description={d.summary} ogType="article" jsonLd={[article, crumbs]}>
+<Base title={d.title} description={d.summary} ogType="article" jsonLd={[article, crumbs]} ogCard={{ kind: "explainer", eyebrow: d.flagship ? "flagship explainer" : `explainer ${String(d.order).padStart(2, "0")} · ${d.readingMinutes} min`, title: d.title, sub: d.tenSeconds }}>
   <article class="container-x pb-20 pt-10 md:pt-16" data-explainer={d.slug}>
     <nav aria-label="Breadcrumb" class="font-mono text-xs text-subtle">
       <ol class="flex flex-wrap items-center gap-1.5">

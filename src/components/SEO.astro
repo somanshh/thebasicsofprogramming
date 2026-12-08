@@ -8,14 +8,22 @@ export interface SeoProps {
   noindex?: boolean;
   jsonLd?: Record<string, unknown>[];
   canonicalPath?: string;
+  /** Per-page OG card (scripts/og.mjs renders it to /og/<key>.png after the build). */
+  ogCard?: OgCard;
 }
-const { title, description = SITE.description, ogImage = "/og/default.png", ogType = "website", noindex = false, jsonLd = [], canonicalPath } = Astro.props as SeoProps;
+export interface OgCard { key?: string; kind?: "page" | "explainer" | "remember"; eyebrow?: string; title?: string; sub?: string }
+const { title, description = SITE.description, ogImage, ogType = "website", noindex = false, jsonLd = [], canonicalPath, ogCard } = Astro.props as SeoProps;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: tech explained from the button you click down to the 0s and 1s`;
 const origin = Astro.site?.origin ?? SITE.productionUrl;
 // build.format "file" makes prerendered pathnames end in ".html"; canonicals use the clean URL that is actually served.
 const path = canonicalPath ?? (Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/$/, "") || "/");
 const canonical = new URL(path, origin).toString();
-const image = new URL(ogImage, origin).toString();
+// Prerendered pages get their own generated card (indexable ones by default); SSR pages use the branded default.
+const cardKey = ogCard?.key ?? `p/${path === "/" ? "home" : path.slice(1)}`;
+const card = Astro.isPrerendered && (ogCard || !noindex)
+  ? { key: cardKey, kind: ogCard?.kind ?? "page", eyebrow: ogCard?.eyebrow ?? (path.split("/").filter(Boolean).join(" · ").replace(/-/g, " ") || "the basics of programming"), title: ogCard?.title ?? title ?? SITE.name, sub: ogCard?.sub ?? description }
+  : null;
+const image = new URL(ogImage ?? (card ? `/og/${card.key}.png` : "/og/default.png"), origin).toString();
 const site = [
   { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE.productionUrl}/#org`, name: SITE.name, url: SITE.productionUrl, logo: { "@type": "ImageObject", url: `${SITE.productionUrl}/icon-512.png`, width: 512, height: 512 }, email: SITE.contactEmail, sameAs: activeSocials.map((s) => s.url) },
   { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE.productionUrl}/#website`, name: "The Basics of Programming", alternateName: ["thebasicsofprogramming", "TBOP"], url: SITE.productionUrl, publisher: { "@id": `${SITE.productionUrl}/#org` }, inLanguage: "en" },
@@ -33,7 +41,8 @@ const site = [
 <meta property="og:image" content={image} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="The Basics of Programming: everything in tech is layers on top of 0s and 1s." />
+<meta property="og:image:alt" content={card ? `${card.title} · The Basics of Programming` : "The Basics of Programming: everything in tech is layers on top of 0s and 1s."} />
+{card && <meta name="tbop:og" content={JSON.stringify(card)} />}
 <meta property="og:locale" content={SITE.locale} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title ?? SITE.name} />

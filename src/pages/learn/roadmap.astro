@@ -9,7 +9,7 @@ const explainers = (await getCollection("explainers", (e) => !e.data.draft)).map
 const nodes = buildRoadmap(explainers);
 const byId = new Map(nodes.map((n) => [n.id, n]));
 ---
-<Base title="Roadmap" description="Which explainer to read first, and what each one builds on. A map of every explainer, plus the topics coming next.">
+<Base title="Roadmap" description="Which explainer to read first, and what each one builds on. A map of every explainer, plus the topics coming next." ogCard={{ eyebrow: "learn · roadmap", title: "Where to start, and what comes next." }}>
   <section class="container-x pt-16 pb-8 md:pt-24">
     <p class="eyebrow">learn · roadmap</p>
     <h1 class="h-display mt-3 max-w-[18ch]">Where to start, and what comes next.</h1>

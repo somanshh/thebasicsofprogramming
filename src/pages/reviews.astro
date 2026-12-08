@@ -13,7 +13,7 @@ const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews
 const topics = TOPICS.filter((t) => t !== "Other" && reviews.some((r) => r.topics.includes(t)));
 const formats = FORMATS.filter((f) => reviews.some((r) => r.format === f));
 ---
-<Base title={visible ? "Student stories" : "Reviews"} description="Real stories from students taught by Somansh: what felt hard before, what changed, and how it was explained." showReviews={visible} noindex={!visible}>
+<Base title={visible ? "Student stories" : "Reviews"} description="Real stories from students taught by Somansh: what felt hard before, what changed, and how it was explained." showReviews={visible} noindex={!visible} ogImage={visible ? "/og/p/reviews.png" : undefined}>
   <section class="container-x pt-16 pb-10 md:pt-24">
     <p class="eyebrow">student stories</p>
     {visible ? (
