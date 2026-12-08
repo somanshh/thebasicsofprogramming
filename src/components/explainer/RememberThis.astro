@@ -4,8 +4,8 @@ const { text } = Astro.props;
 ---
 <section id="remember" class="not-prose my-14 scroll-mt-24" aria-labelledby="remember-h">
   <p class="eyebrow">step 4 · keep this one</p>
-  <div class="relative mt-3 overflow-hidden rounded-3xl bg-[#0B0B0F] p-8 text-[#FAFAF7] md:p-12">
-    <svg class="pointer-events-none absolute -right-6 -bottom-8 h-48 w-48 opacity-90 md:h-64 md:w-64" viewBox="0 0 200 200" aria-hidden="true">
+  <div class="relative mt-3 overflow-hidden rounded-3xl bg-[#0B0B0F] p-8 pb-36 text-[#FAFAF7] md:p-12 md:pr-56">
+    <svg class="pointer-events-none absolute -right-6 -bottom-8 h-36 w-36 opacity-90 md:h-64 md:w-64" viewBox="0 0 200 200" aria-hidden="true">
       {["#F59E0B","#A855F7","#3B82F6","#14B8A6","#22C55E","#EF4444","#64748B"].map((c, i) => <rect x={30 + i * 6} y={20 + i * 22} width="140" height="16" rx="5" fill={c} opacity={0.9 - i * 0.06} />)}
     </svg>
     <h2 id="remember-h" class="font-mono text-xs uppercase tracking-wider text-[#FBBF24]">Remember this</h2>
