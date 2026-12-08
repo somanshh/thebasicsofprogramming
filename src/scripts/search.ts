@@ -9,7 +9,7 @@ if (dialog) {
   const list = dialog.querySelector<HTMLUListElement>("[data-search-results]")!;
   const status = dialog.querySelector<HTMLElement>("[data-search-status]")!;
   const hint = status.textContent ?? "";
-  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
   document.querySelectorAll("[data-search-kbd]").forEach((k) => (k.textContent = isMac ? "⌘K" : "Ctrl K"));
 
   let pf: Promise<Pagefind> | null = null;
@@ -51,8 +51,8 @@ if (dialog) {
       const e = document.createElement("span"); e.className = "r-excerpt";
       // Pagefind excerpts are plain text from our own pages with <mark> around matches; keep only those tags.
       e.innerHTML = d.excerpt.replace(/<(?!\/?mark>)[^>]*>/g, "");
-      a.append(k, t, e);
-      li.append(a);
+      a.appendChild(k); a.appendChild(t); a.appendChild(e);
+      li.appendChild(a);
       return li;
     }));
     input.setAttribute("aria-expanded", String(top.length > 0));
