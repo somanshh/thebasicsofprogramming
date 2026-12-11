@@ -22,7 +22,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     const page = await ctx.newPage();
     for (const p of paths) {
       const slug = p === "/" ? "home" : p.replace(/^\//, "").replace(/[/?#=&]+/g, "_");
-      await page.goto(base + p, { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
+      await page.goto(base + p, { waitUntil: "load", timeout: 60000 }).catch(() => {});
       await page.waitForTimeout(500);
       if (process.env.SCROLL_TO) {
         await page.locator(process.env.SCROLL_TO).first().scrollIntoViewIfNeeded().catch(() => {});

@@ -1,6 +1,7 @@
 ---
 import Base from "~/layouts/Base.astro";
 import Icon from "~/components/ui/Icon.astro";
+import Mascot from "~/components/Mascot.astro";
 import BookingSummary from "~/components/BookingSummary.astro";
 import { getBookingByRef, publicBooking } from "~/server/bookings";
 import { REF_PATTERN } from "~/lib/booking";
@@ -35,7 +36,7 @@ const t = timeline();
 const payPending = !!b && (b.status === "pending_payment" || b.status === "bank_details_sent" || b.status === "awaiting_bank_details");
 ---
 <Base title={b ? `Booking ${b.ref}` : "Booking not found"} description="Your booking status." noindex hideBadge>
-  <section class="container-x pt-12 pb-20 md:pt-16">
+  <section class="container-x pb-section pt-section">
     {!b ? (
       <div class="mx-auto max-w-xl text-center">
         <h1 class="h1">We couldn't find that booking.</h1>
@@ -44,7 +45,9 @@ const payPending = !!b && (b.status === "pending_payment" || b.status === "bank_
     ) : (
       <div class="mx-auto grid max-w-3xl gap-8">
         <div>
-          <div class="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="check" size={24} /></div>
+          {b.status === "cancelled" || b.status === "declined"
+            ? <div class="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name="info" size={24} /></div>
+            : <Mascot size={64} pose="wave" />}
           <h1 class="h1 mt-4" data-done-title>{t.title}</h1>
           <p class="lede mt-3">{t.lead}</p>
         </div>

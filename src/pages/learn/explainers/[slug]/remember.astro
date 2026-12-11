@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 const { title, text, slug } = Astro.props;
 ---
 <Base title={`Remember this: ${title}`} description={text} noindex ogCard={{ key: `remember/${slug}`, kind: "remember", title: text, sub: `From “${title}”` }}>
-  <section class="container-x py-16 md:py-24">
+  <section class="container-x py-section">
     <p class="eyebrow">remember this · from an explainer</p>
     <div class="relative mt-4 overflow-hidden rounded-3xl bg-[#0B0B0F] p-8 pb-36 text-[#FAFAF7] md:p-14 md:pr-72">
       <svg class="pointer-events-none absolute -right-6 -bottom-8 h-36 w-36 opacity-90 md:h-72 md:w-72" viewBox="0 0 200 200" aria-hidden="true">

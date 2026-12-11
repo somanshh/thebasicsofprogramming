@@ -24,7 +24,7 @@ const values = [
 ] as const;
 ---
 <Base title="About" description="Why we teach basics first, who The Basics of Programming is for, and who's behind it." jsonLd={[person]} ogCard={{ eyebrow: "about", title: "Clear the basics. Nothing looks complex after that." }}>
-  <section class="container-x pt-16 pb-12 md:pt-24">
+  <section class="container-x pb-group pt-section">
     <p class="eyebrow">about</p>
     <h1 class="h-display mt-3 max-w-[18ch]">Clear the basics. Nothing looks complex after that.</h1>
     <div class="mt-8 grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
@@ -42,7 +42,7 @@ const values = [
   </section>
 
   <section class="border-y border-border bg-surface-2/60">
-    <div class="container-x py-16 md:py-20 text-center">
+    <div class="container-x text-center py-section">
       <p class="mx-auto max-w-[24ch] text-step-3 font-semibold leading-tight tracking-tight">Did it give someone their time back?</p>
       <p class="mx-auto mt-4 max-w-[54ch] text-muted">That's the question every explainer, every session and every page here has to answer with a yes.</p>
     </div>
@@ -51,7 +51,7 @@ const values = [
   <section class="container-x section">
     <p class="eyebrow">the method</p>
     <h2 class="h2 mt-3">Three steps, every time.</h2>
-    <ol class="mt-10 grid gap-5 md:grid-cols-3">
+    <ol class="mt-group grid gap-cards md:grid-cols-3">
       {steps.map((s) => (
         <li class="step-card p-6 md:p-8">
           <span class="step-num">{s.n}</span>
@@ -62,12 +62,12 @@ const values = [
     </ol>
   </section>
 
-  <section class="container-x pb-16 md:pb-24"><FounderCard /></section>
+  <section class="container-x pb-section"><FounderCard /></section>
 
-  <section class="container-x pb-24">
+  <section class="container-x pb-section">
     <p class="eyebrow">values</p>
     <h2 class="h2 mt-3">What we hold ourselves to.</h2>
-    <div class="mt-10 grid gap-5 md:grid-cols-3">
+    <div class="mt-group grid gap-cards md:grid-cols-3">
       {values.map((v) => (
         <div class="rounded-2xl border border-border p-6">
           <div class="grid h-10 w-10 place-items-center rounded-lg bg-accent-soft text-accent-strong"><Icon name={v.icon} /></div>
@@ -76,7 +76,7 @@ const values = [
         </div>
       ))}
     </div>
-    <div class="mt-12 flex flex-wrap gap-3">
+    <div class="mt-group flex flex-wrap gap-3">
       <a href="/learn" class="btn btn-primary">Start learning <Icon name="arrow-right" size={18} /></a>
       <a href="/mentorship" class="btn btn-secondary">Book a session</a>
     </div>

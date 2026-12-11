@@ -14,7 +14,7 @@ const price = service.priceInr ?? 0;
 const demo = !!service.demo;
 ---
 <Base title={demo ? "Book your free demo" : `Book: ${service.title}`} description={demo ? "Book a free 30-minute first session. No payment, no card, and no obligation to continue." : `Book a ${service.title} with Somansh. ${service.short}`} hideBadge>
-  <section class="container-x pt-12 pb-20 md:pt-16">
+  <section class="container-x pb-section pt-section">
     <a href="/mentorship" class="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={16} /> All options</a>
     <div class="mt-4 grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
       <aside>

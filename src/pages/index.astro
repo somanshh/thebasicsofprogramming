@@ -27,7 +27,7 @@ const how = [
 ];
 ---
 <Base description="Learn programming from the ground up. Free interactive explainers that start from real life and peel tech down to the 0s and 1s, plus affordable one-on-one mentorship." showReviews={reviewsOn}>
-  <section class="hero container-x pt-12 pb-16 md:pt-16 lg:py-16" data-hero>
+  <section class="hero container-x py-group" data-hero>
     <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
       <div>
         <a href={SITE.founderPath} class="hero-chip"><span>👋 Meet your teacher</span><Icon name="arrow-right" size={14} /></a>
@@ -46,7 +46,7 @@ const how = [
     <div class="container-x">
       <p class="eyebrow">how we teach</p>
       <h2 id="how-h" class="h2 mt-3 max-w-[22ch]">Basics first. Analogy first. Then one layer at a time.</h2>
-      <ol class="mt-10 grid gap-6 md:grid-cols-3">
+      <ol class="mt-group grid gap-cards md:grid-cols-3">
         {how.map((s) => (
           <li class="step-card p-6">
             <span class="step-num">{s.n}</span>
@@ -67,7 +67,7 @@ const how = [
         </div>
         <a href="/learn" class="btn btn-ghost">All of Learn <Icon name="arrow-right" size={16} /></a>
       </div>
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
+      <div class="mt-group grid gap-cards md:grid-cols-2">
         {explainers.slice(0, 2).map((e) => <ExplainerCard entry={e} />)}
       </div>
     </div>
@@ -80,7 +80,7 @@ const how = [
           <div><p class="eyebrow">student stories</p><h2 id="stories-h" class="h2 mt-3">In their own words.</h2></div>
           <a href="/reviews" class="btn btn-ghost">All {approved} stories <Icon name="arrow-right" size={16} /></a>
         </div>
-        <div class="mt-10 grid gap-6 md:grid-cols-3">{reviews.map((r) => <ReviewCard review={r} compact />)}</div>
+        <div class="mt-group grid gap-cards md:grid-cols-3">{reviews.map((r) => <ReviewCard review={r} compact />)}</div>
       </div>
     </section>
   )}
@@ -95,7 +95,7 @@ const how = [
     <div class="container-x">
       <p class="eyebrow">mentorship</p>
       <h2 id="mentor-h" class="h2 mt-3 max-w-[24ch]">Stuck on something? Learn it one-on-one.</h2>
-      <div class="mt-10 grid gap-6 md:grid-cols-3">
+      <div class="mt-group grid gap-cards md:grid-cols-3">
         {teaser.map((s) => (
           <a href={`/mentorship#${s.slug}`} class="card card-link flex flex-col p-6">
             <h3 class="h3">{s.title}</h3>
@@ -112,7 +112,7 @@ const how = [
     </div>
   </section>
 
-  <div class="container-x pb-16 md:pb-24"><NewsletterForm source="home" id="nl-home" /></div>
+  <div class="container-x pb-section"><NewsletterForm source="home" id="nl-home" /></div>
 
   <section class="section pt-0" aria-label="Who teaches here">
     <div class="container-x">

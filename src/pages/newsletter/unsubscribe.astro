@@ -19,7 +19,7 @@ if (state === "invalid") Astro.response.status = 404;
 const action = `/newsletter/unsubscribe?token=${encodeURIComponent(token ?? "")}`;
 ---
 <Base title="Unsubscribe" description="Unsubscribe from the newsletter." noindex>
-  <section class="container-x py-20 md:py-28" data-unsubscribe-state={state}>
+  <section class="container-x py-section" data-unsubscribe-state={state}>
     <div class="mx-auto max-w-xl text-center">
       {state === "ask" && (
         <>

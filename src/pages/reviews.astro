@@ -1,4 +1,5 @@
 ---
+import Mascot from "~/components/Mascot.astro";
 import Base from "~/layouts/Base.astro";
 import ReviewCard from "~/components/ReviewCard.astro";
 import Icon from "~/components/ui/Icon.astro";
@@ -14,7 +15,7 @@ const topics = TOPICS.filter((t) => t !== "Other" && reviews.some((r) => r.topic
 const formats = FORMATS.filter((f) => reviews.some((r) => r.format === f));
 ---
 <Base title={visible ? "Student stories" : "Reviews"} description="Real stories from students taught by Somansh: what felt hard before, what changed, and how it was explained." showReviews={visible} noindex={!visible} ogImage={visible ? "/og/p/reviews.png" : undefined}>
-  <section class="container-x pt-16 pb-10 md:pt-24">
+  <section class="container-x pb-group pt-section">
     <p class="eyebrow">student stories</p>
     {visible ? (
       <>
@@ -27,7 +28,7 @@ const formats = FORMATS.filter((f) => reviews.some((r) => r.format === f));
       </>
     ) : (
       <>
-        <h1 class="h1 mt-3 max-w-[20ch]">Stories are being collected.</h1>
+        <div class="mt-3 flex items-end gap-5"><h1 class="h1 max-w-[20ch]">Stories are being collected.</h1><Mascot size={56} pose="idle" class="mb-1" /></div>
         <p class="lede mt-5 max-w-[58ch]">Students who've learned with Somansh are writing about it right now. Reviews appear here once there are enough real ones to be useful, and never before.</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="/share-your-story" class="btn btn-primary">Taught by Somansh? Share your story <Icon name="arrow-right" size={18} /></a>
@@ -37,7 +38,7 @@ const formats = FORMATS.filter((f) => reviews.some((r) => r.format === f));
     )}
   </section>
   {visible && (
-    <section class="container-x pb-24">
+    <section class="container-x pb-section">
       <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter reviews" data-filters>
         <button type="button" class="filter-btn" aria-pressed="true" data-filter="all">All</button>
         {topics.map((t) => <button type="button" class="filter-btn" aria-pressed="false" data-filter={`topic:${t}`}>{t}</button>)}
@@ -47,7 +48,7 @@ const formats = FORMATS.filter((f) => reviews.some((r) => r.format === f));
       <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3" data-review-grid>
         {reviews.map((r) => <ReviewCard review={r} />)}
       </div>
-      <p class="mt-12 text-center text-sm text-muted">Were you taught by Somansh? <a href="/share-your-story" class="text-accent-strong underline underline-offset-4">Share your story</a>.</p>
+      <p class="mt-group text-center text-sm text-muted">Were you taught by Somansh? <a href="/share-your-story" class="text-accent-strong underline underline-offset-4">Share your story</a>.</p>
     </section>
   )}
 </Base>

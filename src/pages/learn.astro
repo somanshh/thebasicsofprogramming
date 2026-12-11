@@ -19,7 +19,7 @@ const live = new Set(explainers.map((e) => e.data.slug));
 const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title).slice(0, 4);
 ---
 <Base title="Learn" description="Free, interactive explainers that take tech from a real-life analogy down to the 0s and 1s, plus the best free courses we recommend." ogCard={{ eyebrow: "learn · always free", title: "Learn the basics, the way they finally make sense." }}>
-  <section class="container-x pt-16 pb-12 md:pt-24">
+  <section class="container-x pb-group pt-section">
     <p class="eyebrow">learn · always free</p>
     <h1 class="h-display mt-3 max-w-[18ch]">Learn the basics, the way they finally make sense.</h1>
     <p class="lede mt-6 max-w-[58ch]">Each explainer starts with something from everyday life, lets you see it working, and then goes one layer deeper only when you're ready.</p>
@@ -43,7 +43,7 @@ const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title
     </div>
   </section>
 
-  <section id="explainers" class="container-x pb-20 scroll-mt-24" aria-labelledby="ex-h">
+  <section id="explainers" class="container-x pb-section scroll-mt-24" aria-labelledby="ex-h">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div><p class="eyebrow">the signature series</p><h2 id="ex-h" class="h2 mt-3">Explainers</h2></div>
       <p class="max-w-[40ch] text-sm text-muted">New explainers are added one at a time, each reviewed twice: once for technical accuracy, once for clarity.</p>
@@ -58,7 +58,7 @@ const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title
   </section>
 
   <section id="videos" class="border-y border-border bg-surface-2/60 scroll-mt-24" aria-labelledby="vid-h">
-    <div class="container-x py-16 md:py-20">
+    <div class="container-x py-section">
       <p class="eyebrow">videos</p>
       <h2 id="vid-h" class="h2 mt-3">Short videos, same method.</h2>
       {videos.length === 0 ? (
@@ -89,7 +89,7 @@ const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title
     <h2 id="res-h" class="h2 mt-3">A short list, picked on purpose.</h2>
     <p class="mt-4 max-w-[60ch] text-muted">Nothing here is sponsored. Each one is free, and each one is here for a reason.</p>
     {featured.map((r) => (
-      <article class="mt-10 rounded-3xl border border-border-strong bg-surface p-6 md:p-10" data-resource={r.id}>
+      <article class="mt-group rounded-3xl border border-border-strong bg-surface p-6 md:p-10" data-resource={r.id}>
         <p class="font-mono text-xs uppercase tracking-wider text-accent-strong">Where my basics started</p>
         <h3 class="mt-3 text-step-2 font-semibold">{r.data.title}</h3>
         <p class="mt-4 max-w-[62ch] text-step-1 leading-snug">{r.data.why}</p>
@@ -101,7 +101,7 @@ const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title
         </div>
       </article>
     ))}
-    <div class="mt-12 grid gap-12">
+    <div class="mt-group grid gap-12">
       {groups.map((g) => {
         const items = resources.filter((r) => r.data.group === g.key);
         return items.length > 0 && (

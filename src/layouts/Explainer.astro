@@ -32,7 +32,7 @@ const toc = [
 ];
 ---
 <Base title={d.title} description={d.summary} ogType="article" jsonLd={[article, crumbs]} ogCard={{ kind: "explainer", eyebrow: d.flagship ? "flagship explainer" : `explainer ${String(d.order).padStart(2, "0")} · ${d.readingMinutes} min`, title: d.title, sub: d.tenSeconds }}>
-  <article class="container-x pb-20 pt-10 md:pt-16" data-explainer={d.slug}>
+  <article class="container-x pb-section pt-group" data-explainer={d.slug}>
     <nav aria-label="Breadcrumb" class="font-mono text-xs text-subtle">
       <ol class="flex flex-wrap items-center gap-1.5">
         <li><a href="/" class="hover:text-ink">home</a></li><li aria-hidden="true">/</li>
@@ -58,7 +58,7 @@ const toc = [
     </div>
     <div class="explainer-body"><slot /></div>
     <div class="max-w-[48rem]"><WasThisClear slug={d.slug} /></div>
-    <footer class="mt-20 grid gap-5 border-t border-border pt-10">
+    <footer class="mt-group grid gap-5 border-t border-border pt-10">
       {next ? (
         <a href={`/learn/explainers/${next.data.slug}`} class="card card-link group flex flex-col gap-2 p-6 md:p-8">
           <span class="eyebrow">next on the roadmap</span>

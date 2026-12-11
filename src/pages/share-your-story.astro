@@ -11,12 +11,12 @@ const years = Array.from({ length: thisYear - 2023 + 1 }, (_, i) => thisYear - i
 const formats = [["one_on_one", "1:1"], ["group", "Group"], ["workshop", "Workshop"]] as const;
 ---
 <Base title="Share your story" description="Were you taught by Somansh? Share a few lines about what changed. It takes under 3 minutes." noindex>
-  <section class="container-x pt-16 pb-8 md:pt-24">
+  <section class="container-x pb-group pt-section">
     <p class="eyebrow">share your story</p>
     <h1 class="h1 mt-3 max-w-[22ch]">Were you taught by Somansh? Tell people what changed.</h1>
     <p class="lede mt-5 max-w-[60ch]">It takes under 3 minutes. Your story helps the next student decide whether this way of learning is for them. Every review is read before it appears, and your email is never shown.</p>
   </section>
-  <section class="container-x pb-24">
+  <section class="container-x pb-section">
     <div class="card mx-auto max-w-3xl p-6 md:p-10">
       <form id="story-form" data-api="/api/testimonials" data-schema="testimonial" data-success="story-success" class="grid gap-7">
         <fieldset class="grid gap-5">

@@ -1,6 +1,7 @@
 ---
 import Base from "~/layouts/Base.astro";
 import Icon, { type IconName } from "~/components/ui/Icon.astro";
+import Mascot from "~/components/Mascot.astro";
 import { confirmSubscription } from "~/server/engagement";
 export const prerender = false;
 const result = await confirmSubscription(Astro.locals.runtime.env.DB, Astro.url.searchParams.get("token"));
@@ -14,9 +15,11 @@ const copy = {
 }[result] as { title: string; body: string; icon: IconName };
 ---
 <Base title="Newsletter" description="Confirm your newsletter subscription." noindex>
-  <section class="container-x py-20 md:py-28" data-newsletter-result={result}>
+  <section class="container-x py-section" data-newsletter-result={result}>
     <div class="mx-auto max-w-xl text-center">
-      <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name={copy.icon} size={24} /></div>
+      {result === "confirmed" || result === "already"
+        ? <Mascot size={72} pose="wave" />
+        : <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon name={copy.icon} size={24} /></div>}
       <h1 class="h2 mt-5">{copy.title}</h1>
       <p class="lede mt-4">{copy.body}</p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">

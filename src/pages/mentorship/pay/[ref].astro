@@ -28,7 +28,7 @@ const link = upi && upiConfigured ? upiLink({ upiId: env.UPI_ID, payeeName: env.
 const qr = link ? await QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B0B0F", light: "#FFFFFF" } }) : "";
 ---
 <Base title={b ? `Pay for ${b.ref}` : "Booking not found"} description="Complete your booking." noindex hideBadge>
-  <section class="container-x pt-12 pb-20 md:pt-16">
+  <section class="container-x pb-section pt-section">
     {!b ? (
       <div class="mx-auto max-w-xl text-center">
         <h1 class="h1">We couldn't find that booking.</h1>

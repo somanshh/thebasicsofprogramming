@@ -58,6 +58,11 @@
 }
 
 @theme inline {
+  /* Vertical rhythm (DESIGN.md "Space and layout"): use only these for vertical spacing between blocks. */
+  --spacing-section: clamp(56px, 7vw, 112px);
+  --spacing-group: clamp(48px, 5vw, 64px);
+  --spacing-cards: clamp(24px, 2.2vw, 32px);
+  --spacing-head: 20px;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --color-paper: var(--paper);
@@ -147,8 +152,7 @@
 @layer components {
   .container-x { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 20px; }
   @media (min-width: 768px) { .container-x { padding-inline: 32px; } }
-  .section { padding-block: 64px; }
-  @media (min-width: 1024px) { .section { padding-block: 112px; } }
+  .section { padding-block: var(--spacing-section); }
 
   .eyebrow {
     font-family: var(--font-mono);

@@ -10,5 +10,5 @@ const { title, description, updated } = (Astro.props.frontmatter ?? Astro.props)
   <PageHeader eyebrow="legal" title={title}>
     <p class="mt-4 font-mono text-sm text-subtle">Last updated: <time datetime={updated}>{new Date(updated + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time></p>
   </PageHeader>
-  <article class="container-x pb-24"><div class="prose-tb"><slot /></div></article>
+  <article class="container-x pb-section"><div class="prose-tb"><slot /></div></article>
 </Base>
