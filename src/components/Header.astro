@@ -3,8 +3,8 @@ import { NAV, SITE } from "~/config/site";
 import Avatar from "./Avatar.astro";
 import Monogram from "./Monogram.astro";
 import Wordmark from "./Wordmark.astro";
-import SocialLinks from "./SocialLinks.astro";
 import ThemeToggle from "./ThemeToggle.astro";
+import ThemeMenu from "./ThemeMenu.astro";
 import Icon from "./ui/Icon.astro";
 import Search from "./Search.astro";
 import { FEATURES } from "~/config/site";
@@ -17,12 +17,12 @@ const reviewsState = showReviews === undefined ? "auto" : showReviews ? "on" : "
 const links = [...NAV, { href: "/reviews", label: "Reviews" }];
 ---
 <header class="sticky top-0 z-40 border-b border-border/70 bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/70">
-  <div class="container-x flex h-[4.25rem] items-center gap-5 xl:gap-8">
-    <a href="/" class="flex items-center gap-2.5 rounded-md" aria-label="The Basics of Programming: home">
+  <div class="container-x flex h-[4.25rem] items-center gap-4 xl:gap-8">
+    <a href="/" class="flex shrink-0 items-center gap-2.5 rounded-md" aria-label="The Basics of Programming: home">
       <Monogram size={32} />
-      <Wordmark class="hidden sm:inline" />
+      <Wordmark class="hidden min-[400px]:inline" />
     </a>
-    <nav aria-label="Main" class="hidden md:block">
+    <nav aria-label="Main" class="hidden lg:block">
       <ul class="flex items-center gap-0.5">
         {links.map((l) => (
           <li hidden={l.href === "/reviews" && reviewsState !== "on"} data-reviews-nav={l.href === "/reviews" ? reviewsState : undefined}>
@@ -33,11 +33,10 @@ const links = [...NAV, { href: "/reviews", label: "Reviews" }];
     </nav>
     <div class="ml-auto flex items-center gap-1">
       {FEATURES.search && <Search variant="desktop" />}
-      <SocialLinks class="hidden xl:flex" size={17} itemClass="icon-btn !w-9 !h-9" />
-      <ThemeToggle class="hidden md:inline-flex" />
-      <a href="/mentorship" class="btn btn-primary btn-sm ml-1 hidden sm:inline-flex">Book a session</a>
       {FEATURES.search && <Search variant="mobile" />}
-      <button type="button" class="icon-btn md:hidden" data-menu-open aria-label="Open menu" aria-haspopup="dialog" aria-controls="mobile-menu"><Icon name="menu" size={22} /></button>
+      <ThemeMenu class="hidden lg:block" />
+      <a href="/mentorship" class="btn btn-primary btn-sm ml-2 hidden sm:inline-flex">Book a session</a>
+      <button type="button" class="icon-btn lg:hidden" data-menu-open aria-label="Open menu" aria-haspopup="dialog" aria-controls="mobile-menu"><Icon name="menu" size={22} /></button>
     </div>
   </div>
   <dialog id="mobile-menu" class="mobile-menu m-0 ml-auto h-dvh max-h-none w-[min(22rem,88vw)] max-w-none border-l border-border bg-paper p-0 text-ink" aria-label="Menu">
@@ -65,9 +64,7 @@ const links = [...NAV, { href: "/reviews", label: "Reviews" }];
       </nav>
       <div class="border-t border-border px-3 py-4">
         <p class="px-3 pb-2 font-mono text-xs uppercase tracking-wider text-subtle">Theme</p>
-        <ThemeToggle size="lg" class="mx-3 mb-4" />
-        <p class="px-3 pb-2 font-mono text-xs uppercase tracking-wider text-subtle">Follow along</p>
-        <SocialLinks class="flex-wrap" />
+        <ThemeToggle size="lg" class="mx-3 mb-1" />
       </div>
     </div>
   </dialog>

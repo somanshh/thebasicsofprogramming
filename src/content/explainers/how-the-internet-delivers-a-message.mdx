@@ -36,7 +36,7 @@ That is exactly how the internet works. Your message is the book. The envelopes 
 
 </Imagine>
 
-<SeeIt title="Follow one message across the internet" intro="Step through it with the buttons, or the ← → keys once the diagram is focused. Blue envelopes are packets; the circles are routers.">
+<SeeIt title="Follow one message across the internet" intro="Step through it with Next and Previous, or the ← → keys. Press Expand (or F) to see it full screen. Blue envelopes are packets; the circles are routers.">
 <StepDiagram id="postal" label="A message crossing the internet like letters through the post" steps={[
   { title: "Too big for one envelope", text: "You send a 2 MB photo. The network only carries small pieces, so your computer cuts it into <b>packets</b> of about 1,500 bytes each: well over a thousand of them. (The diagram shows four, to keep it readable.)", detail: "The largest packet a link carries is its <b>MTU</b> (maximum transmission unit). On Ethernet and most Wi-Fi it's 1,500 bytes, a little of which is taken by the headers." },
   { title: "Look up the address", text: "You typed a name, like thebasicsofprogramming.com. Computers need a number, an <b>IP address</b>. So your computer asks the internet's address book, <b>DNS</b>, which replies with something like 203.0.113.10.", detail: "Your device asks a <b>DNS resolver</b> (often run by your ISP or a public service). If it doesn't know, it asks the root servers, then the .com servers, then the domain's own name servers. Answers are cached, so repeat visits skip all this." },

@@ -1,97 +1,159 @@
 ---
 /**
- * Step-through diagram. The SVG (default slot) marks elements with:
+ * Step-through diagram (§0e.2: the signature component).
+ * The SVG (default slot) marks elements with:
  *   data-from="n"   visible from step n onwards
  *   data-only="a b" visible only on those steps
  *   data-at="a b"   gets .is-active on those steps
  * and optionally one <circle data-dot> moved to each step's `dot` [x, y].
- * Without JS (or before it loads) every step is listed and the final state is drawn.
- * Reduced motion: no tweens and no scroll mode; Next/Prev still work.
+ * Layout: wide container; desktop = stage ~65% + step panel ~35%; below 1024 px stacked.
+ * The stage keeps the SVG's aspect ratio; the panel stacks every step in one grid cell, so it always reserves the
+ * height of the longest step and nothing jumps between steps. Phones: if a diagram would render its text below
+ * 13 px, the stage scrolls sideways (the SVG sets --sd-minw) with a visible hint.
+ * Expand (button or F) opens the same diagram in a full-screen dialog, keeping the current step.
+ * Without JS every step is listed and the final state is drawn. Reduced motion: no tweens.
  */
 export interface Step { title: string; text: string; detail?: string; time?: string; dot?: [number, number] }
 interface Props { steps: Step[]; id: string; label: string; mode?: "click" | "scroll"; timeNote?: string }
-const { steps, id, label, mode = "click", timeNote } = Astro.props;
+const { steps, id, label, timeNote } = Astro.props;
 const hasTime = steps.some((s) => s.time);
+const n = steps.length;
 ---
-<div class="step-diagram" id={id} data-step-diagram data-mode={mode} data-steps={JSON.stringify(steps.map((s) => ({ dot: s.dot ?? null })))} role="region" aria-roledescription="step-through diagram" aria-label={label}>
-  <div class="sd-grid">
+<div class="step-diagram" id={id} data-step-diagram data-steps={JSON.stringify(steps.map((s) => ({ dot: s.dot ?? null })))} role="region" aria-roledescription="step-through diagram" aria-label={label}>
+  <div class="sd-grid" data-sd-grid>
     <div class="sd-stage">
+      <div class="sd-top">
+        <p class="sd-count" data-step-label aria-hidden="true">{n} steps</p>
+        <button type="button" class="sd-expand" data-expand aria-keyshortcuts="F" aria-label="Expand diagram to full screen (F)" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <span>Expand</span>
+        </button>
+        <button type="button" class="sd-expand sd-close" data-collapse aria-label="Close full screen (Esc)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <span>Close</span>
+        </button>
+      </div>
       {hasTime && (
         <div class="sd-ribbon" aria-hidden="true">
-          <span class="font-mono text-[0.7rem] uppercase tracking-wider text-subtle">time elapsed</span>
-          <span class="sd-time font-mono text-sm font-semibold" data-time>{steps[steps.length - 1]!.time}</span>
+          <span class="sd-ribbon-k">time elapsed</span>
+          <span class="sd-time" data-time>{steps[n - 1]!.time}</span>
           <span class="sd-bar"><span data-time-bar style="width:100%"></span></span>
         </div>
       )}
-      <div class="sd-svg"><slot /></div>
-      {hasTime && timeNote && <p class="mt-2 text-xs text-subtle">{timeNote}</p>}
+      <div class="sd-svg" data-sd-scroll role="group" aria-label="Diagram" tabindex="-1"><slot /></div>
+      <p class="sd-swipe" aria-hidden="true"><span>Swipe sideways to see the whole diagram</span><span class="sd-swipe-arrow">→</span></p>
+      {hasTime && timeNote && <p class="sd-note">{timeNote}</p>}
       <div class="sd-controls" data-controls hidden>
-        <button type="button" class="btn btn-secondary btn-sm" data-prev aria-label="Previous step">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Previous
+        <button type="button" class="sd-btn" data-prev aria-label="Previous step">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Previous</span>
         </button>
-        <div class="sd-dots" role="tablist" aria-label="Steps">
-          {steps.map((s, i) => <button type="button" role="tab" class="sd-dot" data-goto={i} aria-label={`Step ${i + 1}: ${s.title}`} aria-selected="false" tabindex="-1"></button>)}
+        <div class="sd-dots" role="group" aria-label="Go to step">
+          {steps.map((s, i) => <button type="button" class="sd-dot" data-goto={i} aria-label={`Step ${i + 1}: ${s.title}`} aria-current="false"></button>)}
         </div>
-        <button type="button" class="btn btn-primary btn-sm" data-next aria-label="Next step">Next
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <button type="button" class="sd-btn sd-btn-next" data-next aria-label="Next step"><span>Next</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </div>
     <ol class="sd-steps" data-step-list>
       {steps.map((s, i) => (
-        <li class="sd-step" data-step-item={i} tabindex="-1">
-          <p class="font-mono text-xs text-accent-strong">
-            {String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}{s.time && <span class="text-subtle"> · {s.time}</span>}
-          </p>
-          <h3 class="mt-1 text-step-1 font-semibold">{s.title}</h3>
-          <p class="mt-2 text-muted" set:html={s.text} />
-          {s.detail && <p class="sd-detail mt-3 rounded-lg border border-border bg-surface-2 p-3 font-mono text-[0.8125rem] leading-relaxed" data-depth-min="deeper" set:html={s.detail} />}
+        <li class="sd-step" data-step-item={i}>
+          <p class="sd-step-n">Step {i + 1} of {n}{s.time && <span class="sd-step-t"> · {s.time}</span>}</p>
+          <h3 class="sd-step-title">{s.title}</h3>
+          <p class="sd-step-text" set:html={s.text} />
+          {s.detail && <p class="sd-detail" data-depth-min="deeper" set:html={s.detail} />}
         </li>
       ))}
     </ol>
   </div>
+  <dialog class="sd-dialog" data-sd-dialog aria-label={`${label} (full screen)`}><div class="sd-dialog-body" data-sd-dialog-body></div></dialog>
   <p class="sr-only" aria-live="polite" data-live></p>
 </div>
 
 <style is:global>
-  .step-diagram { --sd-gap: 2rem; }
-  .sd-grid { display: grid; gap: var(--sd-gap); }
-  .sd-stage { border: 1px solid var(--border); background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-card); }
-  .sd-svg svg { width: 100%; height: auto; overflow: visible; }
+  .step-diagram { outline-offset: 6px; border-radius: 20px; }
+  .sd-grid { display: grid; gap: 24px; }
+  .sd-stage { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-card); }
+  .sd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 8px; }
+  .sd-count { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sd-expand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 0.9375rem; font-weight: 500; }
+  .sd-expand:hover { border-color: var(--ink); }
+  .sd-close { display: none; }
+  .sd-svg { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; border-radius: 12px; }
+  .sd-svg svg { width: 100%; min-width: var(--sd-minw, 0px); height: auto; overflow: visible; }
   .sd-svg [data-at] { transition: fill-opacity 300ms var(--ease-out), stroke-width 300ms var(--ease-out), opacity 300ms var(--ease-out); }
-  .sd-svg .lane { fill-opacity: 0.12; stroke-width: 1.5; }
+  .sd-svg .lane { fill-opacity: 0.14; stroke-width: 1.5; }
   .sd-svg .lane.is-active { fill-opacity: 0.95; stroke-width: 2.5; }
   .sd-svg .hl { fill-opacity: 0; transition: fill-opacity 250ms var(--ease-out); }
   .sd-svg .hl.is-active { fill-opacity: 0.22; }
-  .sd-svg .lane-label { fill: var(--muted); font-family: var(--font-mono); font-size: 14px; }
+  .sd-svg .lane-label { fill: var(--ink); font-family: var(--font-mono); font-size: 16px; }
   .sd-svg .is-active + .lane-label, .sd-svg .lane-label.is-active { fill: #0b0b0f; font-weight: 600; }
   .sd-svg text { font-family: var(--font-mono); }
-  .sd-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
-  .sd-dots { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; min-width: 0; }
-  .sd-dot { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; }
-  .sd-dot::after { content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: background 200ms, transform 200ms; }
-  .sd-dot[aria-selected="true"]::after { background: var(--accent); transform: scale(1.35); }
-  .sd-ribbon { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .sd-swipe { display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+  .sd-note { margin-top: 8px; font-size: 0.875rem; color: var(--muted); line-height: 1.45; }
+  .sd-ribbon { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 10px; margin-bottom: 10px; }
+  .sd-ribbon .sd-bar { grid-column: 1 / -1; }
+  .sd-ribbon-k { white-space: nowrap; font-family: var(--font-mono); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .sd-time { font-family: var(--font-mono); font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+  @media (max-width: 479px) { .sd-ribbon { grid-template-columns: 1fr; gap: 2px; } }
   .sd-bar { flex: 1; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
   .sd-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--l-cpu)); transition: width 400ms var(--ease-out); }
-  .sd-steps { display: grid; gap: 1rem; counter-reset: none; }
-  .sd-step { border-left: 2px solid var(--border); padding: 4px 0 4px 18px; outline: none; }
+  .sd-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+  .sd-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 0.9375rem; transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out); }
+  .sd-btn:hover { border-color: var(--ink); }
+  .sd-btn-next { background: var(--accent); border-color: var(--accent); color: #0b0b0f; }
+  .sd-btn-next:hover { background: #fbab26; border-color: #fbab26; }
+  .sd-btn[disabled] { opacity: 0.45; pointer-events: none; }
+  .sd-dots { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; min-width: 0; }
+  .sd-dot { width: 28px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
+  .sd-dot::after { content: ""; width: 10px; height: 10px; border-radius: 999px; background: var(--border-strong); transition: background 200ms, transform 200ms; }
+  .sd-dot[aria-current="step"]::after { background: var(--accent); transform: scale(1.3); }
+  .sd-dot:hover::after { background: var(--ink); }
+  .sd-steps { display: grid; gap: 1rem; min-width: 0; }
+  .sd-step { border-left: 2px solid var(--border); padding: 4px 0 4px 18px; }
+  .sd-step-n { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent-strong); font-weight: 500; }
+  .sd-step-t { color: var(--muted); }
+  .sd-step-title { margin-top: 6px; font-size: 1.25rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; }
+  .sd-step-text { margin-top: 10px; font-size: inherit; line-height: 1.6; color: var(--ink); }
+  .sd-step-text code, .sd-detail code { font-size: 0.875em; padding: 0.05em 0.3em; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); }
+  .sd-detail { margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.9375rem; line-height: 1.6; color: var(--ink); }
   .sd-more { display: inline-block; margin-top: 6px; color: var(--accent-strong); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-  /* Enhanced (JS) click mode: show one step at a time */
-  .step-diagram.is-enhanced[data-mode="click"] .sd-step { display: none; }
-  .step-diagram.is-enhanced[data-mode="click"] .sd-step.is-current { display: block; border-left-color: var(--accent); }
-  .step-diagram.is-enhanced[data-mode="click"] .sd-steps { min-height: 9rem; }
-  .step-diagram.is-enhanced .sd-step.is-current { border-left-color: var(--accent); }
-  .step-diagram.is-enhanced .sd-step.is-current { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+
+  /* Enhanced: one step at a time, every step in the same cell so the panel keeps the tallest step's height. */
+  .step-diagram.is-enhanced .sd-expand[data-expand] { display: inline-flex; }
+  .step-diagram.is-enhanced .sd-steps { gap: 0; }
+  .step-diagram.is-enhanced .sd-step { grid-area: 1 / 1; visibility: hidden; border-left-color: var(--accent); padding: 18px 20px; border-radius: 0 16px 16px 0; background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+  .step-diagram.is-enhanced .sd-step.is-current { visibility: visible; }
+  .step-diagram:not(.is-enhanced) .sd-count { display: none; }
   @media (min-width: 1024px) {
-    .step-diagram[data-mode="click"] .sd-grid { grid-template-columns: 1.35fr 1fr; align-items: center; }
-    .step-diagram.is-scroll .sd-grid { grid-template-columns: 1fr 1.25fr; align-items: start; }
-    .step-diagram.is-scroll .sd-stage { position: sticky; top: 88px; order: 2; }
-    .step-diagram.is-scroll .sd-steps { gap: 0; }
-    .step-diagram.is-scroll .sd-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; transition: opacity 300ms var(--ease-out); }
-    .step-diagram.is-scroll .sd-step:last-child { min-height: 50vh; }
-    .step-diagram.is-scroll .sd-controls { display: none; }
+    .sd-grid { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   }
+  @media (max-width: 1023px) { .sd-step-text { font-size: 1rem; } }
+  @media (max-width: 639px) {
+    .sd-stage { padding: 12px; border-radius: 16px; }
+    .sd-svg { margin-inline: -4px; padding-inline: 4px; }
+    .sd-swipe { display: flex; }
+    .step-diagram[data-fits="true"] .sd-swipe { visibility: hidden; }
+    .sd-btn span { display: none; }
+    .sd-dot { width: 24px; }
+    .sd-expand span { display: none; }
+    .sd-expand { padding: 0 12px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-swipe-arrow { animation: sd-nudge 1.6s ease-in-out infinite; }
+  }
+  @keyframes sd-nudge { 50% { transform: translateX(4px); } }
+
+  /* Full-screen dialog: same grid, bigger stage. */
+  .sd-dialog { width: min(96vw, 1600px); max-width: none; height: min(94dvh, 1100px); max-height: none; margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-pop); }
+  .sd-dialog::backdrop { background: rgb(11 11 15 / 0.6); backdrop-filter: blur(3px); }
+  .sd-dialog-body { height: 100%; overflow: auto; padding: 16px; }
+  .sd-dialog .sd-grid { min-height: 100%; }
+  .sd-dialog .sd-expand[data-expand] { display: none !important; }
+  .sd-dialog .sd-close { display: inline-flex; }
+  .sd-dialog .sd-svg svg { max-height: calc(min(94dvh, 1100px) - 210px); min-width: 0; }
+  .sd-dialog .sd-swipe { display: none; }
+  @media (min-width: 1024px) { .sd-dialog .sd-grid { grid-template-columns: minmax(0, 2.4fr) minmax(320px, 1fr); align-items: center; } }
   [data-depth-min="deeper"] { display: none; }
   :root[data-depth="deeper"] [data-depth-min="deeper"], :root[data-depth="engineer"] [data-depth-min="deeper"] { display: block; }
 </style>

@@ -2,7 +2,7 @@
 interface Props { title?: string; intro?: string }
 const { title = "See it", intro } = Astro.props;
 ---
-<section class="not-prose my-14" aria-labelledby="seeit-h">
+<section class="wide not-prose my-14" aria-labelledby="seeit-h">
   <p class="eyebrow">step 2 · visualise it</p>
   <h2 id="seeit-h" class="h2 mt-2">{title}</h2>
   {intro && <p class="mt-3 max-w-[62ch] text-muted">{intro}</p>}

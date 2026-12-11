@@ -1,0 +1,45 @@
+---
+// Header theme control (§0e.3): one icon button that opens a small menu: Auto · Light · Dark, current one checked.
+// The button's icon shows the current choice before paint (CSS keyed on data-theme-pref). Behaviour: src/scripts/shell.ts.
+import Icon from "./ui/Icon.astro";
+import { AUTO_HINT } from "~/lib/theme";
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+const options = [
+  { value: "auto", label: "Auto", hint: "Dark 7 pm – 9 am", icon: "clock", name: AUTO_HINT },
+  { value: "light", label: "Light", hint: "", icon: "sun", name: "Light theme" },
+  { value: "dark", label: "Dark", hint: "", icon: "moon", name: "Dark theme" },
+] as const;
+---
+<div class:list={["theme-menu", cls]} data-theme-menu>
+  <button type="button" class="icon-btn theme-menu-btn" data-theme-menu-btn aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu-list" aria-label="Colour theme" title="Colour theme">
+    {options.map((o) => <span class="tm-ico" data-ti={o.value}><Icon name={o.icon} size={19} /></span>)}
+  </button>
+  <div class="theme-pop" id="theme-menu-list" role="menu" aria-label="Colour theme" data-theme-menu-list hidden>
+    {options.map((o) => (
+      <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" class="tm-item" data-theme-choice={o.value} title={o.value === "auto" ? AUTO_HINT : undefined} aria-label={o.name}>
+        <Icon name={o.icon} size={17} />
+        <span class="tm-label">{o.label}{o.hint && <span class="tm-hint">{o.hint}</span>}</span>
+        <svg class="tm-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+      </button>
+    ))}
+  </div>
+</div>
+<style is:global>
+  .theme-menu { position: relative; }
+  .tm-ico { display: none; }
+  :root[data-theme-pref="auto"] .tm-ico[data-ti="auto"], :root[data-theme-pref="light"] .tm-ico[data-ti="light"], :root[data-theme-pref="dark"] .tm-ico[data-ti="dark"] { display: inline-grid; }
+  :root:not([data-theme-pref]) .tm-ico[data-ti="auto"] { display: inline-grid; }
+  .theme-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 13.5rem; padding: 6px; border-radius: 14px;
+    background: var(--surface-2); border: 1px solid var(--border); box-shadow: var(--shadow-pop); display: grid; gap: 2px; }
+  .theme-pop:not([hidden]) { animation: tm-in 160ms var(--ease-out); }
+  @keyframes tm-in { from { opacity: 0; transform: translateY(-4px); } }
+  .tm-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 9px; text-align: left; color: var(--ink); font-size: 0.9375rem; }
+  .tm-item:hover, .tm-item:focus-visible { background: var(--paper); }
+  .tm-item:focus-visible { outline-offset: -2px; }
+  .tm-label { flex: 1; display: grid; line-height: 1.25; }
+  .tm-hint { font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+  .tm-check { visibility: hidden; color: var(--accent-strong); }
+  .tm-item[aria-checked="true"] .tm-check { visibility: visible; }
+  .tm-item[aria-checked="true"] { font-weight: 600; }
+</style>

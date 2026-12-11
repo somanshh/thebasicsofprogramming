@@ -9,51 +9,55 @@ const lanes = [
   { label: "server · API", color: "#14B8A6", at: "6" },
   { label: "database · index", color: "#22C55E", at: "6" },
 ];
-const ly = (i: number) => 20 + i * 56;
+const ly = (i: number) => 20 + i * 50;
 const H = "visibility:hidden;opacity:0";
 const bits = ["01001000 01101001 00100001 00001010 11010010", "10110100 00101101 01110011 10001110 01010101", "00111010 11100001 01011000 10010110 00110101"];
 ---
-<svg viewBox="0 0 640 600" role="img" aria-labelledby="click-title click-desc">
+<svg viewBox="0 0 640 520" style="--sd-minw:560px" role="img" aria-labelledby="click-title click-desc">
   <title id="click-title">The path of one click through the layers of a computer and the internet</title>
   <desc id="click-desc">Seven stacked layers: screen, operating system, browser, JavaScript, network, server and database, all resting on the CPU and its 0s and 1s. A signal travels down from the screen to the database as a request, then back up as a response that becomes new pixels. Finally the CPU layer lights up, because every step was the CPU running instructions.</desc>
   <!-- request / response rails -->
   <g data-only="1 2 3 4 5 6" style={H}>
-    <path d="M38 30V392" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="5 6" />
-    <path d="M30 382l8 12 8-12" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-    <text x="24" y="210" transform="rotate(-90 24 210)" text-anchor="middle" style="fill:#3B82F6;font-size:12px">request ↓</text>
+    <path d="M38 30V352" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="5 6" />
+    <path d="M30 342l8 12 8-12" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="24" y="190" transform="rotate(-90 24 190)" text-anchor="middle" style="fill:#3B82F6;font-size:15px">request ↓</text>
   </g>
   <g data-only="7" style={H}>
-    <path d="M602 392V30" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="5 6" />
+    <path d="M602 352V30" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="5 6" />
     <path d="M594 40l8-12 8 12" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-    <text x="618" y="210" transform="rotate(90 618 210)" text-anchor="middle" style="fill:#16A34A;font-size:12px">response ↑</text>
+    <text x="618" y="190" transform="rotate(90 618 190)" text-anchor="middle" style="fill:#16A34A;font-size:15px">response ↑</text>
   </g>
   {lanes.map((l, i) => (
     <g>
-      <rect class="lane" data-at={l.at} x="64" y={ly(i)} width="512" height="44" rx="10" fill={l.color} stroke={l.color} />
-      <text class="lane-label" data-at={l.at} x="82" y={ly(i) + 27}>{l.label}</text>
+      <rect class="lane" data-at={l.at} x="64" y={ly(i)} width="512" height="40" rx="10" fill={l.color} stroke={l.color} />
+      <text class="lane-label" data-at={l.at} x="82" y={ly(i) + 25.5}>{l.label}</text>
     </g>
   ))}
   <!-- step details -->
   <g data-only="1" style={H}>
-    <circle cx="470" cy="42" r="7" fill="none" stroke="#0B0B0F" stroke-width="2" /><circle cx="470" cy="42" r="14" fill="none" stroke="#0B0B0F" stroke-width="1" stroke-opacity="0.5" />
-    <text x="400" y="47" text-anchor="end" style="fill:#0B0B0F;font-size:12px">x 212, y 488</text>
+    <circle cx="470" cy="40" r="7" fill="none" stroke="#0B0B0F" stroke-width="2" /><circle cx="470" cy="40" r="14" fill="none" stroke="#0B0B0F" stroke-width="1.2" stroke-opacity="0.6" />
+    <text x="446" y="45.5" text-anchor="end" style="fill:#0B0B0F;font-size:15px;font-weight:600">x 212, y 488</text>
   </g>
   <g data-only="5" style={H}>
-    {[0, 1, 2].map((k) => <g transform={`translate(${330 + k * 42} 254)`}><rect width="30" height="24" rx="4" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" /><text x="15" y="16" text-anchor="middle" style="fill:#1D4ED8;font-size:11px">{k + 1}</text></g>)}
+    {[0, 1, 2].map((k) => <g transform={`translate(${360 + k * 40} 227)`}><rect width="32" height="26" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" /><text x="16" y="18.5" text-anchor="middle" style="fill:#1D4ED8;font-size:15px;font-weight:600">{k + 1}</text></g>)}
   </g>
-  <g data-only="6" style={H} transform="translate(440 362)">
+  <g data-only="6" style={H} transform="translate(430 325)">
     <path d="M30 4 14 18M30 4l16 14M14 18 6 30M14 18l8 12M46 18l-8 12M46 18l8 12" stroke="#0B0B0F" stroke-width="1.6" fill="none" />
     <circle cx="30" cy="4" r="3.5" fill="#0B0B0F" /><circle cx="14" cy="18" r="3" fill="#0B0B0F" /><circle cx="46" cy="18" r="3" fill="#0B0B0F" />
   </g>
-  <g data-only="7" style={H} transform="translate(420 30)">
+  <g data-only="7" style={H} transform="translate(420 28)">
     {Array.from({ length: 4 }, (_, r) => Array.from({ length: 8 }, (_, c) => <rect x={c * 9} y={r * 6} width="8" height="5" fill={(r + c) % 3 ? "#0B0B0F" : "#FAFAF7"} />))}
   </g>
   <!-- the foundation: CPU and bits -->
-  <rect class="lane" data-at="8" x="20" y="418" width="600" height="168" rx="16" fill="#EF4444" stroke="#EF4444" />
-  <text class="lane-label" data-at="8" x="40" y="448">CPU · fetch → decode → execute</text>
-  {bits.map((b, i) => <text x="40" y={490 + i * 30} style="fill:var(--l-bits);font-size:17px;letter-spacing:2px" data-at="8" class="lane-label">{b}</text>)}
+  <rect class="lane" data-at="8" x="20" y="378" width="600" height="134" rx="16" fill="#EF4444" stroke="#EF4444" />
+  <text class="lane-label" data-at="8" x="40" y="406">CPU · fetch → decode → execute</text>
+  {bits.map((b, i) => <text x="40" y={442 + i * 26} style="font-size:17px;letter-spacing:2px" data-at="8" class="lane-label bits-line">{b}</text>)}
   <g data-only="8" style={H}>
-    {lanes.map((_, i) => <path d={`M${110 + i * 70} ${ly(i) + 44}V418`} stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 5" />)}
+    {lanes.map((_, i) => <path d={`M${372 + i * 30} ${ly(i) + 40}V378`} stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 5" />)}
   </g>
   <circle data-dot cx="520" cy="42" r="8" fill="#3B82F6" stroke="#FFFFFF" stroke-width="2.5" />
 </svg>
+<style is:global>
+  .sd-svg .lane-label.bits-line { fill: var(--muted); font-weight: 400; }
+  .sd-svg .lane-label.bits-line.is-active { fill: #0b0b0f; font-weight: 500; }
+</style>

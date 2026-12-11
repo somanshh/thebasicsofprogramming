@@ -9,13 +9,13 @@ interface Props { variant: "desktop" | "mobile" }
 const { variant } = Astro.props;
 ---
 {variant === "desktop" ? (
-  <button type="button" class="search-trigger hidden lg:inline-flex" data-search-open aria-haspopup="dialog" aria-controls="search-dialog" aria-keyshortcuts="Control+K Meta+K">
+  <button type="button" class="search-trigger hidden xl:inline-flex" data-search-open aria-haspopup="dialog" aria-controls="search-dialog" aria-keyshortcuts="Control+K Meta+K">
     <Icon name="search" size={16} />
     <span>Search</span>
     <kbd class="search-kbd" data-search-kbd>Ctrl K</kbd>
   </button>
 ) : (
-  <button type="button" class="icon-btn lg:hidden" data-search-open aria-label="Search" aria-haspopup="dialog" aria-controls="search-dialog"><Icon name="search" size={21} /></button>
+  <button type="button" class="icon-btn xl:hidden" data-search-open aria-label="Search" title="Search (Ctrl K or ⌘K)" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" aria-controls="search-dialog"><Icon name="search" size={21} /></button>
 )}
 {variant === "desktop" && (
   <dialog id="search-dialog" class="search-dialog" aria-label="Search the site">

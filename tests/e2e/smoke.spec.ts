@@ -41,38 +41,74 @@ test.describe("theme follows the clock (§0d.1)", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
+  // Desktop: the header's one icon button opens a menu (§0e.3). Phones: the labelled radiogroup inside the menu.
+  const pickTheme = async (page: import("@playwright/test").Page, isMobile: boolean, name: RegExp | string) => {
+    if (isMobile) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await page.getByRole("radiogroup", { name: "Colour theme" }).filter({ visible: true }).first().getByRole("radio", { name }).click();
+    } else {
+      await page.locator("[data-theme-menu-btn]").click();
+      await page.getByRole("menuitemradio", { name }).click();
+    }
+  };
+
   test("a stored choice beats the clock and persists across pages", async ({ page, isMobile }) => {
     await page.clock.setFixedTime(new Date(2026, 11, 8, 12, 0, 0));
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
-    const group = page.getByRole("radiogroup", { name: "Colour theme" }).filter({ visible: true }).first();
-    await expect(group.getByRole("radio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
-    await expect(group.getByRole("radio", { name: /Auto/ })).toHaveAttribute("title", /dark from 7 pm to 9 am/);
-    await group.getByRole("radio", { name: "Dark theme" }).click();
+    if (!isMobile) {
+      await page.locator("[data-theme-menu-btn]").click();
+      const auto = page.getByRole("menuitemradio", { name: /Auto/ });
+      await expect(auto).toHaveAttribute("aria-checked", "true");
+      await expect(auto).toHaveAttribute("title", /dark from 7 pm to 9 am/);
+      await page.keyboard.press("Escape");
+    }
+    await pickTheme(page, isMobile, "Dark theme");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(group.getByRole("radio", { name: "Dark theme" })).toHaveAttribute("aria-checked", "true");
     await page.goto("/learn");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await page.evaluate(() => localStorage.getItem("tbop-theme"))).toBe("dark");
-    // Back to Auto clears the stored choice.
-    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("radiogroup", { name: "Colour theme" }).filter({ visible: true }).first().getByRole("radio", { name: /Auto/ }).click();
+    await pickTheme(page, isMobile, /Auto/);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(await page.evaluate(() => localStorage.getItem("tbop-theme"))).toBeNull();
   });
 
-  test("keyboard: arrow keys move through Auto · Light · Dark", async ({ page, isMobile }) => {
+  test("keyboard: the theme menu opens, arrows move, Enter picks, Esc closes", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop header control");
     await page.goto("/");
-    const group = page.getByRole("radiogroup", { name: "Colour theme" }).filter({ visible: true }).first();
-    await group.getByRole("radio", { checked: true }).focus();
-    await page.keyboard.press("ArrowRight");
+    const btn = page.locator("[data-theme-menu-btn]");
+    await btn.focus();
+    await page.keyboard.press("Enter");
+    await expect(btn).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("menuitemradio", { checked: true })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
     await expect(page.locator("html")).toHaveAttribute("data-theme-pref", "light");
-    await page.keyboard.press("ArrowRight");
-    await expect(page.locator("html")).toHaveAttribute("data-theme-pref", "dark");
-    await expect(group.getByRole("radio", { name: "Dark theme" })).toBeFocused();
+    await expect(btn).toBeFocused();
+    await expect(btn).toHaveAttribute("aria-label", "Colour theme: Light");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(btn).toHaveAttribute("aria-expanded", "false");
   });
+});
+
+test.describe("header (§0e.3)", () => {
+  for (const width of [1024, 1280, 1440]) {
+    test(`nothing wraps or collides at ${width}px; socials live in the footer only`, async ({ browser, isMobile }) => {
+      test.skip(isMobile, "desktop widths");
+      const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+      const page = await ctx.newPage();
+      await page.goto("/");
+      const boxes = await page.locator("header .container-x > *:visible, header nav li:visible, header .ml-auto > *:visible").evaluateAll((els) =>
+        els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, h: r.height, t: e.tagName }; }));
+      for (const b of boxes) expect(b.h, "single line").toBeLessThanOrEqual(48);
+      expect(await page.locator("header a[href*='youtube'], header a[href*='instagram'], header a[href*='linkedin']").count()).toBe(0);
+      const row = await page.locator("header .container-x").evaluate((c) => c.scrollWidth <= c.clientWidth);
+      expect(row, "no horizontal overflow").toBe(true);
+      await expect(page.getByRole("button", { name: /Search/ }).filter({ visible: true })).toHaveCount(1);
+      await ctx.close();
+    });
+  }
 });
 
 test("social links point at the real profiles", async ({ page }) => {

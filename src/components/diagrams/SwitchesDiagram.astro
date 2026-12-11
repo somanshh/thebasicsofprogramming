@@ -19,7 +19,7 @@ const heart = [
 ];
 const cell = 20;
 ---
-<svg viewBox="0 0 640 400" role="img" aria-labelledby="sw-title sw-desc">
+<svg viewBox="0 0 640 400" style="--sd-minw:560px" role="img" aria-labelledby="sw-title sw-desc">
   <title id="sw-title">From light switches to numbers, letters and colours</title>
   <desc id="sw-desc">First one switch, then two, then a row of eight switches labelled 128, 64, 32, 16, 8, 4, 2 and 1. The pattern 01000001 adds up to 65, which the ASCII agreement reads as the letter A. Then a stadium of fans holding coloured cards forms a heart: each seat is one pixel, made of red, green and blue values. Finally, a transistor: a tiny switch flipped by electricity.</desc>
 
@@ -29,7 +29,7 @@ const cell = 20;
   <g data-only="1 2 3 4 5" style={H}>
     {places.map((p, i) => (
       <g data-only={visibleAt[i]} style={H}>
-        <text data-only="4 5" x={sx(i) + 26} y="40" text-anchor="middle" style={`fill:var(--muted);font-size:14px;${H}`}>{p}</text>
+        <text data-only="4 5" x={sx(i) + 26} y="40" text-anchor="middle" style={`fill:var(--muted);font-size:15px;${H}`}>{p}</text>
         <rect class="sw" data-at={onAt[i]} x={sx(i)} y="56" width="52" height="88" rx="12" />
         <circle class="kn-off" data-at={onAt[i]} cx={sx(i) + 26} cy="118" r="15" />
         <circle class="kn-on" data-at={onAt[i]} cx={sx(i) + 26} cy="82" r="15" />
@@ -76,7 +76,7 @@ const cell = 20;
       <g transform={`translate(${440 + k * 58} 96)`}>
         <rect width="50" height="64" rx="8" fill={col} fill-opacity="0.9" />
         <text x="25" y="26" text-anchor="middle" style="fill:#0B0B0F;font-size:16px;font-weight:700">{l}</text>
-        <text x="25" y="50" text-anchor="middle" style="fill:#0B0B0F;font-size:14px">{v}</text>
+        <text x="25" y="50" text-anchor="middle" style="fill:#0B0B0F;font-size:15px">{v}</text>
       </g>
     ))}
     <text x="440" y="190" class="note-l">3 cards per seat:</text>
@@ -94,14 +94,15 @@ const cell = 20;
     <text x="95" y="226" text-anchor="middle" class="mono">in</text>
     <text x="325" y="226" text-anchor="middle" class="mono">out</text>
     <rect x="150" y="140" width="120" height="34" rx="6" fill="#F59E0B" />
-    <text x="210" y="162" text-anchor="middle" style="fill:#0B0B0F;font-size:14px;font-weight:600">gate</text>
+    <text x="210" y="162" text-anchor="middle" style="fill:#0B0B0F;font-size:15px;font-weight:600">gate</text>
     <path d="M130 220H290" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8" />
     <text x="210" y="290" text-anchor="middle" class="note">voltage on the gate → current flows → 1</text>
     <text x="210" y="314" text-anchor="middle" class="note">no voltage → no current → 0</text>
     <g transform="translate(420 120)">
       <rect width="180" height="180" rx="14" style="fill:var(--surface-2);stroke:var(--ink)" stroke-width="2" />
       {Array.from({ length: 10 }, (_, r) => Array.from({ length: 10 }, (_, c) => <rect x={14 + c * 15.5} y={14 + r * 15.5} width="11" height="11" rx="2" fill={(r * 7 + c * 3) % 5 === 0 ? "#F59E0B" : "#94A3B8"} fill-opacity={(r * 7 + c * 3) % 5 === 0 ? 0.95 : 0.4} />))}
-      <text x="90" y="210" text-anchor="middle" class="note">billions of them, on one chip</text>
+      <text x="90" y="206" text-anchor="middle" class="note">billions of them,</text>
+      <text x="90" y="228" text-anchor="middle" class="note">on one chip</text>
     </g>
   </g>
 </svg>
@@ -120,7 +121,7 @@ const cell = 20;
   .big { fill: var(--ink); font-size: 26px; font-weight: 600; }
   .note { fill: var(--muted); font-size: 16px; }
   .note-l { fill: var(--muted); font-size: 16px; }
-  .label { fill: var(--subtle); font-size: 13px; }
+  .label { fill: var(--muted); font-size: 15px; }
   .mono { fill: var(--ink); font-size: 16px; }
   .slot { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 5 5; }
   .chipbox { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; }

@@ -1,178 +1,187 @@
 ---
-// Home hero "layer peel" (SPEC §6.2 + §0d.3). One GSAP timeline drives the peel; it is played by a click/tap/Enter/Space
-// on "Click me", stepped by the "Peel a layer" control, or scrubbed by scroll on desktop. Reduced motion: a static,
-// fully open stack with a step-through control.
+// Home hero "layer peel" (§0e.1). Default: an invitation + "Click me" resting on a tabbed deck of the 7 layers.
+// A click plays the layers one by one (~1.8 s each) with Pause / Previous / Next, a "Layer n of 7" live line and
+// clickable layers. Every layer shows a tiny, legible representation of itself. The panel never changes size:
+// the deck and the open list are the same rows, moved only with transforms. Reduced motion: step-through only.
+import Mascot from "~/components/Mascot.astro";
+import { FLAGSHIP_PATH } from "~/config/site";
+
 const layers = [
-  { k: "ui", label: "what you see", line: "A button: pixels arranged to look pressable.", color: "#F59E0B" },
-  { k: "js", label: "JavaScript", line: "Code that decides what a click should do.", color: "#A855F7" },
-  { k: "net", label: "the network", line: "Your request, in packets, crossing the internet.", color: "#3B82F6" },
-  { k: "api", label: "the API", line: "A server's front door that checks and answers.", color: "#14B8A6" },
-  { k: "db", label: "the database", line: "An organised store that finds your data fast.", color: "#22C55E" },
-  { k: "cpu", label: "the CPU", line: "A chip running billions of tiny steps a second.", color: "#EF4444" },
-  { k: "bits", label: "0s and 1s", line: "Switches, on or off. Everything rests on this.", color: "#64748B" },
+  { k: "ui", name: "What you see", cap: "A button: pixels drawn to look pressable.", c: "var(--l-ui)" },
+  { k: "js", name: "JavaScript", cap: "Code that decides what a click should do.", c: "var(--l-js)" },
+  { k: "net", name: "The network", cap: "Your order, in small packets, crossing the internet.", c: "var(--l-net)" },
+  { k: "api", name: "The API", cap: "The server's front door. It checks the order and answers.", c: "var(--l-api)" },
+  { k: "db", name: "The database", cap: "An organised store that saves the order and finds it fast.", c: "var(--l-db)" },
+  { k: "cpu", name: "The CPU", cap: "A chip running billions of tiny instructions a second.", c: "var(--l-cpu)" },
+  { k: "bits", name: "0s and 1s", cap: "Switches, on or off. Everything rests on this.", c: "var(--l-bits)" },
 ];
 ---
-<div class="peel" data-peel role="group" aria-label="Layer peel: what's underneath a button">
-  <p class="peel-cap font-mono text-xs text-subtle" aria-hidden="true">under one button</p>
-  <ol class="peel-stack" data-peel-stack>
-    {layers.map((l, i) => (
-      <li class="peel-row" style={`--i:${i};z-index:${20 - i}`} data-row={i} data-label={l.label}>
-        {i === 0 ? (
-          <button type="button" class="peel-btn" data-peel-trigger aria-pressed="false" aria-label="Click me: peel back the layers">Click me</button>
-        ) : (
-          <span class="peel-slab" style={`--c:${l.color}`}>{l.k === "bits" ? "01001011" : ""}</span>
-        )}
-        <span class="peel-text">
-          <span class="peel-label" style={`--c:${l.color}`}>{l.label}</span>
-          <span class="peel-line">{l.line}</span>
-        </span>
-      </li>
-    ))}
-  </ol>
-  <div class="peel-controls">
-    <button type="button" class="btn btn-secondary btn-sm" data-peel-prev hidden>↑ Previous layer</button>
-    <button type="button" class="btn btn-secondary btn-sm" data-peel-next>Peel a layer ↓</button>
-    <p class="peel-status font-mono text-xs text-subtle" aria-live="polite" data-peel-status></p>
+<div class="peel" data-peel data-state="intro" role="group" aria-label="What happens under one button">
+  <div class="peel-head">
+    <p class="peel-kicker">Under one button</p>
+    <p class="peel-progress" data-peel-count aria-hidden="true"></p>
+    <p class="sr-only" aria-live="polite" data-peel-status></p>
+  </div>
+  <div class="peel-body" data-peel-body>
+    <div class="peel-intro" data-peel-intro>
+      <h2 class="peel-title">What really happens when you click a button?</h2>
+      <p class="peel-sub">Click it. We'll take it apart, one layer at a time, in plain English.</p>
+      <button type="button" class="peel-btn" data-peel-trigger aria-label="Click me: peel back the layers">Click me</button>
+    </div>
+    <div class="peel-track">
+      <span class="peel-bit" data-peel-mascot aria-hidden="true"><Mascot size={30} pose="point" /></span>
+      <ol class="peel-list" data-peel-list>
+        {layers.map((l, i) => (
+          <li class="layer" style={`--c:${l.c};--i:${i};z-index:${i + 1}`} data-row={i} data-k={l.k} data-label={l.name} data-cap={l.cap}>
+            <button type="button" class="layer-hit" data-jump={i} tabindex="-1" aria-label={`Layer ${i + 1}: ${l.name}`}></button>
+            <span class="layer-top">
+              <span class="layer-name">{l.name}</span>
+              <span class="layer-repr" aria-hidden="true">
+                {l.k === "ui" && <span class="r-btn">Place order</span>}
+                {l.k === "js" && <code>onClick → placeOrder()</code>}
+                {l.k === "net" && <code class="r-net"><span class="r-pk"></span><span class="r-pk"></span><span class="r-pk"></span>GET /api/order</code>}
+                {l.k === "api" && <code><b>200 OK</b> {'{"status":"placed"}'}</code>}
+                {l.k === "db" && <code class="r-db"><span>#1042</span><span>placed</span></code>}
+                {l.k === "cpu" && <code>ADD r1, r2</code>}
+                {l.k === "bits" && <code class="r-bits">01001011</code>}
+              </span>
+            </span>
+            <span class="layer-cap">{l.cap}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="peel-now" data-peel-now aria-hidden="true">
+      <span class="peel-now-bit"><Mascot size={30} pose="point" class="bit-up" /></span>
+      <p data-peel-now-text></p>
+    </div>
+  </div>
+  <div class="peel-foot">
+    <div class="peel-hint" data-peel-hint><span>7 layers</span><span aria-hidden="true">·</span><span>about 15 seconds</span></div>
+    <div class="peel-controls" data-peel-controls hidden>
+      <button type="button" class="pc-btn" data-peel-prev aria-label="Previous layer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="pc-btn pc-play" data-peel-pause aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
+      <button type="button" class="pc-btn" data-peel-next aria-label="Next layer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="pc-bar" aria-hidden="true"><span data-peel-bar></span></span>
+    </div>
+    <div class="peel-end" data-peel-end hidden>
+      <p class="peel-end-line">Everything you just saw runs on 0s and 1s.</p>
+      <div class="peel-end-actions">
+        <a href={FLAGSHIP_PATH} class="btn btn-primary btn-sm" data-peel-cta>Start with the full explainer <span aria-hidden="true">→</span></a>
+        <button type="button" class="btn btn-ghost btn-sm" data-peel-replay>Replay</button>
+      </div>
+    </div>
   </div>
 </div>
 <style is:global>
-  .peel { --row: 52px; --gap: 66px; --y0: 0px; --lab: 1; --shift: 0px; --x0: 0px; position: relative; display: flex; flex-direction: column; overflow: hidden;
-    border: 1px solid var(--border); border-radius: 24px; padding: 20px 20px 16px;
-    background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 0) 0 0 / 22px 22px, var(--surface); }
-  .peel-cap { margin-bottom: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
-  .peel-stack { position: relative; flex: 1 1 auto; min-height: calc(6 * 66px + var(--row)); }
-  .peel-row { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 16px;
-    transform: translate(calc(var(--x0) + var(--i) * var(--shift)), calc(var(--y0) + var(--i) * var(--gap))); }
-  .peel-btn, .peel-slab { flex: 0 0 auto; width: min(42%, 220px); height: var(--row); border-radius: 14px; }
-  .peel-btn { background: linear-gradient(180deg, #FBBF24, #F59E0B); color: #0B0B0F; font-weight: 600; font-size: 1rem;
-    box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6); cursor: pointer; transition: transform 150ms; }
-  .peel-btn:active { transform: translateY(2px); }
-  .peel-btn[aria-pressed="true"] { box-shadow: inset 0 2px 0 rgb(0 0 0 / .12), 0 4px 12px -8px rgb(180 83 9 / .6); }
-  .peel-slab { background: var(--c); box-shadow: 0 1px 0 rgb(255 255 255 / .25) inset, 0 8px 18px -12px rgb(0 0 0 / .5);
-    font-family: var(--font-mono); font-size: 0.8rem; color: #FAFAF7; display: grid; place-items: center; letter-spacing: 0.25em; }
-  .peel-text { display: grid; gap: 2px; min-width: 0; opacity: var(--lab); }
-  .peel-label { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
-  .peel-label::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--c); }
-  .peel-line { font-size: 0.875rem; color: var(--muted); line-height: 1.35; }
-  .peel-row.is-hi .peel-slab, .peel-row.is-hi .peel-btn { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .peel-controls { display: flex; flex-wrap: wrap; margin-top: 16px; align-items: center; gap: 8px 12px; min-height: 36px; }
-  .peel-status { flex: 1 1 12rem; }
-  /* Motion allowed + JS: start collapsed; the timeline sets --gap/--y0/--lab/--shift. */
+  .peel { position: relative; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--border); border-radius: 24px;
+    padding: 20px 20px 18px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .peel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 20px; }
+  .peel-kicker, .peel-progress { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .peel-kicker { color: var(--accent-strong); font-weight: 500; }
+  .peel-progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .peel-body { position: relative; }
+  .peel-intro { position: absolute; inset: 0 0 auto 0; z-index: 30; display: grid; justify-items: start; gap: 12px; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+  .peel-title { font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; max-width: 20ch; }
+  .peel-sub { color: var(--muted); max-width: 40ch; }
+  .peel-btn { margin-top: 6px; min-height: 48px; padding: 0 28px; border-radius: 12px; background: linear-gradient(180deg, #FBBF24, #F59E0B); color: #0B0B0F;
+    font-weight: 600; font-size: 1rem; box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6); cursor: pointer; transition: transform 150ms var(--ease-out); }
+  .peel-btn:hover { transform: translateY(-1px); }
+  .peel-btn:active { transform: translateY(1px); }
   @media (prefers-reduced-motion: no-preference) {
-    .js .peel { --gap: 7px; --lab: 0; --shift: 5px; }
+    [data-state="intro"] .peel-btn { animation: peel-nudge 2.8s var(--ease-out) 1.2s 2; }
   }
-  @media (min-width: 1024px) {
-    .peel { --row: clamp(52px, 6.2svh, 84px); padding: 24px 28px 20px; height: 100%; }
-    .peel-btn { font-size: clamp(1rem, 1.6svh, 1.35rem); }
-    .peel-label { font-size: clamp(0.78rem, 1.05svh, 0.95rem); }
-    .peel-line { font-size: clamp(0.875rem, 1.3svh, 1.1rem); }
+  @keyframes peel-nudge { 0%, 100% { box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6), 0 0 0 0 rgb(245 158 11 / .45); }
+    50% { box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6), 0 0 0 10px rgb(245 158 11 / 0); } }
+
+  .peel-track { position: relative; padding-left: 38px; }
+  .peel-bit { position: absolute; left: 0; top: 0; width: 32px; height: 32px; display: grid; place-items: center; z-index: 20;
+    transform: translateY(var(--bit-y, 0px)); transition: transform 450ms var(--ease-out), opacity 250ms var(--ease-out); opacity: 0; }
+  [data-state="play"] .peel-bit { opacity: 1; }
+  .peel-list { display: grid; gap: 8px; }
+  .layer { position: relative; display: grid; gap: 4px; padding: 10px 14px 10px 16px; border-radius: 12px; background: var(--surface-2);
+    border: 1px solid var(--border); box-shadow: inset 3px 0 0 var(--c); transform-origin: 50% 50%;
+    transition: transform 520ms var(--ease-out) calc(var(--d, 0) * 1ms), box-shadow 250ms var(--ease-out), border-color 250ms var(--ease-out), opacity 250ms var(--ease-out); }
+  .layer-hit { position: absolute; inset: 0; border-radius: inherit; z-index: 1; cursor: pointer; }
+  .layer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 26px; }
+  .layer-name { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
+  .layer-name::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; }
+  .layer-repr { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink); }
+  .layer-repr code { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px; background: var(--paper); border: 1px solid var(--border); white-space: nowrap; }
+  .layer-repr b { font-weight: 600; color: var(--success); }
+  .r-btn { display: inline-block; padding: 3px 10px; border-radius: 7px; background: var(--accent); color: #0b0b0f; font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 600; box-shadow: inset 0 -1px 0 rgb(0 0 0 / .15); }
+  .r-pk { width: 6px; height: 6px; border-radius: 2px; background: var(--l-net); }
+  .r-db { gap: 0 !important; padding: 0 !important; overflow: hidden; }
+  .r-db span { padding: 2px 8px; transition: background-color 300ms var(--ease-out); }
+  .r-db span + span { border-left: 1px solid var(--border); }
+  .r-bits { letter-spacing: 0.2em; }
+  .layer-cap { font-size: 0.9375rem; line-height: 1.4; color: var(--muted); }
+
+  /* Playing: the active layer lifts; the others step back (colour, not opacity, so every text still passes AA). */
+  [data-state="play"] .layer { border-color: transparent; box-shadow: inset 3px 0 0 color-mix(in srgb, var(--c) 45%, transparent); }
+  [data-state="play"] .layer:not(.is-active) .layer-name { color: var(--muted); }
+  [data-state="play"] .layer:not(.is-active) .layer-cap { color: var(--subtle); }
+  [data-state="play"] .layer:not(.is-active) .layer-repr { opacity: .72; }
+  [data-state="play"] .layer:not(.is-active) .layer-name::before { opacity: .55; }
+  .layer.is-active { z-index: 10 !important; transform: scale(1.03); background: var(--surface); border-color: transparent;
+    box-shadow: 0 0 0 2px var(--accent), inset 3px 0 0 var(--c), var(--shadow-pop); }
+  .layer.is-active .layer-cap { color: var(--ink); }
+  .layer.is-active .r-db span { background: color-mix(in srgb, var(--l-db) 26%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .layer.is-active .r-pk { animation: pk 1.2s linear infinite; }
+    .layer.is-active .r-pk:nth-child(2) { animation-delay: .2s; }
+    .layer.is-active .r-pk:nth-child(3) { animation-delay: .4s; }
   }
-  @media (max-width: 480px) { .peel { --row: 48px; padding: 16px 14px 14px; } .peel-line { font-size: 0.8rem; } .peel-btn, .peel-slab { width: 40%; } }
+  @keyframes pk { 0% { transform: translateX(-4px); opacity: .3; } 50% { opacity: 1; } 100% { transform: translateX(6px); opacity: .3; } }
+
+  /* Intro (JS only): the rows fold into a tabbed deck below the invitation; only their names peek out. */
+  .js [data-state="intro"] .layer { transform: translateY(var(--dy, 0px)); background: var(--surface-2);
+    box-shadow: inset 3px 0 0 var(--c), 0 -6px 14px -10px rgb(0 0 0 / .35); }
+  .js [data-state="intro"] .layer-repr, .js [data-state="intro"] .layer-cap { visibility: hidden; opacity: 0; }
+  .js [data-state="intro"] .layer-hit { pointer-events: none; }
+  .layer-repr, .layer-cap { transition: opacity 300ms var(--ease-out) calc(var(--d, 0) * 1ms + 200ms), visibility 0s linear 0s; }
+  [data-state="play"] .peel-intro, html:not(.js) .peel-intro { opacity: 0; visibility: hidden; transform: translateY(-8px); pointer-events: none; }
+  html:not(.js) .peel-foot, html:not(.js) .peel-bit { display: none; }
+
+  .peel-foot { min-height: 76px; display: grid; align-items: center; }
+  .peel-hint { display: flex; flex-wrap: wrap; gap: 4px 8px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+  .peel-controls { display: flex; align-items: center; gap: 8px; }
+  .pc-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out); }
+  .pc-btn:hover { border-color: var(--ink); }
+  .pc-btn[disabled] { opacity: .45; pointer-events: none; }
+  .pc-play .i-play { display: none; }
+  .pc-play[data-paused="true"] .i-play { display: block; }
+  .pc-play[data-paused="true"] .i-pause { display: none; }
+  .pc-bar { flex: 1; height: 4px; margin-left: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+  .pc-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 300ms var(--ease-out); }
+  .peel-end { display: grid; gap: 10px; }
+  .peel-end-line { font-weight: 600; font-size: var(--step-0); }
+  .peel-end-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .js [data-state="intro"] .layer[data-k="bits"] .layer-repr { visibility: visible; opacity: 1; }
+  .peel-now { display: none; }
+  @media (min-width: 1024px) { .peel { padding: 24px 28px 20px; } }
+  /* Phones: one line per layer (name + what it is); the active layer's caption sits in one shared line below,
+     with Bit pointing up at it. Keeps the whole stack on one screen. */
+  @media (max-width: 639px) {
+    .peel { padding: 16px 12px 12px; border-radius: 20px; gap: 12px; }
+    .peel-title { font-size: 1.375rem; }
+    .peel-track { padding-left: 0; }
+    .peel-track .peel-bit { display: none; }
+    .peel-list { gap: 6px; }
+    .layer { padding: 8px 10px 8px 12px; }
+    .layer-top { flex-wrap: nowrap; gap: 8px; }
+    .layer-name { letter-spacing: 0.02em; white-space: nowrap; gap: 6px; }
+    .layer-repr code { padding: 2px 6px; }
+    .layer-cap { display: none; }
+    .peel-now { display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 64px; padding: 8px 12px; border-radius: 12px; background: var(--paper); border: 1px solid var(--border); }
+    .peel-now p { font-size: 0.9375rem; line-height: 1.4; color: var(--ink); }
+    .js [data-state="intro"] .peel-now { visibility: hidden; }
+    .bit-up .bit-arm-r { transform: rotate(-160deg) scale(1.1); }
+  }
 </style>
 <script>
-  const peel = document.querySelector<HTMLElement>("[data-peel]");
-  if (peel) {
-    const rows = [...peel.querySelectorAll<HTMLElement>("[data-row]")];
-    const stack = peel.querySelector<HTMLElement>("[data-peel-stack]")!;
-    const status = peel.querySelector<HTMLElement>("[data-peel-status]")!;
-    const next = peel.querySelector<HTMLButtonElement>("[data-peel-next]")!;
-    const prev = peel.querySelector<HTMLButtonElement>("[data-peel-prev]")!;
-    const trigger = peel.querySelector<HTMLButtonElement>("[data-peel-trigger]")!;
-    const LAST = rows.length - 1;
-    const motionOk = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
-    let spoken = -2;
-    const hi = (k: number) => {
-      rows.forEach((r, i) => r.classList.toggle("is-hi", i === k));
-      if (k === spoken) return;
-      spoken = k;
-      status.textContent = k >= 0 ? `Layer ${k + 1} of ${rows.length}: ${rows[k]!.dataset.label}` : "";
-    };
-
-    if (!motionOk) {
-      // Reduced motion: the stack is already open and static. Step through it with Previous/Next (and the button).
-      let cur = -1;
-      const show = (k: number) => {
-        cur = Math.max(-1, Math.min(LAST, k));
-        hi(cur);
-        trigger.setAttribute("aria-pressed", String(cur === LAST));
-        prev.hidden = cur <= 0;
-        next.textContent = cur >= LAST ? "Start again ↺" : "Next layer ↓";
-      };
-      prev.addEventListener("click", () => show(cur - 1));
-      next.addEventListener("click", () => show(cur >= LAST ? 0 : cur + 1));
-      trigger.addEventListener("click", () => show(cur === LAST ? -1 : LAST));
-      show(-1);
-    } else {
-      import("gsap").then(async ({ gsap }) => {
-        // Timeline time: 0 → 1 opens the stack; 1 → 1 + LAST*STEP highlights each layer down to the 0s and 1s.
-        const STEP = 0.45;
-        const st = { e: 0, h: -1 };
-        let H = 0, W = 0;
-        const measure = () => { H = stack.clientHeight; W = stack.clientWidth; };
-        const apply = () => {
-          const row = rows[0]!.offsetHeight || 52;
-          const openGap = Math.max(58, (H - row) / LAST);
-          const gap = 7 + st.e * (openGap - 7);
-          const closedH = row + LAST * 7;
-          peel.style.setProperty("--gap", `${gap}px`);
-          peel.style.setProperty("--y0", `${Math.max(0, (H - closedH) / 2) * (1 - st.e)}px`);
-          peel.style.setProperty("--shift", `${5 * (1 - st.e)}px`);
-          peel.style.setProperty("--x0", `${Math.max(0, (W - trigger.offsetWidth - LAST * 5) / 2) * (1 - st.e)}px`);
-          peel.style.setProperty("--lab", String(Math.max(0, st.e * 1.4 - 0.4)));
-          hi(st.e > 0.95 && st.h >= -0.5 ? Math.round(st.h) : -1);
-        };
-        measure();
-        const tl = gsap.timeline({ paused: true, defaults: { ease: "none" }, onUpdate: apply });
-        tl.to(st, { e: 1, duration: 1, ease: "power2.inOut" }).fromTo(st, { h: -0.49 }, { h: LAST, duration: LAST * STEP + 0.49 * STEP }, ">");
-        const END = tl.duration();
-        const layerTime = (k: number) => 1 + (k + 0.49) * STEP;
-        apply();
-        new ResizeObserver(() => { measure(); apply(); }).observe(stack);
-
-        let manualAt: number | null = null; // scroll progress when a click took over
-        let target = 0;
-        const go = (time: number, speed = 1) => {
-          target = time;
-          const dur = Math.max(0.35, Math.abs(tl.time() - time) * 0.75 / speed);
-          gsap.to(tl, { time, duration: dur, ease: "power1.inOut", overwrite: true });
-          trigger.setAttribute("aria-pressed", String(time >= END - 0.01));
-          next.textContent = time >= END - 0.01 ? "Reassemble ↑" : "Peel a layer ↓";
-        };
-        let scrollProgress = 0;
-        const activate = () => { manualAt = scrollProgress; go(target >= END - 0.01 ? 0 : END); };
-        trigger.addEventListener("click", activate);
-        next.addEventListener("click", () => {
-          manualAt = scrollProgress;
-          if (target >= END - 0.01) return go(0);
-          // Step from where the timeline is heading (not where it is mid-tween), so quick taps never repeat a layer.
-          const at = Math.max(target, tl.time());
-          const k = at < 1 ? 0 : Math.min(LAST, Math.round(-0.49 + (at - 1) / STEP) + 1);
-          go(k === LAST ? END : layerTime(k), 2);
-        });
-
-        if (window.matchMedia("(min-width: 1024px)").matches) {
-          const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-          gsap.registerPlugin(ScrollTrigger);
-          const header = document.querySelector("header")?.getBoundingClientRect().height ?? 68;
-          ScrollTrigger.create({
-            trigger: peel.closest<HTMLElement>("[data-hero]"),
-            start: `top ${header}px`,
-            end: "+=85%",
-            pin: true,
-            anticipatePin: 1,
-            onUpdate: (self) => {
-              scrollProgress = self.progress;
-              // A click/tap owns the timeline until the visitor scrolls a meaningful distance.
-              if (manualAt !== null && Math.abs(self.progress - manualAt) < 0.08) return;
-              manualAt = null;
-              target = self.progress * END;
-              gsap.to(tl, { time: target, duration: 0.35, ease: "power1.out", overwrite: true });
-              trigger.setAttribute("aria-pressed", String(self.progress > 0.99));
-              next.textContent = self.progress > 0.99 ? "Reassemble ↑" : "Peel a layer ↓";
-            },
-          });
-        }
-      });
-    }
-  }
+  import { initPeel } from "~/scripts/peel";
+  const el = document.querySelector<HTMLElement>("[data-peel]");
+  if (el) initPeel(el);
 </script>

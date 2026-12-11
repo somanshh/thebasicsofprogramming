@@ -5,18 +5,18 @@ const H = "visibility:hidden;opacity:0";
 const books = [
   [1, "Godan", "Premchand", 1936],
   [2, "Malgudi Days", "R. K. Narayan", 1943],
-  [3, "Wings of Fire", "A. P. J. Abdul Kalam", 1999],
+  [3, "Wings of Fire", "A. P. J. Kalam", 1999],
   [4, "Swami and Friends", "R. K. Narayan", 1935],
-  [5, "Gitanjali", "Rabindranath Tagore", 1910],
+  [5, "Gitanjali", "R. Tagore", 1910],
   [6, "The Guide", "R. K. Narayan", 1958],
 ] as const;
-const cols = [{ k: "id", x: 30 }, { k: "title", x: 66 }, { k: "author", x: 210 }, { k: "year", x: 372 }];
+const cols = [{ k: "id", x: 30 }, { k: "title", x: 62 }, { k: "author", x: 228 }, { k: "year", x: 390 }];
 const ry = (i: number) => 92 + i * 30;
 const rowAt = (id: number) => (id === 2 ? "3 5 7" : id === 4 ? "3 5" : "3");
 const index = [["Kalam", "3"], ["Narayan", "2, 4, 6"], ["Premchand", "1"], ["Tagore", "5"]];
 const spines = ["#F59E0B", "#3B82F6", "#22C55E", "#A855F7", "#EF4444", "#14B8A6", "#94A3B8", "#F59E0B", "#3B82F6"];
 ---
-<svg viewBox="0 0 640 400" role="img" aria-labelledby="lib-title lib-desc">
+<svg viewBox="0 0 640 400" style="--sd-minw:560px" role="img" aria-labelledby="lib-title lib-desc">
   <title id="lib-title">A library register as a database table, with a catalogue as its index</title>
   <desc id="lib-desc">A pile of books becomes a register with columns id, title, author and year, one row per book. Asked for R. K. Narayan's books from before 1950, the librarian first reads every row. With a catalogue sorted by author (an index), she jumps straight to rows 2, 4 and 6 and returns two: Malgudi Days (1943) and Swami and Friends (1935). A second register of loans links books to members by their ids. Borrowing a book changes both registers together, or not at all.</desc>
 
@@ -29,12 +29,12 @@ const spines = ["#F59E0B", "#3B82F6", "#22C55E", "#A855F7", "#EF4444", "#14B8A6"
 
   <g data-from="2" style={H}>
     <text x="20" y="40" class="label">register: books</text>
-    <rect x="20" y="52" width="400" height="214" rx="10" class="tbl" />
-    <rect x="20" y="52" width="400" height="30" rx="10" class="thead" />
+    <rect x="16" y="52" width="420" height="214" rx="10" class="tbl" />
+    <rect x="16" y="52" width="420" height="30" rx="10" class="thead" />
     {cols.map((c) => <text x={c.x} y="72" class="th">{c.k}</text>)}
     {books.map((b, i) => (
       <g>
-        <rect class="hl" data-at={rowAt(b[0])} x="24" y={ry(i) - 19} width="392" height="27" rx="5" fill="#F59E0B" />
+        <rect class="hl" data-at={rowAt(b[0])} x="20" y={ry(i) - 19} width="412" height="27" rx="5" fill="#F59E0B" />
         <text x={cols[0]!.x} y={ry(i)} class="td">{b[0]}</text>
         <text x={cols[1]!.x} y={ry(i)} class="td">{b[1]}</text>
         <text x={cols[2]!.x} y={ry(i)} class="td">{b[2]}</text>
@@ -43,76 +43,77 @@ const spines = ["#F59E0B", "#3B82F6", "#22C55E", "#A855F7", "#EF4444", "#14B8A6"
     ))}
   </g>
   <g data-only="2" style={H}>
-    <path d="M432 122h18M432 122l8-6M432 122l8 6" class="arrow" />
-    <text x="456" y="126" class="note-l">a row = one book</text>
+    <path d="M444 122h14M444 122l8-6M444 122l8 6" class="arrow" />
+    <text x="464" y="126" class="note-l">a row = one book</text>
     <path d="M226 46v-14" class="arrow" />
     <text x="236" y="30" class="note-l">a column = one kind of fact</text>
-    <text x="456" y="200" class="note-l">the register is</text>
-    <text x="456" y="220" class="note-l">a <tspan font-weight="700">table</tspan></text>
+    <text x="464" y="200" class="note-l">the register is</text>
+    <text x="464" y="222" class="note-l">a <tspan font-weight="700">table</tspan></text>
   </g>
 
   <g data-only="3" style={H}>
-    <text x="440" y="100" class="note-l">“R. K. Narayan's books</text>
-    <text x="440" y="120" class="note-l">from before 1950?”</text>
-    <text x="440" y="160" class="big">6 of 6</text>
-    <text x="440" y="182" class="note-l">rows read, one by one</text>
-    <text x="440" y="214" class="note-l">fine for 6 books,</text>
-    <text x="440" y="234" class="note-l">slow for 6 million</text>
+    <text x="452" y="100" class="note-l">“R. K. Narayan's</text>
+    <text x="452" y="121" class="note-l">books before 1950?”</text>
+    <text x="452" y="164" class="big">6 of 6</text>
+    <text x="452" y="188" class="note-l">rows read one by one</text>
+    <text x="452" y="222" class="note-l">fine for 6 books,</text>
+    <text x="452" y="243" class="note-l">slow for 6 million</text>
   </g>
 
   <g data-from="4" style={H}>
-    <text x="440" y="40" class="label">catalogue: by author</text>
-    <rect x="440" y="52" width="180" height="150" rx="10" class="tbl" />
+    <text x="452" y="40" class="label">catalogue: by author</text>
+    <rect x="452" y="52" width="184" height="150" rx="10" class="tbl" />
     {index.map(([a, ids], k) => (
       <g>
-        <rect class="hl" data-at={a === "Narayan" ? "4 5" : ""} x="444" y={68 + k * 32} width="172" height="26" rx="5" fill="#3B82F6" />
-        <text x="456" y={86 + k * 32} class="td">{a}</text>
-        <text x="604" y={86 + k * 32} text-anchor="end" class="td">→ {ids}</text>
+        <rect class="hl" data-at={a === "Narayan" ? "4 5" : ""} x="456" y={68 + k * 32} width="176" height="26" rx="5" fill="#3B82F6" />
+        <text x="466" y={86 + k * 32} class="td">{a}</text>
+        <text x="624" y={86 + k * 32} text-anchor="end" class="td">→ {ids}</text>
       </g>
     ))}
   </g>
   <g data-only="4" style={H}>
-    <text x="440" y="232" class="note-l">sorted, so she jumps</text>
-    <text x="440" y="252" class="note-l">straight to “N”: 3 rows</text>
+    <text x="452" y="228" class="note-l">sorted, so she jumps</text>
+    <text x="452" y="249" class="note-l">straight to “N”:</text>
+    <text x="452" y="270" class="note-l">just 3 rows</text>
   </g>
   <g data-only="5" style={H}>
-    <rect x="20" y="286" width="600" height="96" rx="10" class="card" />
-    <text x="36" y="312" class="mono-s">SELECT title, year FROM books</text>
-    <text x="36" y="332" class="mono-s">WHERE author = 'R. K. Narayan' AND year &lt; 1950;</text>
-    <text x="36" y="364" class="ok">→ Malgudi Days (1943) · Swami and Friends (1935)</text>
+    <rect x="16" y="286" width="620" height="100" rx="10" class="card" />
+    <text x="32" y="312" class="mono-s">SELECT title, year FROM books</text>
+    <text x="32" y="334" class="mono-s">WHERE author = 'R. K. Narayan' AND year &lt; 1950;</text>
+    <text x="32" y="368" class="ok">→ Malgudi Days (1943) · Swami and Friends (1935)</text>
   </g>
 
   <g data-from="6" style={H}>
     <text x="34" y="290" class="label">register: loans</text>
-    <rect x="20" y="300" width="250" height="62" rx="10" class="tbl" />
-    <text x="34" y="322" class="th">book_id</text><text x="120" y="322" class="th">member_id</text><text x="214" y="322" class="th">due</text>
-    <text x="34" y="348" class="td">2</text><text x="120" y="348" class="td">42</text><text x="214" y="348" class="td">20 Dec</text>
-    <path d="M38 338C10 250 10 140 26 122" class="link" />
+    <rect x="16" y="300" width="284" height="62" rx="10" class="tbl" />
+    <text x="30" y="322" class="th">book_id</text><text x="116" y="322" class="th">member_id</text><text x="222" y="322" class="th">due</text>
+    <text x="30" y="348" class="td">2</text><text x="116" y="348" class="td">42</text><text x="222" y="348" class="td">20 Dec</text>
+    <path d="M24 338C4 326 4 140 16 122" class="link" />
   </g>
   <g data-only="6" style={H}>
-    <text x="290" y="322" class="note-l">ids link the two registers:</text>
-    <text x="290" y="342" class="note-l">book 2 is with member 42</text>
+    <text x="316" y="324" class="note-l">ids link the two registers:</text>
+    <text x="316" y="346" class="note-l">book 2 is with member 42</text>
   </g>
   <g data-only="7" style={H}>
-    <rect x="290" y="286" width="330" height="96" rx="10" class="card" />
-    <text x="306" y="310" class="note-l">one loan = two changes:</text>
-    <text x="306" y="332" class="mono-s">① mark book 2 “issued”</text>
-    <text x="306" y="352" class="mono-s">② add the loans row</text>
-    <text x="306" y="374" class="ok">both, or neither ✓</text>
+    <rect x="312" y="282" width="324" height="108" rx="10" class="card" />
+    <text x="328" y="306" class="note-l">one loan = two changes:</text>
+    <text x="328" y="330" class="mono-s">① mark book 2 “issued”</text>
+    <text x="328" y="352" class="mono-s">② add the loans row</text>
+    <text x="328" y="378" class="ok">both, or neither ✓</text>
   </g>
 </svg>
 <style>
   .tbl { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; }
   .thead { fill: color-mix(in srgb, var(--ink) 8%, var(--surface-2)); }
-  .th { fill: var(--muted); font-size: 12.5px; font-weight: 600; }
-  .td { fill: var(--ink); font-size: 13px; }
-  .label { fill: var(--subtle); font-size: 13px; }
+  .th { fill: var(--muted); font-size: 15px; font-weight: 600; }
+  .td { fill: var(--ink); font-size: 15px; }
+  .label { fill: var(--muted); font-size: 15px; }
   .note { fill: var(--muted); font-size: 15px; }
-  .note-l { fill: var(--muted); font-size: 14px; }
+  .note-l { fill: var(--muted); font-size: 15px; }
   .big { fill: var(--ink); font-size: 30px; font-weight: 700; }
   .card { fill: var(--surface-2); stroke: var(--ink); stroke-width: 1.5; }
-  .mono-s { fill: var(--ink); font-size: 13px; }
-  .ok { fill: var(--ink); font-size: 13.5px; font-weight: 700; }
+  .mono-s { fill: var(--ink); font-size: 15px; }
+  .ok { fill: var(--ink); font-size: 15px; font-weight: 700; }
   .arrow { fill: none; stroke: #F59E0B; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .link { fill: none; stroke: #3B82F6; stroke-width: 2; stroke-dasharray: 5 5; }
 </style>

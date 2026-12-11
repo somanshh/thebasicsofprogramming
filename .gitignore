@@ -16,3 +16,4 @@ coverage
 .DS_Store
 worker-configuration.d.ts
 !.dev.vars.example
+.tmp/

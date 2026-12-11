@@ -16,8 +16,10 @@ function applyTheme(pref: ThemePref = currentPref()) {
   document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach((b) => {
     const on = b.dataset.themeChoice === pref;
     b.setAttribute("aria-checked", String(on));
-    b.tabIndex = on ? 0 : -1;
+    if (b.getAttribute("role") === "radio") b.tabIndex = on ? 0 : -1;
   });
+  const label = pref === "auto" ? "Auto" : pref === "light" ? "Light" : "Dark";
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-menu-btn]").forEach((b) => b.setAttribute("aria-label", `Colour theme: ${label}`));
 }
 function choose(pref: ThemePref) {
   try {
@@ -39,6 +41,37 @@ document.querySelectorAll<HTMLElement>("[data-theme-switch]").forEach((group) =>
       next.focus();
     });
   });
+});
+// Header theme menu (§0e.3): icon button → Auto · Light · Dark (menuitemradio).
+document.querySelectorAll<HTMLElement>("[data-theme-menu]").forEach((wrap) => {
+  const btn = wrap.querySelector<HTMLButtonElement>("[data-theme-menu-btn]")!;
+  const pop = wrap.querySelector<HTMLElement>("[data-theme-menu-list]")!;
+  const items = [...pop.querySelectorAll<HTMLButtonElement>("[data-theme-choice]")];
+  const open = () => {
+    pop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    (items.find((i) => i.getAttribute("aria-checked") === "true") ?? items[0]!).focus();
+  };
+  const close = (refocus = true) => {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (refocus) btn.focus();
+  };
+  btn.addEventListener("click", () => (pop.hidden ? open() : close()));
+  btn.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); } });
+  items.forEach((it, i) => {
+    it.addEventListener("click", () => { choose(parsePref(it.dataset.themeChoice)); close(); });
+    it.addEventListener("keydown", (e) => {
+      const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (step) { e.preventDefault(); items[(i + step + items.length) % items.length]!.focus(); }
+      else if (e.key === "Home") { e.preventDefault(); items[0]!.focus(); }
+      else if (e.key === "End") { e.preventDefault(); items[items.length - 1]!.focus(); }
+      else if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "Tab") close(false);
+    });
+  });
+  document.addEventListener("click", (e) => { if (!wrap.contains(e.target as Node)) close(false); });
 });
 applyTheme();
 // Auto mode switches live at 09:00 / 19:00 without a reload.

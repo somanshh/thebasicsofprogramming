@@ -13,7 +13,7 @@ const links: [P, P][] = [
 const routers = Object.entries(R) as [K, readonly [number, number]][];
 const pk = (x: number, y: number) => `translate(${x - 13} ${y - 10})`;
 ---
-<svg viewBox="0 0 640 400" role="img" aria-labelledby="post-title post-desc">
+<svg viewBox="0 0 640 400" style="--sd-minw:560px" role="img" aria-labelledby="post-title post-desc">
   <title id="post-title">A message crossing the internet like letters through the post</title>
   <desc id="post-desc">On the left, your computer; on the right, a server. Between them, seven routers connected like sorting offices. A large message is split into four numbered packets. The address is looked up in an address book (DNS). Each packet carries the from and to addresses and its number. Packets travel through different routers, arrive out of order, and one is lost. With registered post (TCP) the receiver asks for the missing one again and puts all four back in order. With postcards (UDP) a lost one is simply skipped.</desc>
   {links.map(([a, b]) => <path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} class="link" />)}
@@ -24,12 +24,12 @@ const pk = (x: number, y: number) => `translate(${x - 13} ${y - 10})`;
     </g>
   ))}
   <g>
-    <rect x="10" y="166" width="108" height="68" rx="12" class="endpoint" />
+    <rect x="2" y="166" width="124" height="68" rx="12" class="endpoint" />
     <text x="64" y="196" text-anchor="middle" class="ep-title">you</text>
     <text x="64" y="216" text-anchor="middle" class="ep-sub">198.51.100.7</text>
   </g>
   <g>
-    <rect x="522" y="166" width="108" height="68" rx="12" class="endpoint" />
+    <rect x="514" y="166" width="124" height="68" rx="12" class="endpoint" />
     <text x="576" y="196" text-anchor="middle" class="ep-title">server</text>
     <text x="576" y="216" text-anchor="middle" class="ep-sub">203.0.113.10</text>
   </g>
@@ -38,18 +38,18 @@ const pk = (x: number, y: number) => `translate(${x - 13} ${y - 10})`;
   <g data-only="1" style={H}>
     <rect x="12" y="318" width="168" height="36" rx="8" fill="#F59E0B" fill-opacity="0.95" />
     <text x="96" y="341" text-anchor="middle" class="on-accent">photo.jpg · 2 MB</text>
-    {[1, 2, 3].map((k) => <path d={`M${12 + k * 42} 318v36`} stroke="#0B0B0F" stroke-width="1.5" stroke-dasharray="4 4" />)}
+    {[1, 2, 3].map((k) => <path d={`M${12 + k * 42} 318v8M${12 + k * 42} 346v8`} stroke="#0B0B0F" stroke-width="2" />)}
     {[1, 2, 3, 4].map((k) => <g transform={`translate(${12 + (k - 1) * 44} 364)`}><rect width="38" height="26" rx="5" class="packet" /><text x="19" y="18" text-anchor="middle" class="pk-num">{k}/4</text></g>)}
     <path d="M64 236v74" class="ask" />
   </g>
 
   <!-- 2: look up the address (DNS) -->
   <g data-only="2" style={H}>
-    <rect x="136" y="6" width="368" height="54" rx="10" class="book" />
+    <rect x="108" y="4" width="424" height="58" rx="10" class="book" />
     <text x="320" y="28" text-anchor="middle" class="ep-sub">address book (DNS)</text>
     <text x="320" y="47" text-anchor="middle" class="mono-s">thebasicsofprogramming.com → 203.0.113.10</text>
-    <path d="M64 164C64 90 100 40 132 34" class="ask" />
-    <path d="M124 29l10 5-8 7" class="ask" />
+    <path d="M64 164C64 100 76 56 100 40" class="ask" />
+    <path d="M91 37l10 3-5 9" class="ask" />
   </g>
 
   <!-- 3: every envelope gets both addresses and its number -->
@@ -63,20 +63,20 @@ const pk = (x: number, y: number) => `translate(${x - 13} ${y - 10})`;
 
   <!-- 4: sorting offices pass each envelope one hop closer -->
   <g data-only="4" style={H}>
-    <g transform={pk(R.A[0], R.A[1] - 30)}><rect width="26" height="20" rx="4" class="packet" /><text x="13" y="15" text-anchor="middle" class="pk-num">1</text></g>
-    <g transform={pk(R.B[0], R.B[1] - 30)}><rect width="26" height="20" rx="4" class="packet" /><text x="13" y="15" text-anchor="middle" class="pk-num">2</text></g>
-    <g transform={pk(122, 150)}><rect width="26" height="20" rx="4" class="packet" /><text x="13" y="15" text-anchor="middle" class="pk-num">3</text></g>
-    <g transform={pk(122, 250)}><rect width="26" height="20" rx="4" class="packet" /><text x="13" y="15" text-anchor="middle" class="pk-num">4</text></g>
+    <g transform={pk(R.A[0], R.A[1] - 30)}><rect width="28" height="22" rx="4" class="packet" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">1</text></g>
+    <g transform={pk(R.B[0], R.B[1] - 30)}><rect width="28" height="22" rx="4" class="packet" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">2</text></g>
+    <g transform={pk(122, 150)}><rect width="28" height="22" rx="4" class="packet" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">3</text></g>
+    <g transform={pk(122, 250)}><rect width="28" height="22" rx="4" class="packet" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">4</text></g>
     <text x="320" y="384" text-anchor="middle" class="note">each router only knows the next hop</text>
   </g>
 
   <!-- 5: different routes, out of order, one lost -->
   <g data-only="5" style={H}>
-    <g transform={pk(R.G[0] + 50, R.G[1] - 40)}><rect width="26" height="20" rx="4" class="packet" /><text x="13" y="15" text-anchor="middle" class="pk-num">2</text></g>
-    <g transform={pk(R.F[0], R.F[1] - 30)}><rect width="26" height="20" rx="4" class="packet" /><text x="13" y="15" text-anchor="middle" class="pk-num">1</text></g>
-    <g transform={pk(R.D[0] + 50, R.D[1])}><rect width="26" height="20" rx="4" class="packet" /><text x="13" y="15" text-anchor="middle" class="pk-num">4</text></g>
-    <g transform={pk(R.E[0], R.E[1] - 32)}><rect width="26" height="20" rx="4" class="lost" /><text x="13" y="15" text-anchor="middle" class="pk-num">3</text></g>
-    <text x={R.E[0] + 26} y={R.E[1] - 34} class="lost-x">✗ lost</text>
+    <g transform={pk(R.G[0] + 50, R.G[1] - 40)}><rect width="28" height="22" rx="4" class="packet" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">2</text></g>
+    <g transform={pk(R.F[0], R.F[1] - 30)}><rect width="28" height="22" rx="4" class="packet" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">1</text></g>
+    <g transform={pk(R.D[0] + 50, R.D[1])}><rect width="28" height="22" rx="4" class="packet" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">4</text></g>
+    <g transform={pk(R.E[0], R.E[1] - 46)}><rect width="28" height="22" rx="4" class="lost" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">3</text></g>
+    <text x={R.E[0] + 26} y={R.E[1] - 48} class="lost-x">✗ lost</text>
     <text x="320" y="384" text-anchor="middle" class="note">2 arrives first · 3 never arrives</text>
   </g>
 
@@ -87,14 +87,14 @@ const pk = (x: number, y: number) => `translate(${x - 13} ${y - 10})`;
     <path d="M524 180C470 150 420 168 340 190" class="ask" />
     <text x="430" y="40" text-anchor="middle" class="mono-s">“got 1, 2, 4:</text>
     <text x="430" y="58" text-anchor="middle" class="mono-s">please resend 3”</text>
-    <g transform={pk(R.D[0] + 70, R.D[1] + 34)}><rect width="26" height="20" rx="4" class="packet resent" /><text x="13" y="15" text-anchor="middle" class="pk-num">3</text></g>
+    <g transform={pk(R.D[0] + 70, R.D[1] + 34)}><rect width="28" height="22" rx="4" class="packet resent" /><text x="14" y="16.5" text-anchor="middle" class="pk-num">3</text></g>
     <text x="320" y="384" text-anchor="middle" class="note">registered post: every envelope is signed for</text>
   </g>
 
   <!-- 7: postcard (UDP): no receipts, no resends -->
   <g data-only="7" style={H}>
-    {[[R.A, "pos"], [R.D, "pos"], [R.G, "pos"]].map(([p, l]) => <g transform={pk((p as readonly number[])[0]! + 32, (p as readonly number[])[1]! - 26)}><rect width="34" height="20" rx="4" class="postcard" /><text x="17" y="15" text-anchor="middle" class="pk-num">{l as string}</text></g>)}
-    <g transform={pk(R.E[0] + 32, R.E[1] - 26)}><rect width="34" height="20" rx="4" class="lost" /><text x="17" y="15" text-anchor="middle" class="pk-num">pos</text></g>
+    {[[R.A, "pos"], [R.D, "pos"], [R.G, "pos"]].map(([p, l]) => <g transform={pk((p as readonly number[])[0]! + 32, (p as readonly number[])[1]! - 26)}><rect width="40" height="22" rx="4" class="postcard" /><text x="20" y="16.5" text-anchor="middle" class="pk-num">{l as string}</text></g>)}
+    <g transform={pk(R.E[0] + 32, R.E[1] - 26)}><rect width="40" height="22" rx="4" class="lost" /><text x="20" y="16.5" text-anchor="middle" class="pk-num">pos</text></g>
     <text x={R.E[0] + 56} y={R.E[1] - 24} class="lost-x">✗</text>
     <text x="320" y="370" text-anchor="middle" class="note">postcards: fast, no receipts, nothing resent</text>
     <text x="320" y="390" text-anchor="middle" class="note">a lost one is skipped; the next update is already coming</text>
@@ -107,16 +107,16 @@ const pk = (x: number, y: number) => `translate(${x - 13} ${y - 10})`;
   .router-mark { fill: none; stroke: #3B82F6; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .endpoint { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2; }
   .ep-title { fill: var(--ink); font-size: 16px; font-weight: 600; }
-  .ep-sub { fill: var(--muted); font-size: 13px; }
+  .ep-sub { fill: var(--muted); font-size: 15px; }
   .packet { fill: #3B82F6; }
   .packet.resent { fill: #22C55E; }
   .postcard { fill: #A855F7; }
   .lost { fill: #94A3B8; fill-opacity: 0.6; stroke: #EF4444; stroke-width: 1.5; stroke-dasharray: 3 3; }
-  .lost-x { fill: #DC2626; font-size: 13px; font-weight: 700; }
-  .pk-num { fill: #FFFFFF; font-size: 12.5px; font-weight: 700; }
-  .on-accent { fill: #0B0B0F; font-size: 14px; font-weight: 600; }
+  .lost-x { fill: #DC2626; font-size: 15px; font-weight: 700; }
+  .pk-num { fill: #FFFFFF; font-size: 15px; font-weight: 700; }
+  .on-accent { fill: #0B0B0F; font-size: 15px; font-weight: 600; }
   .book, .card { fill: var(--surface-2); stroke: var(--ink); stroke-width: 1.5; }
-  .mono-s { fill: var(--ink); font-size: 14px; }
+  .mono-s { fill: var(--ink); font-size: 15px; }
   .ask { fill: none; stroke: #F59E0B; stroke-width: 2.5; stroke-dasharray: 6 5; stroke-linecap: round; stroke-linejoin: round; }
   .note { fill: var(--muted); font-size: 15px; }
   .ok { fill: var(--ink); font-size: 15px; font-weight: 700; }

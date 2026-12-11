@@ -73,3 +73,6 @@ export const TURNSTILE_SITE_KEY =
  */
 const CF_BEACON_TOKEN_PRODUCTION = "";
 export const CF_BEACON_TOKEN = BUILD_ENV === "production" ? CF_BEACON_TOKEN_PRODUCTION : "";
+
+/** The flagship explainer: the hero's "Start with the full explainer" CTA points here. */
+export const FLAGSHIP_PATH = "/learn/explainers/what-happens-when-you-click-a-button";
