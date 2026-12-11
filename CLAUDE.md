@@ -13,6 +13,7 @@ This is the live site thebasicsofprogramming.com (Astro on Cloudflare Workers + 
 - Deploy by hand. Production deploys only through CI: push to `main` → CI → Deploy (staging → e2e → production).
 
 ## Always
+- Dependabot PRs: never press GitHub's Merge button (it makes dependabot[bot] the author and adds a `Co-authored-by` trailer). When the PR's CI is green: `gh pr checkout <n> && git reset --soft origin/main && git commit -m "chore(deps): <what>" && git push origin HEAD:main`, then close the PR with a comment.
 - Run the checks before pushing:
   `npm run check && npm test -- --reporter=dot && npm run build && npx playwright test --reporter=line`
 - Keep the design system: colour, spacing and type tokens in `src/styles/global.css`. Use the spacing tokens (`py-section`, `mt-group`, `gap-cards`, `mt-head`), not one-off values.

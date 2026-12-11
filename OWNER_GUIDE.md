@@ -61,4 +61,4 @@ Portfolio (`portfolio/`):
 - Never commit `.env` or any file with passwords or keys, and never paste secrets into chats, issues or pull requests.
 - Never change DNS records in Cloudflare (especially MX/TXT: they make your email work), unless a guide from Cloudflare or Google tells you exactly what to add.
 - Bank details live only in Cloudflare Worker secrets. Never put them in a file.
-- Don't merge Dependabot pull requests whose checks are red. Major upgrades are switched off on purpose; they're planned one at a time.
+- Don't click **Merge** on Dependabot pull requests: that would list the Dependabot bot as a contributor. When one has green checks, ask Claude: "apply Dependabot PR #N as my own commit and close it". Major upgrades are switched off on purpose; they're planned one at a time.
