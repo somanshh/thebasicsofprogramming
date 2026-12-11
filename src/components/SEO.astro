@@ -25,7 +25,7 @@ const card = Astro.isPrerendered && (ogCard || !noindex)
   : null;
 const image = new URL(ogImage ?? (card ? `/og/${card.key}.png` : "/og/default.png"), origin).toString();
 const site = [
-  { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE.productionUrl}/#org`, name: SITE.name, url: SITE.productionUrl, logo: { "@type": "ImageObject", url: `${SITE.productionUrl}/icon-512.png`, width: 512, height: 512 }, email: SITE.contactEmail, sameAs: activeSocials.map((s) => s.url) },
+  { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE.productionUrl}/#org`, name: SITE.name, description: SITE.tagline, url: SITE.productionUrl, logo: { "@type": "ImageObject", url: `${SITE.productionUrl}/icon-512.png`, width: 512, height: 512 }, email: SITE.contactEmail, sameAs: activeSocials.map((s) => s.url) },
   { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE.productionUrl}/#website`, name: "The Basics of Programming", alternateName: ["thebasicsofprogramming", "TBOP"], url: SITE.productionUrl, publisher: { "@id": `${SITE.productionUrl}/#org` }, inLanguage: "en" },
 ];
 ---

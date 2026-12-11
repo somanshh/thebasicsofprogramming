@@ -21,12 +21,12 @@ const explainers = (await getCollection("explainers", (e) => !e.data.draft)).sor
 const videos = await getCollection("videos");
 const teaser = SERVICES.filter((s) => s.bookable && !s.demo).slice(0, 3);
 const how = [
-  { n: "01", t: "Start with life", d: "Every idea starts as something you already know: a recipe, a food-delivery app, the post office." },
+  { n: "01", t: "Start with something you know", d: "Every idea starts as something you already know: a recipe, a food-delivery app, the post office." },
   { n: "02", t: "See it work", d: "Step through a live diagram until you can picture what's happening, one move at a time." },
-  { n: "03", t: "Go one layer down", d: "When it's clear, peel back the next layer. Simple, then Deeper, then Engineer." },
+  { n: "03", t: "Go one layer deeper", d: "When it's clear, peel back the next layer. Simple, then Deeper, then Engineer." },
 ];
 ---
-<Base description="Learn programming from the ground up. Free interactive explainers that start from real life and peel tech down to the 0s and 1s, plus affordable one-on-one mentorship." showReviews={reviewsOn}>
+<Base description="Making programming simple, one concept at a time. Free interactive explainers that start from real life and peel tech down to the 0s and 1s, plus affordable one-on-one mentorship." showReviews={reviewsOn}>
   <section class="hero container-x py-group" data-hero>
     <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
       <div>
@@ -45,7 +45,7 @@ const how = [
   <section class="section border-t border-border lg:!pt-16" aria-labelledby="how-h">
     <div class="container-x">
       <p class="eyebrow">how we teach</p>
-      <h2 id="how-h" class="h2 mt-3 max-w-[22ch]">Basics first. Analogy first. Then one layer at a time.</h2>
+      <h2 id="how-h" class="h2 mt-3 max-w-[22ch]">Start with something you know. See it work. Then go one layer deeper.</h2>
       <ol class="mt-group grid gap-cards md:grid-cols-3">
         {how.map((s) => (
           <li class="step-card p-6">

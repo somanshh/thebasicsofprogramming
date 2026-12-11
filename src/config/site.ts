@@ -7,7 +7,7 @@ export const SITE = {
   shortName: "TBOP",
   domain: "thebasicsofprogramming.com",
   productionUrl: "https://thebasicsofprogramming.com",
-  tagline: "Clear the basics. Nothing looks complex after that.",
+  tagline: "Making programming simple, one concept at a time.",
   description:
     "Interactive explainers that take tech from a real-life analogy all the way down to the 0s and 1s, plus 1-on-1 mentorship on a sliding scale.",
   contactEmail: "learn@thebasicsofprogramming.com",
