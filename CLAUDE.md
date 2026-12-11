@@ -1,0 +1,29 @@
+# Rules for any Claude session in this repo
+
+This is the live site thebasicsofprogramming.com (Astro on Cloudflare Workers + D1). The owner is not a specialist: explain plainly, and keep changes small and safe. Owner guide: `OWNER_GUIDE.md`.
+
+## Never
+- Commit or print secrets. `.env*`, `.dev.vars*` and `*.local.*` stay untracked. Run `scripts/secret-scan.sh` before every push and stop if it reports anything.
+- Put personal details anywhere: phone numbers, addresses, date of birth, personal Gmail, family, health, recommenders or application IDs. The only public email is `learn@thebasicsofprogramming.com`.
+- Invent testimonials, students, numbers, awards or claims. Empty states are fine; fake content is not.
+- Add AI or tool attribution: no `Co-Authored-By`, no "Generated with", no model names in commits, PRs, code or docs. The `commit-msg` hook rejects them. Use conventional commits (`feat:`, `fix:`, `chore:` …).
+- Touch DNS, MX, TXT, SPF, DKIM or DMARC records.
+- Put bank details anywhere except Worker secrets (`BANK_*`, set with `wrangler secret put`). Test fixtures use obviously fake values.
+- Link or mention the owner's GitHub profile on the site (hidden by owner).
+- Deploy by hand. Production deploys only through CI: push to `main` → CI → Deploy (staging → e2e → production).
+
+## Always
+- Run the checks before pushing:
+  `npm run check && npm test -- --reporter=dot && npm run build && npx playwright test --reporter=line`
+- Keep the design system: colour, spacing and type tokens in `src/styles/global.css`. Use the spacing tokens (`py-section`, `mt-group`, `gap-cards`, `mt-head`), not one-off values.
+- Keep both themes (Auto/Light/Dark) passing WCAG AA. `scripts/contrast.mjs` and the axe tests check this.
+- Keep diagram text ≥ 13 px rendered, and keep explainer steps fixed-size (tests enforce both).
+- Respect reduced motion. At most one mascot (`Mascot.astro`) per screen.
+- Database changes need a migration in `migrations/`, with a backup exported first.
+- Major dependency upgrades: one at a time, on a branch, with the full test suite green.
+
+## Where things live
+- Explainers `src/content/explainers/` · diagrams `src/components/diagrams/`
+- Resources `src/content/resources/` (README: "Add or remove a free resource")
+- Prices `src/config/services.ts` · roadmap `src/config/roadmap.ts` · links and features `src/config/site.ts`
+- Legal pages `src/pages/{privacy,terms,refund-policy}.mdx`

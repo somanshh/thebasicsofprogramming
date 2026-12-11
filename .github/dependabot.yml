@@ -1,4 +1,5 @@
-# Monthly, grouped minor/patch updates (SPEC §10). Majors arrive as separate PRs for a deliberate review.
+# One grouped minor/patch PR per ecosystem per month. Major upgrades are ignored here:
+# they are planned deliberately, one at a time, with their own tests (see OWNER_GUIDE.md / Backlog).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,6 +10,9 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore(deps)"
   - package-ecosystem: github-actions
@@ -18,5 +22,8 @@ updates:
     groups:
       actions-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore(ci)"

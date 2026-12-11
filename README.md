@@ -4,6 +4,8 @@ Source for [thebasicsofprogramming.com](https://thebasicsofprogramming.com): a l
 
 Astro 5 · TypeScript · Tailwind CSS v4 · Cloudflare Workers (static assets + SSR) · D1 + Drizzle · Zod · Resend · Turnstile. No client framework: interactivity is small vanilla TypeScript.
 
+> **Owner guide:** [`OWNER_GUIDE.md`](OWNER_GUIDE.md) explains, in plain English, how to change the site, what happens after a push, how to undo a change and where each kind of content lives. Rules for Claude sessions: [`CLAUDE.md`](CLAUDE.md).
+
 ## Architecture
 
 ```
