@@ -48,6 +48,8 @@ const levels = [
   .depth-more > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 180ms var(--ease-out); }
   .depth-more[open] > summary::before { transform: rotate(45deg); }
   .depth-more-body { padding-top: 6px; }
+  /* A note after the disclosure ("Where the analogy breaks") gets its own divider so it never reads as the disclosure's body. */
+  .depth-more + * { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--border); }
   .seg-btn[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border); }
 </style>
 <script>
