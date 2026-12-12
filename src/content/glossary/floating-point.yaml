@@ -1,0 +1,4 @@
+term: floating point
+aliases: []
+short: "The way computers store numbers with a decimal point, like 3.14. It's very close, but often not perfectly exact."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

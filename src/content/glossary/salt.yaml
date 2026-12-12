@@ -1,0 +1,3 @@
+term: salt
+aliases: ["salts"]
+short: "A random extra value added to each password before hashing, so two people with the same password still get different scrambles."

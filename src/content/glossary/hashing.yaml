@@ -1,0 +1,3 @@
+term: hashing
+aliases: ["hash"]
+short: "Turning data into a fixed-length scramble that can't be turned back. The same input always gives the same scramble."

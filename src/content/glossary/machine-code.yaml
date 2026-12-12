@@ -1,0 +1,4 @@
+term: machine code
+aliases: []
+short: "Instructions written as 0s and 1s, the only language a processor understands directly. Every program is turned into this before it runs."
+learnMore: /learn/explainers/what-is-programming

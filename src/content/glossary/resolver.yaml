@@ -1,0 +1,4 @@
+term: DNS resolver
+aliases: ["resolver"]
+short: "The helper that looks up a website's address for your device, asking other DNS servers if needed and remembering answers for next time."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

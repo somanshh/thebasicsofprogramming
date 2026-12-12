@@ -41,7 +41,7 @@ That recipe is a **program**. The chef is the **computer**. And you, writing ins
 <StepDiagram id="recipe" label="A recipe being followed line by line" steps={[
   { title: "A program is a list of instructions", text: "This is the whole program: six lines, written down before anything happens. The chef hasn't started yet.", dot: [34, 65] },
   { title: "Line 1, exactly as written", text: "The chef starts at the top and does precisely what line 1 says. One and a half cups of water go into the pan. Not a bowl, not two cups.", dot: [34, 91], detail: "A computer runs instructions <b>sequentially</b>: one after another, top to bottom, unless an instruction tells it to jump somewhere else." },
-  { title: "Then line 2, never skipping ahead", text: "Only when line 1 is done does the chef move to line 2. Order matters. Swap lines 1 and 2, and they'd heat an empty pan.", dot: [34, 137], detail: "“Heat <i>until</i> it boils” is a <b>loop</b>: keep doing something while a condition is still false." },
+  { title: "Then line 2, never skipping ahead", text: "Only when line 1 is done does the chef move to line 2. Order matters. Swap lines 1 and 2, and they'd heat an empty pan.", dot: [34, 137], detail: "“Heat <i>until</i> it boils” is a <b>loop</b>: keep doing something while a [[condition|condition]] is still false." },
   { title: "Line 3: the noodles", text: "In go the noodles, into the boiling water. So far, so good.", dot: [34, 183] },
   { title: "Line 4: “some” spice mix?", text: "Now the chef is stuck. How much is “some”? A person would guess. A computer can't. An unclear or wrong instruction like this is called a <b>bug</b>.", dot: [34, 229], detail: "Real computers don't freeze politely. A vague instruction usually isn't even allowed: the language rejects it with an <b>error</b>. Or worse, it means something you didn't intend, and the program quietly does the wrong thing." },
   { title: "Fix the bug: be precise", text: "You change line 4 to “Add 1 sachet of spice mix.” Finding the unclear step and rewriting it is called <b>debugging</b>. It's a big part of every programmer's day.", dot: [34, 229] },
@@ -66,7 +66,7 @@ Programming is giving very clear instructions to something that follows them lit
 
 How your recipe becomes something a machine can follow.
 
-<Point n={1} c="js" label="A programming language">Python, C++, Java and JavaScript are small, strict languages. Each has exact rules, called its syntax, and an exact meaning for every instruction.</Point>
+<Point n={1} c="js" label="A programming language">Python, C++, Java and JavaScript are small, strict languages. Each has exact rules, called its <Term t="syntax">syntax</Term>, and an exact meaning for every instruction.</Point>
 <Point n={2} c="cpu" label="The chip only reads 0s and 1s">The processor, the chip that does the work, understands only machine code: very simple instructions stored as 0s and 1s. So your program has to be translated.</Point>
 <Point n={3} c="api" label="Translate it all first">A <Term t="compiler">compiler</Term> translates the whole program before it runs, like translating a whole cookbook in one go. C, C++, Go and Rust usually work this way.</Point>
 <Point n={4} c="net" label="Translate as you go">An <Term t="interpreter">interpreter</Term> carries out your program step by step while it runs, like a translator standing next to the chef. Python and JavaScript usually start this way.</Point>
@@ -96,9 +96,9 @@ What happens to one line, `total = price * 2`, on its way to the CPU.
 <Point n={1} c="ui" label="Source code">Your program starts as plain text in a file. To the computer, it's just characters.</Point>
 <Point n={2} c="js" label="Tokens">A lexer splits the text into tokens, the words of the language: total, =, price, *, 2. Spaces and comments are dropped.</Point>
 <Point n={3} c="api" label="The syntax tree">A parser checks the tokens against the grammar and builds an abstract syntax tree (AST): “assign price times 2 to total”. A missing bracket is caught here as a syntax error.</Point>
-<Point n={4} c="db" label="Checking the meaning">Names are looked up and, in typed languages, types are checked. Is `price` defined, and can it be multiplied?</Point>
-<Point n={5} c="cpu" label="Machine code, ahead of time">C, C++, Rust and Go compile straight to machine code for one kind of CPU, such as x86-64 or ARM64. The result is a file the operating system can run directly.</Point>
-<Point n={6} c="bits" label="Bytecode and a virtual machine">Python, Java and C# compile to bytecode for a virtual machine. The JVM, .NET and JavaScript engines also compile busy code to machine code while it runs, which is called <Term t="jit">JIT</Term> compilation.</Point>
+<Point n={4} c="db" label="Checking the meaning">Names are looked up and, in typed languages, <Term t="type">types</Term> are checked. Is `price` defined, and can it be multiplied?</Point>
+<Point n={5} c="cpu" label="Machine code, ahead of time">C, C++, Rust and Go compile straight to <Term t="machine-code">machine code</Term> for one kind of <Term t="cpu">CPU</Term>, such as x86-64 or ARM64. The result is a file the <Term t="os">operating system</Term> can run directly.</Point>
+<Point n={6} c="bits" label="Bytecode and a virtual machine">Python, Java and C# compile to <Term t="bytecode">bytecode</Term> for a <Term t="virtual-machine">virtual machine</Term>. The JVM, .NET and JavaScript engines also compile busy code to machine code while it runs, which is called <Term t="jit">JIT</Term> compilation.</Point>
 
 <MoreDetail summary="See Python's bytecode yourself">
 
@@ -113,7 +113,7 @@ CPython's virtual machine interprets this bytecode. JavaScript engines such as V
 
 </MoreDetail>
 
-**Where the analogy breaks:** a recipe is a straight list, but programs also branch (`if`), repeat (loops), call other recipes (functions) and keep notes as they go (variables in memory). And the “chef” can follow millions of these steps every second.
+**Where the analogy breaks:** a recipe is a straight list, but programs also branch (`if`), repeat (loops), call other recipes (<Term t="function">functions</Term>) and keep notes as they go (<Term t="variable">variables</Term> in memory). And the “chef” can follow millions of these steps every second.
 
 </Fragment>
 </Depth>
@@ -121,7 +121,7 @@ CPython's virtual machine interprets this bytecode. JavaScript engines such as V
 <RememberThis text="A computer does exactly what you say, not what you mean. Programming is learning to say exactly what you mean." />
 
 <YouveMetIt items={[
-  { title: "A boring weekly report", text: "A job that takes 2½ hours by hand every week can run in under a minute as a script, every week, forever. That's why people learn to program." },
+  { title: "A boring weekly report", text: "A job that takes 2½ hours by hand every week can run in under a minute as a [[script|script]], every week, forever. That's why people learn to program." },
   { title: "Giving directions", text: "“Second left after the petrol pump, then straight until the school gate” is a program for a lost friend." },
   { title: "Your phone's alarm", text: "“If it's a weekday and the time is 7:00, ring.” Someone wrote that rule as code." },
   { title: "Cricket's DRS", text: "Ball-tracking software follows a precise set of steps to predict whether the ball would hit the stumps." },

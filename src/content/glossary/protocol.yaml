@@ -1,0 +1,4 @@
+term: protocol
+aliases: []
+short: "An agreed set of rules for how two systems talk, so both sides know what each message means and what to send next."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

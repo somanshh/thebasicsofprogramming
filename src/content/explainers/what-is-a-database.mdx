@@ -35,7 +35,7 @@ One more rule: when you borrow a book, two things must happen **together**: the 
 
 That is a **database**. The registers are **tables**, each line is a **row**, each heading is a **column**. The catalogue is an **index**. Your question is a **query**. The librarian is the **database engine**. And "both or neither" is a **transaction**.
 
-**You use one every few minutes:** when you search for a username, open your order history or pay by UPI, a database answers in milliseconds.
+**You use one every few minutes:** when you search for a username, open your order history or pay by <Term t="upi">UPI</Term>, a database answers in milliseconds.
 
 </Imagine>
 
@@ -47,7 +47,7 @@ That is a **database**. The registers are **tables**, each line is a **row**, ea
   { title: "The catalogue: an index", text: "The catalogue is sorted by author, so the librarian jumps straight to “Narayan” and finds the three matching row ids. That's an <b>index</b>: a sorted shortcut to the rows you want.", detail: "Most databases store indexes as <b>B-trees</b>: sorted, very wide trees. Even a table with a billion rows needs only a handful of steps to reach any value." },
   { title: "The answer", text: "Of those three rows, two are from before 1950. The librarian hands you <i>Malgudi Days</i> (1943) and <i>Swami and Friends</i> (1935). The question you asked is a <b>query</b>, and many databases understand a language for it called <b>SQL</b>.", detail: "The database's <b>query planner</b> decides whether to use the index or scan the table. You say <i>what</i> you want; it works out <i>how</i>." },
   { title: "Registers that point to each other", text: "Loans live in their own table. A loan row doesn't copy the book's title or the member's name. It just stores their ids: book 2, member 42. Keeping each fact in one place means it never goes out of date.", detail: "book_id is a <b>foreign key</b>: it must match an id in the books table. Combining tables on these ids at query time is a <b>join</b>." },
-  { title: "All or nothing: a transaction", text: "Borrowing a book is two changes: mark book 2 as issued, and add the loan row. A <b>transaction</b> groups them. Either both happen, or, if anything fails, neither does. Nobody ever sees half a loan.", detail: "This is the <b>A</b> (atomicity) in <b>ACID</b>. The database writes its intentions to a log first, so it can finish or undo the work even after a crash." },
+  { title: "All or nothing: a transaction", text: "Borrowing a book is two changes: mark book 2 as issued, and add the loan row. A <b>transaction</b> groups them. Either both happen, or, if anything fails, neither does. Nobody ever sees half a loan.", detail: "This is the <b>A</b> (atomicity) in [[acid|<b>ACID</b>]]. The database writes its intentions to a log first, so it can finish or undo the work even after a crash." },
 ]}>
   <LibraryDiagram />
 </StepDiagram>
@@ -69,7 +69,7 @@ A database is where an app keeps what it must remember, organised so it's quick 
 
 The library, written in SQL.
 
-<Point n={1} c="db" label="Make the register">Most databases you'll meet first are relational, and you talk to them in <Term t="sql">SQL</Term>. `CREATE TABLE books` sets up a register with a column for each fact.</Point>
+<Point n={1} c="db" label="Make the register">Most databases you'll meet first are <Term t="relational">relational</Term>, and you talk to them in <Term t="sql">SQL</Term>. `CREATE TABLE books` sets up a register with a column for each fact.</Point>
 <Point n={2} c="api" label="Add the catalogue">An index on the author column lets the database jump straight to one author's books. Without it, the database reads every row.</Point>
 <Point n={3} c="js" label="Ask the question">A SELECT asks for exactly the rows you need, such as R. K. Narayan's books from before 1950. The database works out how to find them.</Point>
 <Point n={4} c="net" label="Why the index matters">If you halve the list with each check, like looking up a word in a dictionary, you find @yourname among 2 billion accounts in about 31 checks. That's because 2³¹ is just over 2 billion.</Point>
@@ -112,8 +112,8 @@ How the catalogue really works, and what keeps your data safe.
 <Point n={1} c="db" label="B-tree pages">An index is a balanced <Term t="b-tree">B-tree</Term> of pages, each holding hundreds of sorted keys. Three or four levels cover hundreds of millions of rows, so a lookup is just a few page reads.</Point>
 <Point n={2} c="api" label="Composite indexes">An index on `(author, year)` helps when you filter by author, but not by year alone: the leftmost-prefix rule. EXPLAIN shows which index the database chose.</Point>
 <Point n={3} c="net" label="ACID">Atomicity, consistency, isolation, durability: all or nothing, the rules always hold, nobody sees half-done work, and committed means saved. Most engines keep these promises with a write-ahead log, written before the data files.</Point>
-<Point n={4} c="js" label="SQL and NoSQL">Relational databases give you tables, joins and strong transactions. Document, key-value and wide-column stores trade some of that for flexible shapes and spreading data across many machines.</Point>
-<Point n={5} c="cpu" label="UPI, precisely">A UPI payment spans two banks, so no single database <Term t="transaction">transaction</Term> covers both sides. A protocol keeps the promise instead: if the credit fails after the debit, the debit is reversed.</Point>
+<Point n={4} c="js" label="SQL and NoSQL">Relational databases give you tables, <Term t="join">joins</Term> and strong transactions. Document, <Term t="key-value">key-value</Term> and wide-column stores trade some of that for flexible shapes and spreading data across many machines.</Point>
+<Point n={5} c="cpu" label="UPI, precisely">A UPI payment spans two banks, so no single database <Term t="transaction">transaction</Term> covers both sides. A <Term t="protocol">protocol</Term> keeps the promise instead: if the credit fails after the debit, the debit is reversed.</Point>
 
 <MoreDetail>
 

@@ -1,0 +1,4 @@
+term: script
+aliases: []
+short: "A short program that automates a job, like renaming a thousand files or building a weekly report, so you don't do it by hand."
+learnMore: /learn/explainers/what-is-programming

@@ -1,0 +1,4 @@
+term: hexadecimal
+aliases: ["hex"]
+short: "Counting in sixteen: 0\u20139, then A\u2013F. Programmers use it because one hex digit is exactly four bits, so bytes are short to write."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

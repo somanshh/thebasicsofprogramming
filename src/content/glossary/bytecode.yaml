@@ -1,0 +1,4 @@
+term: bytecode
+aliases: []
+short: "A compact, in-between form of a program: simpler than your code, but not yet machine code. A virtual machine runs it."
+learnMore: /learn/explainers/what-is-programming

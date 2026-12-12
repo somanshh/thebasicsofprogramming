@@ -7,8 +7,8 @@ export interface SoonTopic { id: string; title: string; note: string; prerequisi
 
 export const COMING_SOON: SoonTopic[] = [
   { id: "what-is-an-algorithm", title: "What is an algorithm?", note: "Step-by-step recipes for solving problems, and why some are much faster than others.", prerequisites: ["what-is-programming"] },
-  { id: "what-is-an-api", title: "What is an API?", note: "How one program asks another for something, like an app asking a server for your messages.", prerequisites: ["how-the-internet-delivers-a-message", "what-is-a-database"] },
-  { id: "how-passwords-are-kept-safe", title: "How passwords are kept safe", note: "Hashing, salts and why a site should never be able to tell you your own password.", prerequisites: ["how-0s-and-1s-become-everything", "what-is-a-database"] },
+  { id: "what-is-an-api", title: "What is an API?", note: "How one program asks another for something, like an app asking a [[server|server]] for your messages.", prerequisites: ["how-the-internet-delivers-a-message", "what-is-a-database"] },
+  { id: "how-passwords-are-kept-safe", title: "How passwords are kept safe", note: "[[hashing|Hashing]], [[salt|salts]] and why a site should never be able to tell you your own password.", prerequisites: ["how-0s-and-1s-become-everything", "what-is-a-database"] },
   { id: "what-is-the-cloud", title: "What is “the cloud”?", note: "Someone else's computers, rented by the minute, and what that changes for apps.", prerequisites: ["how-the-internet-delivers-a-message"] },
 ];
 

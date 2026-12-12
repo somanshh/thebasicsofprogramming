@@ -1,0 +1,4 @@
+term: compression
+aliases: ["compressed"]
+short: "Making a file smaller by storing it more cleverly, for example writing \"100 blue dots\" instead of listing each blue dot."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

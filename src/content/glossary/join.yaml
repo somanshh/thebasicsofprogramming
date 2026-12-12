@@ -1,0 +1,4 @@
+term: join
+aliases: ["joins"]
+short: "Combining rows from two tables that share an id, like matching each loan to the book and member it points to."
+learnMore: /learn/explainers/what-is-a-database

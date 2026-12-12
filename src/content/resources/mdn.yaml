@@ -2,7 +2,7 @@ title: "JavaScript and the web: MDN"
 url: "https://developer.mozilla.org/en-US/docs/Learn_web_development"
 group: official
 order: 40
-why: "The reference web developers use every day. Its learning area teaches HTML, CSS and JavaScript properly, in order."
+why: "The reference web developers use every day. Its learning area teaches [[html|HTML]], [[css|CSS]] and [[javascript|JavaScript]] properly, in order."
 forWho: "Anyone building for the web, from a first web page to real JavaScript."
 links:
   - label: "Learn web development"

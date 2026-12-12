@@ -5,6 +5,11 @@ import Icon from "~/components/ui/Icon.astro";
 import { getCollection } from "astro:content";
 import { SOCIALS } from "~/config/site";
 import { COMING_SOON } from "~/config/roadmap";
+import { glossaryMap } from "~/lib/glossary";
+import { withTerms } from "~/lib/term-markup";
+const gmap = await glossaryMap();
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const t = (s: string) => withTerms(esc(s), gmap, "/learn");
 export const prerender = true;
 const explainers = (await getCollection("explainers", (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const first = explainers[0]!;
@@ -92,8 +97,8 @@ const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title
       <article class="mt-group rounded-3xl border border-border-strong bg-surface p-6 md:p-10" data-resource={r.id}>
         <p class="font-mono text-xs uppercase tracking-wider text-accent-strong">Where my basics started</p>
         <h3 class="mt-3 text-step-2 font-semibold">{r.data.title}</h3>
-        <p class="mt-4 max-w-[62ch] text-step-1 leading-snug">{r.data.why}</p>
-        <p class="mt-4 max-w-[62ch] text-muted"><span class="font-medium text-ink">For: </span>{r.data.forWho}</p>
+        <p class="mt-4 max-w-[62ch] text-step-1 leading-snug" set:html={t(r.data.why)} />
+        <p class="mt-4 max-w-[62ch] text-muted"><span class="font-medium text-ink">For: </span><Fragment set:html={t(r.data.forWho)} /></p>
         <div class="mt-6 flex flex-wrap gap-3">
           {(r.data.links ?? [{ label: "Open", url: r.data.url }]).map((l, i) => (
             <a href={l.url} target="_blank" rel="noopener noreferrer" class:list={["btn", i === 0 ? "btn-primary" : "btn-secondary"]}>{l.label} <Icon name="arrow-up-right" size={16} /><span class="sr-only"> (opens in a new tab)</span></a>
@@ -112,8 +117,8 @@ const comingSoon = COMING_SOON.filter((s) => !live.has(s.id)).map((s) => s.title
               {items.map((r) => (
                 <li class="card flex h-full flex-col p-5" data-resource={r.id}>
                   <a href={r.data.url} target="_blank" rel="noopener noreferrer" class="group flex items-start justify-between gap-3 font-semibold hover:text-accent-strong">{r.data.title}<Icon name="arrow-up-right" size={18} class="shrink-0 text-subtle group-hover:text-accent-strong" /><span class="sr-only"> (opens in a new tab)</span></a>
-                  <p class="mt-3 text-sm text-muted">{r.data.why}</p>
-                  <p class="mt-3 text-sm"><span class="font-medium">For: </span><span class="text-muted">{r.data.forWho}</span></p>
+                  <p class="mt-3 text-sm text-muted" set:html={t(r.data.why)} />
+                  <p class="mt-3 text-sm"><span class="font-medium">For: </span><span class="text-muted" set:html={t(r.data.forWho)} /></p>
                   {r.data.links && r.data.links.length > 1 && (
                     <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       {r.data.links.map((l) => <a href={l.url} target="_blank" rel="noopener noreferrer" class="text-accent-strong underline underline-offset-4">{l.label}<span class="sr-only"> (opens in a new tab)</span></a>)}

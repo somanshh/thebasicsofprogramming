@@ -1,5 +1,6 @@
 ---
 import Base from "~/layouts/Base.astro";
+import Term from "~/components/explainer/Term.astro";
 import FounderCard from "~/components/FounderCard.astro";
 import Icon from "~/components/ui/Icon.astro";
 import { SITE } from "~/config/site";
@@ -30,7 +31,7 @@ const values = [
     <p class="lede mt-5 max-w-[46ch]">From the basics to what actually happens behind the scenes.</p>
     <div class="mt-8 grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
       <div class="prose-tb text-[1.0625rem]">
-        <p>Most people who "can't get" programming were never shown what's underneath. They were handed syntax before the idea, and frameworks before the foundations. Then they were told the confusion was their fault.</p>
+        <p>Most people who "can't get" programming were never shown what's underneath. They were handed <Term t="syntax">syntax</Term> before the idea, and <Term t="framework">frameworks</Term> before the foundations. Then they were told the confusion was their fault.</p>
         <p>The Basics of Programming exists to fix that. Every explainer starts from something you already know and goes down, one layer at a time, until you can see the 0s and 1s. Nothing is skipped, and nothing is assumed.</p>
         <p><strong>It's for</strong> students, career-switchers, and anyone who's ever felt stuck: the ones who memorised answers without understanding them, and the ones who can't afford expensive coaching.</p>
       </div>

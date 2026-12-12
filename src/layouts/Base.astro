@@ -51,6 +51,8 @@ const { showReviews, hideBadge = false, bare = false, ...seo } = Astro.props;
     <script>
       import "~/scripts/shell";
       import "~/scripts/search";
+      import { initTerms } from "~/scripts/terms";
+      initTerms();
     </script>
   </body>
 </html>

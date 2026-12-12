@@ -1,0 +1,4 @@
+term: condition
+aliases: []
+short: "A yes-or-no question a program checks, like \"is the water boiling?\", to decide what to do next."
+learnMore: /learn/explainers/what-is-programming

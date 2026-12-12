@@ -25,7 +25,43 @@ export function initTerms() {
     // Flip above the line when there's no room below.
     if (b.bottom + 8 + c.height > window.innerHeight - 8 && b.top - 8 - c.height > 8) card.dataset.place = "above";
   };
+  // ---- First-time hint (§0g.2) ----
+  const HINT_KEY = "tbop-term-hint";
+  let hint: HTMLElement | null = null;
+  const seen = () => { try { return localStorage.getItem(HINT_KEY) === "seen"; } catch { return true; } };
+  const dismissHint = () => {
+    try { localStorage.setItem(HINT_KEY, "seen"); } catch {}
+    hint?.remove();
+    hint = null;
+  };
+  const visible = (e: HTMLElement) => !e.closest("[hidden]") && e.getClientRects().length > 0;
+  if (document.querySelector("[data-explainer]") && !seen()) {
+    const first = wraps.find(visible);
+    if (first) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e?.isIntersecting || hint || seen()) return;
+        io.disconnect();
+        hint = document.createElement("span");
+        hint.className = "term-hint";
+        hint.dataset.termHint = "";
+        hint.setAttribute("role", "note");
+        hint.innerHTML = `<span>Dotted words have a quick explanation: hover or tap</span><button type="button" aria-label="Dismiss hint"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+        hint.querySelector("button")!.addEventListener("click", dismissHint);
+        first.prepend(hint);
+        // Keep the bubble on screen horizontally.
+        const r = hint.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth;
+        let dx = 0;
+        if (r.right > vw - 12) dx = vw - 12 - r.right;
+        if (r.left + dx < 12) dx = 12 - r.left;
+        hint.style.setProperty("--hx", `${dx}px`);
+      }, { rootMargin: "0px 0px -20% 0px" });
+      io.observe(first);
+    }
+  }
+
   const show = (w: HTMLElement) => {
+    if (hint || !seen()) dismissHint();
     if (open && open !== w) hide(open);
     const { btn, card } = parts(w);
     if (!card.hidden) return;

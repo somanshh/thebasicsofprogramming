@@ -1,0 +1,4 @@
+term: header
+aliases: ["headers"]
+short: "The label at the front of a packet or message: where it's going, where it came from and how to handle it."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

@@ -1,0 +1,4 @@
+term: binary
+aliases: []
+short: "Counting with only two digits, 0 and 1. Each place is worth double the one to its right: 1, 2, 4, 8 and so on."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

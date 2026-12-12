@@ -1,0 +1,4 @@
+term: variable
+aliases: ["variables"]
+short: "A named box in memory that holds a value, like score = 10. The value can change while the program runs."
+learnMore: /learn/explainers/what-is-programming

@@ -1,0 +1,4 @@
+term: ACID
+aliases: []
+short: "Four promises a database makes: changes happen fully or not at all, rules always hold, people don't trip over each other, and saved means saved."
+learnMore: /learn/explainers/what-is-a-database

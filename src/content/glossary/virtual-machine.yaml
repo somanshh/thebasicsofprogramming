@@ -1,0 +1,4 @@
+term: virtual machine
+aliases: ["VM"]
+short: "A program that acts like a pretend computer, running bytecode. It lets the same program work on many kinds of real machines."
+learnMore: /learn/explainers/what-is-programming

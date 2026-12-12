@@ -1,0 +1,4 @@
+term: function
+aliases: []
+short: "A named, reusable set of instructions. You write it once, then \"call\" it by name whenever you need that job done."
+learnMore: /learn/explainers/what-is-programming

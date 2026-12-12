@@ -1,0 +1,3 @@
+term: kernel
+aliases: []
+short: "The core of the operating system. It controls the hardware and decides which program gets the processor and memory, moment by moment."

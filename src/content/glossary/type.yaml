@@ -1,0 +1,4 @@
+term: type
+aliases: ["types"]
+short: "The kind of value something is: a whole number, text, a true/false answer. It tells the computer what you can do with it."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

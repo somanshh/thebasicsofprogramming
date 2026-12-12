@@ -258,3 +258,33 @@
   color: var(--shiki-dark) !important;
   background-color: var(--shiki-dark-bg) !important;
 }
+
+/* Glossary tooltips (<Term> and [[id|label]] tokens; §0f.6, §0g.2) */
+:root { --term-line: color-mix(in srgb, #d97706 78%, transparent); --term-line-strong: #b45309; }
+[data-theme="dark"] { --term-line: color-mix(in srgb, var(--accent) 72%, transparent); --term-line-strong: var(--accent); }
+
+  .term { position: relative; display: inline; }
+  /* §0g.2: a clearly visible dotted underline (~1.5 px, accent at ~70%), a slight offset, and a help cursor. */
+  .term-btn { display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; cursor: help;
+    text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px; text-underline-offset: 0.26em;
+    text-decoration-color: var(--term-line); text-decoration-skip-ink: none; border-radius: 3px; transition: background-color 150ms var(--ease-out); }
+  .term-btn:hover, .term-btn[aria-expanded="true"] { text-decoration-style: solid; text-decoration-color: var(--term-line-strong); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .term-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .term-card { position: absolute; z-index: 60; left: var(--tx, 0px); top: calc(100% + 8px); width: min(18.5rem, calc(100vw - 24px));
+    display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-pop); color: var(--ink); font-size: 0.9375rem; line-height: 1.5; font-weight: 400; font-style: normal; text-align: left; white-space: normal; }
+  .term-card[hidden] { display: none; }
+  .term-card[data-place="above"] { top: auto; bottom: calc(100% + 8px); }
+  .term-name { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--accent-strong); letter-spacing: 0.02em; }
+  .term-more { justify-self: start; margin-top: 2px; color: var(--accent-strong); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) { .term-card:not([hidden]) { animation: term-in 140ms var(--ease-out); } }
+  @keyframes term-in { from { opacity: 0; transform: translateY(-3px); } }
+/* First-time hint (§0g.2): a one-line bubble just above the first dotted word on an explainer; absolutely placed,
+   so it never shifts layout. Gone after the first tooltip opens (remembered in localStorage). */
+.term-hint { position: absolute; z-index: 55; left: var(--hx, 0px); bottom: calc(100% + 10px); display: flex; align-items: center; gap: 6px;
+  padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--ink); color: var(--paper); font-family: var(--font-sans); font-size: 0.875rem;
+  font-weight: 500; font-style: normal; line-height: 1.3; white-space: nowrap; box-shadow: var(--shadow-pop); text-indent: 0; }
+.term-hint::after { content: ""; position: absolute; left: calc(14px - var(--hx, 0px)); top: 100%; border: 6px solid transparent; border-top-color: var(--ink); }
+.term-hint button { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: inherit; opacity: .8; cursor: pointer; }
+.term-hint button:hover { opacity: 1; background: color-mix(in srgb, var(--paper) 14%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .term-hint { animation: term-in 200ms var(--ease-out); } }

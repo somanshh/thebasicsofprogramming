@@ -1,0 +1,4 @@
+term: checksum
+aliases: []
+short: "A small number calculated from the data and sent along with it. If the numbers don't match on arrival, the data got damaged."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

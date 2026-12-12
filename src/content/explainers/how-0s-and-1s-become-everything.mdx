@@ -34,7 +34,7 @@ With a row of **8 switches** there are **256** different patterns. That's enough
 
 That's the whole secret of every computer, phone and game console. Inside the chip are **billions of microscopic switches**. Each one is on or off, which we write as **1** or **0**. On their own, the patterns mean nothing. Everything else, every photo, song and message, is an **agreement about what the patterns mean**.
 
-**Here's a modern one:** the photo you took today. A 12-megapixel photo is 12 million tiny dots of colour. Each dot is three numbers. Before it's compressed, that's about **288 million switches**, all to remember one moment.
+**Here's a modern one:** the photo you took today. A 12-megapixel photo is 12 million tiny dots of colour. Each dot is three numbers. Before it's <Term t="compression">compressed</Term>, that's about **288 million switches**, all to remember one moment.
 
 </Imagine>
 
@@ -44,9 +44,9 @@ That's the whole secret of every computer, phone and game console. Inside the ch
   { title: "Two switches, four patterns", text: "With two switches you get 00, 01, 10 and 11. Four patterns, so four different meanings. Each extra switch doubles the number of patterns.", detail: "n switches give 2<sup>n</sup> patterns: 1 → 2, 2 → 4, 3 → 8, 8 → 256, 32 → about 4.3 billion." },
   { title: "Eight switches make a byte", text: "A row of 8 bits is called a <b>byte</b>. It has 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = <b>256</b> patterns, from 00000000 to 11111111. Bytes are the basic unit computers count in: a photo is a few million bytes, a film a few billion.", detail: "1 kilobyte (KB) = 1,000 bytes, 1 megabyte (MB) = 1,000,000 bytes, 1 gigabyte (GB) = 1,000,000,000 bytes. (Some tools count in powers of 1,024 instead, which is why a “128 GB” phone shows a bit less.)" },
   { title: "Each switch is worth a number", text: "Give the switches values, doubling from the right: 1, 2, 4, 8, 16, 32, 64, 128. To read a byte, add up the switches that are on. Here only 64 and 1 are on, so 01000001 means <b>65</b>.", detail: "This is <b>base 2</b>. It works exactly like the base-10 numbers you already use, where the places are worth 1, 10, 100, 1000. In base 2 they are worth 1, 2, 4, 8…" },
-  { title: "The same pattern, read as a letter", text: "Long ago, people agreed on a table called <b>ASCII</b>: 65 is “A”, 66 is “B”, 97 is “a”. So when a program says “treat this byte as text”, 01000001 shows up on screen as <b>A</b>. The switches didn't change. Only the agreement did.", detail: "ASCII covers 128 characters (English letters, digits, punctuation). <b>Unicode</b> extends the idea to about 150,000 characters: Hindi, Tamil, Chinese, the rupee sign ₹ and emoji. <b>UTF-8</b> stores them in 1 to 4 bytes each." },
+  { title: "The same pattern, read as a letter", text: "Long ago, people agreed on a table called <b>ASCII</b>: 65 is “A”, 66 is “B”, 97 is “a”. So when a program says “treat this byte as text”, 01000001 shows up on screen as <b>A</b>. The switches didn't change. Only the agreement did.", detail: "ASCII covers 128 characters (English letters, digits, punctuation). <b>Unicode</b> extends the idea to about 150,000 characters: Hindi, Tamil, Chinese, the rupee sign ₹ and emoji. [[utf-8|<b>UTF-8</b>]] stores them in 1 to 4 bytes each." },
   { title: "A new example: a stadium card mosaic", text: "<b>Switching examples for a moment.</b> At a big match, thousands of fans each hold up a coloured card, and from far away the cards form a picture. A screen works the same way. Each seat is one <b>pixel</b>, and each pixel holds three cards: how much <b>red</b>, <b>green</b> and <b>blue</b>, each a byte from 0 to 255. Red 255, green 0, blue 0 is bright red.", detail: "3 bytes per pixel × 1920 × 1080 pixels ≈ 6.2 million bytes for one uncompressed full-HD frame. Formats like JPEG and PNG shrink that a lot. Sound works the same way: a microphone's wave is measured tens of thousands of times a second (44,100 for CD audio), and each measurement is stored as a number." },
-  { title: "The real switch: a transistor", text: "Back to switches. Your finger flips a light switch. Inside a chip, the switch is a <b>transistor</b>, flipped by electricity instead. A small voltage on its “gate” lets current flow (1) or stops it (0). A modern phone chip has billions of them, switching billions of times a second.", detail: "Transistors are wired into <b>logic gates</b> (AND, OR, NOT). Gates build adders, adders build calculators, and enough of those, with memory, make a CPU. That's the next layer down." },
+  { title: "The real switch: a transistor", text: "Back to switches. Your finger flips a light switch. Inside a chip, the switch is a <b>transistor</b>, flipped by electricity instead. A small voltage on its “gate” lets current flow (1) or stops it (0). A modern phone chip has billions of them, switching billions of times a second.", detail: "Transistors are wired into <b>logic gates</b> (AND, OR, NOT). Gates build adders, adders build calculators, and enough of those, with memory, make a [[cpu|CPU]]. That's the next layer down." },
 ]}>
   <SwitchesDiagram />
 </StepDiagram>
@@ -71,8 +71,8 @@ So the same 0s and 1s can be a number, a word, a picture or a song. It depends o
 
 How those agreements actually work.
 
-<Point n={1} c="bits" label="Counting in binary">Binary places are worth 1, 2, 4, 8, 16 and so on, so `1011` is 8 + 2 + 1 = 11. Programmers often write bytes in hexadecimal, where one digit is exactly 4 bits.</Point>
-<Point n={2} c="js" label="Text">ASCII numbers 128 characters, and Unicode gives every character in every language its own number. UTF-8 stores those numbers in 1 to 4 bytes, so ₹ takes 3 bytes and an emoji takes 4.</Point>
+<Point n={1} c="bits" label="Counting in binary"><Term t="binary">Binary</Term> places are worth 1, 2, 4, 8, 16 and so on, so `1011` is 8 + 2 + 1 = 11. Programmers often write bytes in <Term t="hexadecimal">hexadecimal</Term>, where one digit is exactly 4 bits.</Point>
+<Point n={2} c="js" label="Text"><Term t="ascii">ASCII</Term> numbers 128 characters, and <Term t="unicode">Unicode</Term> gives every character in every language its own number. UTF-8 stores those numbers in 1 to 4 bytes, so ₹ takes 3 bytes and an emoji takes 4.</Point>
 <Point n={3} c="ui" label="Images">A pixel is usually 3 bytes: red, green and blue. This site's saffron, `#F59E0B`, is 245 red, 158 green and 11 blue.</Point>
 <Point n={4} c="net" label="Sound">The computer samples the microphone's signal: CD-quality audio takes 44,100 measurements a second, each a 16-bit number. Video is pictures plus sound, many frames a second.</Point>
 <Point n={5} c="cpu" label="The type is the agreement">Bytes don't carry their own meaning; the program does. Open a photo in a text editor and you get gibberish: the right bytes, read with the wrong agreement.</Point>
@@ -92,10 +92,10 @@ How those agreements actually work.
 
 From one transistor to numbers, text and memory.
 
-<Point n={1} c="bits" label="Transistors make logic">A transistor is a switch flipped by a voltage, and a few of them make a logic gate such as NAND. NAND alone can build every other gate, and gates build adders that add two 64-bit numbers in one clock cycle.</Point>
+<Point n={1} c="bits" label="Transistors make logic">A transistor is a switch flipped by a voltage, and a few of them make a <Term t="logic-gate">logic gate</Term> such as NAND. NAND alone can build every other gate, and gates build adders that add two 64-bit numbers in one <Term t="clock-cycle">clock cycle</Term>.</Point>
 <Point n={2} c="cpu" label="Negative numbers">Most machines use two's complement: to negate a number, flip every bit and add 1. The same adder circuit then works for signed and unsigned numbers.</Point>
-<Point n={3} c="api" label="Fractions">Real numbers use IEEE 754 floating point: a sign, an exponent and a fraction. Most decimals can't be stored exactly in base 2, which is why `0.1 + 0.2` prints 0.30000000000000004 in Python and JavaScript.</Point>
-<Point n={4} c="js" label="Text, precisely">In UTF-8, the first byte of a character says how many bytes follow, from none to three. It's backwards compatible with ASCII, a big reason it won.</Point>
+<Point n={3} c="api" label="Fractions">Real numbers use IEEE 754 <Term t="floating-point">floating point</Term>: a sign, an exponent and a fraction. Most decimals can't be stored exactly in base 2, which is why `0.1 + 0.2` prints 0.30000000000000004 in Python and JavaScript.</Point>
+<Point n={4} c="js" label="Text, precisely">In <Term t="utf-8">UTF-8</Term>, the first byte of a character says how many bytes follow, from none to three. It's backwards compatible with ASCII, a big reason it won.</Point>
 <Point n={5} c="db" label="Memory">The computer's working memory, <Term t="ram">RAM</Term>, is a huge row of bytes, each with a numbered address. Endianness decides which byte of a multi-byte number comes first.</Point>
 
 <MoreDetail>
@@ -122,9 +122,9 @@ print((-1).to_bytes(1, "big", signed=True))  # b'\xff'  (two's complement)
 <RememberThis text="Computers only know on and off. Everything else is an agreement about what the patterns mean." />
 
 <YouveMetIt items={[
-  { title: "A stadium card mosaic", text: "Thousands of fans holding coloured cards make one big picture. Every screen you own is the same trick, with pixels instead of fans." },
-  { title: "Your phone's “128 GB”", text: "That's 128 billion bytes: about a trillion tiny switches holding your photos, chats and apps." },
-  { title: "Colour codes in design apps", text: "When an app shows a colour like #FF8800, you're looking at three bytes: red, green and blue, written in hex." },
+  { title: "A stadium card mosaic", text: "Thousands of fans holding coloured cards make one big picture. Every screen you own is the same trick, with [[pixel|pixels]] instead of fans." },
+  { title: "Your phone's “128 GB”", text: "That's 128 billion [[byte|bytes]]: about a trillion tiny switches holding your photos, chats and apps." },
+  { title: "Colour codes in design apps", text: "When an app shows a colour like #FF8800, you're looking at three bytes: red, green and blue, written in [[hexadecimal|hex]]." },
   { title: "A QR code", text: "Black and white squares are 1s and 0s. Your camera reads the pattern, and an agreement turns it into a link or a UPI ID." },
   { title: "Music quality settings", text: "“320 kbps” means 320,000 bits of sound every second. More bits, more detail." },
 ]} />

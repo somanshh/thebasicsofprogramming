@@ -1,0 +1,4 @@
+term: handshake
+aliases: []
+short: "A few quick messages two computers exchange before talking properly, to agree that both are ready and how they'll communicate."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

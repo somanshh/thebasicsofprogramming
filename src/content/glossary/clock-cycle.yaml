@@ -1,0 +1,4 @@
+term: clock cycle
+aliases: []
+short: "One tick of a processor's internal clock. A 3 GHz chip ticks three billion times a second, doing a little work on each tick."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

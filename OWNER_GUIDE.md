@@ -63,12 +63,13 @@ Platform (`platform/`):
    ```
    `short` must be 25 words or fewer, written so a 12-year-old gets it. `learnMore` is optional; leave the line out if no explainer covers the word.
 3. In an explainer (`src/content/explainers/*.mdx`), wrap the **first** use of the word: `<Term t="cookie">cookies</Term>`.
-   - Only the first use on the page (or the first use in each Simple / Deeper / Engineer level).
-   - Never inside a heading, a button or a link. At most about 8 per page; explain the rest in plain words instead.
+   - In plain text that isn't MDX (diagram step text, resource "why" lines, roadmap notes), write `[[cookie]]` or `[[cookie|cookies]]` instead (the part after `|` is the word shown).
+   - Only the first use in each part of the page: the story part, the step-by-step diagram, and each Simple / Deeper / Engineer level count separately.
+   - Never inside a heading, a button or a link. At most about 3 in one paragraph; explain the rest in plain words instead.
 4. Commit and push. The build fails with a clear message if the file is missing or the definition is too long.
 
 Portfolio (`portfolio/`):
-- **All text** (the Work cards for experience and projects in `WORK`, the Expertise and Education tiles, the intro line): `src/config/facts.ts`. The Work deck is `src/components/Work.astro`.
+- **All text** (experience and projects in `WORK`, the Expertise and Education tiles, the intro line): `src/config/facts.ts`. Experience entries show in the timeline (`src/components/Experience.astro`); projects show in the Projects deck (`src/components/Work.astro`).
 - **Email, links and profiles:** `src/config/site.ts`.
 - **Résumé:** the page is `src/pages/resume.astro`. The PDF is rebuilt with `npm run build:full`.
 

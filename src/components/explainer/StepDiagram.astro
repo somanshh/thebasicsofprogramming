@@ -19,6 +19,11 @@ interface Props { steps: Step[]; id: string; label: string; mode?: "click" | "sc
 const { steps, id, label, timeNote } = Astro.props;
 const hasTime = steps.some((s) => s.time);
 const n = steps.length;
+import { glossaryMap } from "~/lib/glossary";
+import { withTerms } from "~/lib/term-markup";
+const gmap = await glossaryMap();
+const here = Astro.url.pathname;
+const termsHtml = (h: string) => withTerms(h, gmap, here);
 ---
 <div class="step-diagram" id={id} data-step-diagram data-steps={JSON.stringify(steps.map((s) => ({ dot: s.dot ?? null })))} role="region" aria-roledescription="step-through diagram" aria-label={label}>
   <div class="sd-grid" data-sd-grid>
@@ -62,8 +67,8 @@ const n = steps.length;
         <li class="sd-step" data-step-item={i}>
           <p class="sd-step-n">Step {i + 1} of {n}{s.time && <span class="sd-step-t"> · {s.time}</span>}</p>
           <h3 class="sd-step-title">{s.title}</h3>
-          <p class="sd-step-text" set:html={s.text} />
-          {s.detail && <p class="sd-detail" data-depth-min="deeper" set:html={s.detail} />}
+          <p class="sd-step-text" set:html={termsHtml(s.text)} />
+          {s.detail && <p class="sd-detail" data-depth-min="deeper" set:html={termsHtml(s.detail)} />}
         </li>
       ))}
     </ol>

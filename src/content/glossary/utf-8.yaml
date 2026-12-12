@@ -1,0 +1,4 @@
+term: UTF-8
+aliases: []
+short: "The most common way to store text as bytes. English letters take one byte; other scripts and emoji take two to four."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

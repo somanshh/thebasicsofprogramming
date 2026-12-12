@@ -1,0 +1,4 @@
+term: event
+aliases: []
+short: "A message that says \"something just happened\", like a click, a key press or a tap, so the code can react to it."
+learnMore: /learn/explainers/what-happens-when-you-click-a-button

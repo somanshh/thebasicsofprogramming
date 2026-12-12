@@ -1,0 +1,4 @@
+term: port
+aliases: []
+short: "A number that picks which program on a computer gets a message, like a flat number inside a building. HTTPS uses port 443."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

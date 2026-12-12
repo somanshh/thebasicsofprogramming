@@ -1,0 +1,4 @@
+term: relational database
+aliases: ["relational"]
+short: "A database that keeps data in tables of rows and columns that point to each other, and that you ask questions in SQL."
+learnMore: /learn/explainers/what-is-a-database

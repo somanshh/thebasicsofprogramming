@@ -3,7 +3,7 @@ url: "https://www.youtube.com/@abdul_bari"
 group: featured
 order: 1
 why: "I learned my own basics from Abdul Bari's lectures. Patient, clear and from first principles: the reason this site believes the basics matter."
-forWho: "Anyone starting out, and anyone who wants data structures and algorithms explained slowly, on a whiteboard, from the ground up."
+forWho: "Anyone starting out, and anyone who wants [[dsa|data structures and algorithms]] explained slowly, on a whiteboard, from the ground up."
 links:
   - label: "YouTube channel"
     url: "https://www.youtube.com/@abdul_bari"

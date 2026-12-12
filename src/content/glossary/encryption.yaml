@@ -1,0 +1,4 @@
+term: encryption
+aliases: ["encrypted"]
+short: "Scrambling data with a secret key so only someone with the right key can read it. To everyone else it looks like random noise."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

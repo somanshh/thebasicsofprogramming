@@ -3,6 +3,10 @@
 // columns, never read out of order and never leave one orphaned. Each item: number, title and one short line at body size.
 interface Props { items: { title: string; text: string }[] }
 const { items } = Astro.props;
+import { glossaryMap } from "~/lib/glossary";
+import { withTerms } from "~/lib/term-markup";
+const gmap = await glossaryMap();
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 ---
 <section class="not-prose my-14" aria-labelledby="met-h">
   <p class="eyebrow">step 5 · spot it in the wild</p>
@@ -13,7 +17,7 @@ const { items } = Astro.props;
         <span class="met-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
         <div>
           <h3 class="met-title">{it.title}</h3>
-          <p class="met-text">{it.text}</p>
+          <p class="met-text" set:html={withTerms(esc(it.text), gmap, Astro.url.pathname)} />
         </div>
       </li>
     ))}

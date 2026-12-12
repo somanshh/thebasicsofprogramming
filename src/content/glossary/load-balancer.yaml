@@ -1,0 +1,3 @@
+term: load balancer
+aliases: []
+short: "A traffic controller in front of many servers. It sends each request to a server that isn't too busy, so no single one gets overwhelmed."

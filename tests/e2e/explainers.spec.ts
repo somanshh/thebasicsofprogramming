@@ -175,6 +175,48 @@ test.describe("home hero: collapsed by default, Bit joins the peel (§0f.1)", ()
     expect(Math.abs((await pageY()) - top0)).toBeLessThan(1);
   });
 
+  test("Bit is noticeable (56–64 px desktop, 44–48 px phone) and never overlaps the button or a layer (§0g.1)", async ({ page, isMobile }) => {
+    await page.goto("/");
+    const bit = (await page.locator("[data-peel-mascot]").boundingBox())!;
+    if (isMobile) { expect(bit.width).toBeGreaterThanOrEqual(44); expect(bit.width).toBeLessThanOrEqual(48); }
+    else { expect(bit.width).toBeGreaterThanOrEqual(56); expect(bit.width).toBeLessThanOrEqual(64); }
+    const btn = (await page.locator("[data-peel-trigger]").boundingBox())!;
+    expect(bit.x, "no overlap with Click me").toBeGreaterThanOrEqual(btn.x + btn.width);
+    if (isMobile) return;
+    await page.locator("[data-peel-trigger]").click();
+    await page.getByRole("button", { name: "Pause" }).click();
+    for (let i = 0; i < 7; i++) {
+      await page.waitForTimeout(500);
+      const b = (await page.locator("[data-peel-mascot]").boundingBox())!;
+      const rows = await page.locator(".layer").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+      for (const l of rows) expect(b.x + b.width, "Bit stays in the gutter, left of every layer").toBeLessThanOrEqual(l + 1);
+      if (i < 6) await page.getByRole("button", { name: "Next layer" }).click();
+    }
+  });
+
+  test("the card expands around the middle: it grows upward too and the left column never moves (§0g.6)", async ({ page, isMobile }) => {
+    test.skip(isMobile, "stacked below 1024 px: the card grows downward under the text");
+    for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/");
+      const peel = page.locator("[data-peel]");
+      const left = page.locator("[data-hero] h1");
+      const pageTop = (l: typeof peel) => l.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      const c0 = await pageTop(peel);
+      const l0 = await pageTop(left);
+      await expect(page.locator("[data-hero] > div")).toHaveCSS("align-items", "center");
+      await page.locator("[data-peel-trigger]").click();
+      await page.waitForTimeout(900);
+      expect(await pageTop(peel), `${w}: the card grows upward as well as downward`).toBeLessThan(c0 - 40);
+      expect(Math.abs((await pageTop(left)) - l0), `${w}: left column stays put`).toBeLessThan(1);
+      const r = (await peel.boundingBox())!;
+      const header = (await page.locator("header.sticky").boundingBox())!;
+      expect(r.y, "top of the card stays in view below the header").toBeGreaterThanOrEqual(header.y + header.height - 1);
+      const active = (await page.locator(".layer.is-active").boundingBox())!;
+      expect(active.y + active.height).toBeLessThanOrEqual(h);
+    }
+  });
+
   test("at most one Bit visible on the home page at any time", async ({ page }) => {
     await page.goto("/");
     const visibleBits = () => page.locator("[data-bit]").evaluateAll((els) => els.filter((e) => {
@@ -377,7 +419,8 @@ test("You've already met it (§0f.4): one column, read in order, body-size text,
       expect(fs).toBeGreaterThanOrEqual(16);
     }
     expect(xs.size, `${slug}: single column`).toBe(1);
-    expect(await page.locator("[data-met-list]").textContent()).not.toContain("→");
+    // Visible text only (glossary cards are hidden until opened and carry their own "Learn more →").
+    expect(await page.locator("[data-met-list]").innerText()).not.toContain("→");
   }
 });
 
@@ -482,18 +525,82 @@ test.describe("glossary tooltips (§0f.6)", () => {
     await expect(card).toBeHidden();
   });
 
-  test("usage rule: first use only, ≤ 8 per level, never in headings, links or buttons", async ({ page }) => {
+  test("usage rule (§0g.2): first use per region, ≤ 3 per paragraph, never in headings, links or buttons", async ({ page }) => {
     for (const slug of ALL) {
       for (const level of ["simple", "deeper", "engineer"]) {
         await page.addInitScript((l) => localStorage.setItem("tbop-depth", l), level);
         await page.goto(`/learn/explainers/${slug}`);
         const info = await page.locator("[data-term]").evaluateAll((els) => els
           .filter((e) => { const p = e.closest("[data-level-panel]") as HTMLElement | null; return !p || !p.hidden; })
-          .map((e) => ({ t: (e as HTMLElement).dataset.term!, bad: !!e.parentElement!.closest("h1,h2,h3,h4,a,button,summary,.dp-label") })));
-        expect(info.length, `${slug}/${level} count`).toBeLessThanOrEqual(8);
-        expect(new Set(info.map((i) => i.t)).size, `${slug}/${level} duplicates`).toBe(info.length);
+          .map((e) => ({
+            t: (e as HTMLElement).dataset.term!,
+            region: e.closest("[data-level-panel]") ? "depth" : e.closest("[data-step-diagram]") ? "diagram" : "prose",
+            block: (() => { const b = e.closest("p,li,td,.dp"); return b ? Array.from(document.querySelectorAll("p,li,td,.dp")).indexOf(b) : -1; })(),
+            bad: !!e.parentElement!.closest("h1,h2,h3,h4,a,button,summary,.dp-label"),
+          })));
+        expect(info.length, `${slug}/${level}: some words explained`).toBeGreaterThanOrEqual(2);
+        for (const region of ["prose", "diagram", "depth"]) {
+          const ts = info.filter((i) => i.region === region).map((i) => i.t);
+          expect(new Set(ts).size, `${slug}/${level}/${region} duplicates: ${ts.join(",")}`).toBe(ts.length);
+        }
+        const perBlock = new Map<number, number>();
+        for (const i of info) perBlock.set(i.block, (perBlock.get(i.block) ?? 0) + 1);
+        expect(Math.max(...perBlock.values()), `${slug}/${level} density`).toBeLessThanOrEqual(3);
         expect(info.filter((i) => i.bad), `${slug}/${level} placement`).toEqual([]);
       }
+    }
+  });
+
+  test("the dotted underline is clearly visible: ~1.5 px, accent, offset, help cursor (§0g.2)", async ({ page }) => {
+    for (const theme of ["light", "dark"]) {
+      await page.addInitScript((t) => localStorage.setItem("tbop-theme", t), theme);
+      await page.goto("/learn/explainers/how-the-internet-delivers-a-message");
+      const st = await page.locator("[data-term-btn]").first().evaluate((b) => { const c = getComputedStyle(b); return { style: c.textDecorationStyle, w: c.textDecorationThickness, off: c.textUnderlineOffset, cursor: c.cursor, color: c.textDecorationColor }; });
+      expect(st.style).toBe("dotted");
+      expect(parseFloat(st.w)).toBeGreaterThanOrEqual(1.5);
+      expect(parseFloat(st.off)).toBeGreaterThan(2);
+      expect(st.cursor).toBe("help");
+      expect(st.color).not.toMatch(/rgba?\(0, 0, 0/);
+    }
+  });
+
+  test("first-time hint above the first dotted word; gone after the first open and remembered (§0g.2)", async ({ page, isMobile }) => {
+    await page.goto("/learn/explainers/how-the-internet-delivers-a-message");
+    const first = page.locator("[data-term]:visible").first();
+    await first.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 1);
+    const hint = page.locator("[data-term-hint]");
+    await expect(hint).toHaveCount(1);
+    await expect(hint).toContainText("Dotted words have a quick explanation");
+    const hb = (await hint.boundingBox())!;
+    const tb = (await first.locator("[data-term-btn]").boundingBox())!;
+    expect(hb.y + hb.height, "hint sits above the word").toBeLessThanOrEqual(tb.y);
+    expect(hb.x).toBeGreaterThanOrEqual(0);
+    expect(hb.x + hb.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    const btn = first.locator("[data-term-btn]");
+    if (isMobile) await btn.tap(); else await btn.focus();
+    await expect(page.locator("#" + (await btn.getAttribute("aria-controls")))).toBeVisible();
+    await expect(hint).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem("tbop-term-hint"))).toBe("seen");
+    await page.goto("/learn/explainers/what-is-a-database");
+    await page.locator("[data-term]:visible").first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await expect(page.locator("[data-term-hint]")).toHaveCount(0);
+  });
+
+  test("tooltips also work inside diagram steps and on the key pages (§0g.2)", async ({ page, isMobile }) => {
+    await page.goto("/learn/explainers/how-the-internet-delivers-a-message");
+    const step = page.locator("[data-step-diagram] [data-term-btn]").first();
+    await page.locator("[data-step-diagram]").scrollIntoViewIfNeeded();
+    await expect(step).toBeVisible();
+    if (isMobile) await step.tap(); else await step.hover();
+    await expect(page.locator("#" + (await step.getAttribute("aria-controls")))).toBeVisible();
+    for (const path of ["/learn", "/learn/roadmap", "/mentorship", "/about"]) {
+      await page.goto(path);
+      expect(await page.locator("[data-term]").count(), path).toBeGreaterThan(0);
+      const { default: AxeBuilder } = await import("@axe-core/playwright");
+      const res = await new AxeBuilder({ page }).include("[data-term]").analyze();
+      expect(res.violations.map((v) => v.id), path).toEqual([]);
     }
   });
 });

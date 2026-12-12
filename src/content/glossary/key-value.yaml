@@ -1,0 +1,4 @@
+term: key-value store
+aliases: ["key-value"]
+short: "A very simple database: you save a value under a name (the key) and get it back by that name, like a locker number."
+learnMore: /learn/explainers/what-is-a-database

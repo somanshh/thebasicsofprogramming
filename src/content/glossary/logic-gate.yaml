@@ -1,0 +1,4 @@
+term: logic gate
+aliases: ["gate"]
+short: "A few transistors wired so the output follows a simple rule, like \"on only if both inputs are on\". Gates are a chip's building blocks."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything
