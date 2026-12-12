@@ -1,0 +1,4 @@
+term: RTT
+aliases: ["round trip", "round-trip time"]
+short: "Round-trip time: how long a message takes to reach a server and for the reply to come back."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

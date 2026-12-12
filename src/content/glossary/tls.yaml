@@ -1,0 +1,4 @@
+term: TLS
+aliases: []
+short: "The encryption that seals a connection so nobody on the way can read it. It is the S in HTTPS and the padlock icon."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

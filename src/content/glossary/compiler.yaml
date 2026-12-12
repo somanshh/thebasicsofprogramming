@@ -1,0 +1,4 @@
+term: compiler
+aliases: []
+short: "A program that translates your whole program into machine code before it runs, like translating a whole cookbook in one go."
+learnMore: /learn/explainers/what-is-programming

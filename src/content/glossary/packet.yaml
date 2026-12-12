@@ -1,0 +1,4 @@
+term: packet
+aliases: ["packets"]
+short: "A small, numbered piece of a message. Big messages are cut into packets, sent separately, and put back together at the other end."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

@@ -50,6 +50,22 @@ Platform (`platform/`):
 - **Social links, contact email, navigation, feature switches:** `src/config/site.ts`.
 - **Legal pages:** `src/pages/privacy.mdx`, `terms.mdx`, `refund-policy.mdx`.
 - **The mascot "Bit":** `src/components/Mascot.astro`.
+- **Glossary words** (the dotted-underline tooltips): `src/content/glossary/` (one `.yaml` per word). See "How to add a glossary word" below.
+
+### How to add a glossary word
+1. Copy any file in `src/content/glossary/` (for example `dns.yaml`) and rename it, e.g. `cookie.yaml`. The file name is the word's id.
+2. Edit the four lines:
+   ```yaml
+   term: cookie
+   aliases: ["cookies"]
+   short: "A small note a website asks your browser to keep, so it remembers you next time. Like a coat-check ticket."
+   learnMore: /learn/explainers/what-happens-when-you-click-a-button
+   ```
+   `short` must be 25 words or fewer, written so a 12-year-old gets it. `learnMore` is optional; leave the line out if no explainer covers the word.
+3. In an explainer (`src/content/explainers/*.mdx`), wrap the **first** use of the word: `<Term t="cookie">cookies</Term>`.
+   - Only the first use on the page (or the first use in each Simple / Deeper / Engineer level).
+   - Never inside a heading, a button or a link. At most about 8 per page; explain the rest in plain words instead.
+4. Commit and push. The build fails with a clear message if the file is missing or the definition is too long.
 
 Portfolio (`portfolio/`):
 - **All text** (experience story, projects, expertise, education): `src/config/facts.ts`.

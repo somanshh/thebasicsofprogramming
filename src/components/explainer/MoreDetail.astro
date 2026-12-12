@@ -1,0 +1,9 @@
+---
+/** The single "More detail" disclosure per depth level (§0f.5): extra detail that's worth keeping but not up front. */
+interface Props { summary?: string }
+const { summary = "More detail" } = Astro.props;
+---
+<details class="depth-more">
+  <summary>{summary}</summary>
+  <div class="depth-more-body prose-tb"><slot /></div>
+</details>

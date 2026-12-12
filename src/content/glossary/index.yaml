@@ -1,0 +1,4 @@
+term: index
+aliases: ["indexes"]
+short: "A sorted shortcut, like a library catalogue, that lets a database find the right rows without reading every row."
+learnMore: /learn/explainers/what-is-a-database

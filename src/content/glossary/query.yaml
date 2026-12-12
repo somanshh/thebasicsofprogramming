@@ -1,0 +1,4 @@
+term: query
+aliases: ["queries"]
+short: "A question you ask a database, written exactly, like: which books did this author write before 1950?"
+learnMore: /learn/explainers/what-is-a-database

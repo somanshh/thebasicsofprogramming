@@ -1,0 +1,4 @@
+term: JIT
+aliases: ["just-in-time"]
+short: "Just-in-time compilation: turning the busiest parts of a program into fast machine code while the program is already running."
+learnMore: /learn/explainers/what-is-programming

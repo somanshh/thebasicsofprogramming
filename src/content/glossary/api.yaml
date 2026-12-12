@@ -1,0 +1,4 @@
+term: API
+aliases: ["APIs"]
+short: "The agreed way one program asks another for something: a menu of requests it accepts and the answers it gives back."
+learnMore: /learn/explainers/what-happens-when-you-click-a-button

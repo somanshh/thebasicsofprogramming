@@ -1,0 +1,4 @@
+term: DNS
+aliases: ["Domain Name System"]
+short: "The internet's address book. It turns a name like example.com into the number (IP address) of the computer that hosts it."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

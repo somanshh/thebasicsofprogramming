@@ -7,13 +7,16 @@ order: 2
 prerequisites: ["what-is-programming"]
 readingMinutes: 11
 publishedAt: 2026-12-08
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 ---
 import Imagine from "~/components/explainer/Imagine.astro";
 import SeeIt from "~/components/explainer/SeeIt.astro";
 import StepDiagram from "~/components/explainer/StepDiagram.astro";
 import BitFlipper from "~/components/explainer/BitFlipper.astro";
 import Depth from "~/components/explainer/Depth.astro";
+import Point from "~/components/explainer/Point.astro";
+import MoreDetail from "~/components/explainer/MoreDetail.astro";
+import Term from "~/components/explainer/Term.astro";
 import RememberThis from "~/components/explainer/RememberThis.astro";
 import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
 import QuickCheck from "~/components/explainer/QuickCheck.astro";
@@ -53,45 +56,54 @@ That's the whole secret of every computer, phone and game console. Inside the ch
 <Depth title="Go one layer deeper">
 <Fragment slot="simple">
 
-A computer is made of tiny switches. Each one is **on (1)** or **off (0)**. One switch is a **bit**. Eight bits in a row are a **byte**.
+Everything in a computer is stored as tiny switches that are on or off.
 
-A byte can make 256 different patterns, so it can stand for a number from 0 to 255. We read the number by giving each switch a value (1, 2, 4, 8, 16, 32, 64, 128) and adding up the ones that are on.
-
-The clever part is the **agreements**:
-
-- **Text:** a table says which number is which letter. 65 is "A".
-- **Colour:** three numbers say how much red, green and blue to mix. Millions of coloured dots, called **pixels**, make a photo.
-- **Sound:** a microphone measures the sound wave thousands of times a second, and each measurement is a number.
+<Point n={1} c="bits" label="Bits and bytes">Each switch is on (1) or off (0), and one switch is a bit. Eight bits in a row make a byte.</Point>
+<Point n={2} c="cpu" label="A byte is a number">Give the eight switches the values 1, 2, 4, 8, 16, 32, 64 and 128, and add up the ones that are on. That way a byte can stand for any number from 0 to 255.</Point>
+<Point n={3} c="js" label="Letters">A table agrees which number is which letter. 65 is “A”.</Point>
+<Point n={4} c="ui" label="Colours">Three numbers say how much red, green and blue to mix in one dot, called a pixel. Millions of pixels make a photo.</Point>
+<Point n={5} c="net" label="Sound">A microphone measures the sound wave thousands of times a second. Each measurement is a number.</Point>
 
 So the same 0s and 1s can be a number, a word, a picture or a song. It depends on which agreement the program uses to read them.
 
 </Fragment>
 <Fragment slot="deeper">
 
-**Counting in binary.** Base 10 has places worth 1, 10, 100. Base 2 has places worth 1, 2, 4, 8, 16… So `1011` is 8 + 0 + 2 + 1 = **11**. Programmers often write bytes in **hexadecimal** (base 16, digits 0–9 and A–F), because one hex digit is exactly 4 bits: `01000001` is `0x41`.
+How those agreements actually work.
 
-**Text.** ASCII gives 128 characters numbers (A = 65, a = 97, the digit 0 = 48). That's not enough for the world's languages, so **Unicode** gives every character a number called a *code point*. The rupee sign ₹ is U+20B9. **UTF-8** stores code points in 1–4 bytes: plain English stays 1 byte per letter, ₹ takes 3 bytes (`E2 82 B9`), and an emoji takes 4.
+<Point n={1} c="bits" label="Counting in binary">Binary places are worth 1, 2, 4, 8, 16 and so on, so `1011` is 8 + 2 + 1 = 11. Programmers often write bytes in hexadecimal, where one digit is exactly 4 bits.</Point>
+<Point n={2} c="js" label="Text">ASCII numbers 128 characters, and Unicode gives every character in every language its own number. UTF-8 stores those numbers in 1 to 4 bytes, so ₹ takes 3 bytes and an emoji takes 4.</Point>
+<Point n={3} c="ui" label="Images">A pixel is usually 3 bytes: red, green and blue. This site's saffron, `#F59E0B`, is 245 red, 158 green and 11 blue.</Point>
+<Point n={4} c="net" label="Sound">The computer samples the microphone's signal: CD-quality audio takes 44,100 measurements a second, each a 16-bit number. Video is pictures plus sound, many frames a second.</Point>
+<Point n={5} c="cpu" label="The type is the agreement">Bytes don't carry their own meaning; the program does. Open a photo in a text editor and you get gibberish: the right bytes, read with the wrong agreement.</Point>
 
-**Images.** A pixel is usually 3 bytes (red, green, blue), sometimes 4 with transparency. A colour code like `#F59E0B` is just those three bytes in hex: F5 = 245 red, 9E = 158 green, 0B = 11 blue. That's this site's saffron.
+<MoreDetail>
 
-**Sound.** A microphone turns air pressure into a voltage. The computer **samples** it: CD-quality audio takes 44,100 measurements per second, each a 16-bit number. Video is pictures plus sound, many frames a second.
+- **ASCII:** A = 65, a = 97, the digit 0 = 48. `01000001` is 65, written `0x41` in hex.
+- **Unicode:** the rupee sign ₹ is code point U+20B9. In UTF-8 it's the three bytes `E2 82 B9`. Plain English stays 1 byte per letter.
+- **Transparency:** some images add a fourth byte per pixel for how see-through it is.
 
-**The type is the agreement.** The bytes don't carry their meaning. The program does. Open a photo in a text editor and you get gibberish: the right bytes, read with the wrong agreement.
+</MoreDetail>
 
-**Where the analogy breaks:** nobody flips these switches by hand. A transistor is flipped by a voltage, billions of times a second. And unlike a light switch, it has no "on" label: whether a high voltage counts as 1 is itself an agreement made by the chip's designers.
+**Where the analogy breaks:** nobody flips these switches by hand. A transistor is flipped by a voltage, billions of times a second. And unlike a light switch, it has no “on” label: whether a high voltage counts as 1 is itself an agreement made by the chip's designers.
 
 </Fragment>
 <Fragment slot="engineer">
 
-**From transistors to logic.** A modern CPU is built from **MOSFETs**: a voltage on the gate opens or closes a channel between source and drain. Pairs of them (CMOS) form **logic gates**. NAND alone is *universal*: you can build every other gate from it. Two gates make a **half adder** (XOR gives the sum bit, AND gives the carry). Chain adders and you can add 64-bit numbers in one clock cycle.
+From one transistor to numbers, text and memory.
 
-**Negative numbers.** Most machines use **two's complement**. To negate, flip every bit and add 1. In 8 bits, `11111111` is −1 and the range is −128 to 127. The nice property: the same adder circuit handles signed and unsigned addition.
+<Point n={1} c="bits" label="Transistors make logic">A transistor is a switch flipped by a voltage, and a few of them make a logic gate such as NAND. NAND alone can build every other gate, and gates build adders that add two 64-bit numbers in one clock cycle.</Point>
+<Point n={2} c="cpu" label="Negative numbers">Most machines use two's complement: to negate a number, flip every bit and add 1. The same adder circuit then works for signed and unsigned numbers.</Point>
+<Point n={3} c="api" label="Fractions">Real numbers use IEEE 754 floating point: a sign, an exponent and a fraction. Most decimals can't be stored exactly in base 2, which is why `0.1 + 0.2` prints 0.30000000000000004 in Python and JavaScript.</Point>
+<Point n={4} c="js" label="Text, precisely">In UTF-8, the first byte of a character says how many bytes follow, from none to three. It's backwards compatible with ASCII, a big reason it won.</Point>
+<Point n={5} c="db" label="Memory">The computer's working memory, <Term t="ram">RAM</Term>, is a huge row of bytes, each with a numbered address. Endianness decides which byte of a multi-byte number comes first.</Point>
 
-**Fractions.** Real numbers use **IEEE 754 floating point**: a sign bit, an exponent and a fraction (a 64-bit double has 1 + 11 + 52 bits). Most decimals can't be stored exactly in base 2, which is why `0.1 + 0.2` prints `0.30000000000000004` in Python and JavaScript. Money is usually stored as whole paise or cents instead.
+<MoreDetail>
 
-**Text, precisely.** UTF-8 is variable-length: the first byte's leading bits say how many bytes follow (`0xxxxxxx` = 1 byte, `110xxxxx` = 2, `1110xxxx` = 3, `11110xxx` = 4). It's backwards compatible with ASCII, which is a big reason it won.
-
-**Memory.** RAM is a huge array of bytes, each with a numbered **address**. A 64-bit CPU works with 64-bit words and addresses, and **endianness** decides which byte of a multi-byte number comes first in memory.
+- **Gates:** CPUs are built from MOSFET transistors arranged in CMOS pairs. A half adder is two gates: XOR gives the sum bit, AND gives the carry.
+- **Ranges:** in 8 bits of two's complement, `11111111` is −1 and the range is −128 to 127.
+- **Doubles:** a 64-bit float has 1 sign bit, 11 exponent bits and 52 fraction bits. Money is usually stored as whole paise or cents instead.
+- **UTF-8 patterns:** `0xxxxxxx` = 1 byte, `110xxxxx` = 2, `1110xxxx` = 3, `11110xxx` = 4.
 
 ```python
 n = 65
@@ -100,7 +112,9 @@ print("₹".encode("utf-8"))             # b'\xe2\x82\xb9'
 print((-1).to_bytes(1, "big", signed=True))  # b'\xff'  (two's complement)
 ```
 
-**Where the analogy breaks:** real transistors aren't perfect switches. They leak a little current, take a tiny time to switch, and heat up. Chip designers fight those limits with lower voltages, smaller transistors and clever cooling, and that fight is a big part of why phones got faster year after year.
+</MoreDetail>
+
+**Where the analogy breaks:** real transistors aren't perfect switches. They leak a little current, take a tiny time to switch, and heat up. Chip designers fight those limits with lower voltages, smaller transistors and better cooling, and that fight is a big part of why phones got faster year after year.
 
 </Fragment>
 </Depth>

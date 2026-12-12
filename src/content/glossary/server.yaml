@@ -1,0 +1,4 @@
+term: server
+aliases: ["servers"]
+short: "A computer that waits for requests and answers them, like a restaurant kitchen taking orders. Websites and apps live on servers."
+learnMore: /learn/explainers/what-happens-when-you-click-a-button

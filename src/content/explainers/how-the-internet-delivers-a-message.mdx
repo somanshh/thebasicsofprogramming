@@ -7,12 +7,15 @@ order: 3
 prerequisites: ["what-is-programming"]
 readingMinutes: 12
 publishedAt: 2026-12-08
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 ---
 import Imagine from "~/components/explainer/Imagine.astro";
 import SeeIt from "~/components/explainer/SeeIt.astro";
 import StepDiagram from "~/components/explainer/StepDiagram.astro";
 import Depth from "~/components/explainer/Depth.astro";
+import Point from "~/components/explainer/Point.astro";
+import MoreDetail from "~/components/explainer/MoreDetail.astro";
+import Term from "~/components/explainer/Term.astro";
 import RememberThis from "~/components/explainer/RememberThis.astro";
 import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
 import QuickCheck from "~/components/explainer/QuickCheck.astro";
@@ -53,42 +56,42 @@ That is exactly how the internet works. Your message is the book. The envelopes 
 <Depth title="Go one layer deeper">
 <Fragment slot="simple">
 
-When you send something over the internet, five things happen:
+Sending a message online works a lot like sending a parcel by post.
 
-1. **The message is cut into packets.** Small pieces travel better, and if one is lost, only that piece needs sending again.
-2. **The address is looked up.** Names like `google.com` are for people. Computers use numbers called **IP addresses**. **DNS** is the address book that turns one into the other.
-3. **Every packet is labelled** with where it's going, where it came from, and its number.
-4. **Routers pass packets along**, one hop at a time, like sorting offices. Packets from the same message may take different roads.
-5. **The receiver puts them back together** in the right order.
-
-There are two ways to send:
-
-- **TCP**, like registered post: every packet is checked, lost ones are sent again, and everything arrives in order. Used for web pages, messages and downloads.
-- **UDP**, like postcards: faster, but nothing is checked. Used where speed matters more than every last piece, like games and video calls.
+<Point n={1} c="net" label="Cut it into packets">The message is cut into small numbered pieces called packets. If one is lost, only that piece is sent again.</Point>
+<Point n={2} c="api" label="Look up the address">Computers find each other by numbers called IP addresses, not names. <Term t="dns">DNS</Term> is the address book that turns a name into that number.</Point>
+<Point n={3} c="js" label="Label every packet">Each packet carries where it's going, where it came from, and its number.</Point>
+<Point n={4} c="cpu" label="Routers pass them on">Routers pass packets along one hop at a time, like sorting offices. Packets from the same message may take different roads.</Point>
+<Point n={5} c="ui" label="Put it back together">The receiver puts the packets back in the right order. Now the message is whole again.</Point>
+<Point n={6} c="db" label="TCP, like registered post">Every packet is checked, lost ones are sent again, and everything arrives in order. Web pages, chats and downloads use it.</Point>
+<Point n={7} c="bits" label="UDP, like postcards">It's faster, but nothing is checked or resent. Games and video calls use it, because speed matters more than every last piece.</Point>
 
 </Fragment>
 <Fragment slot="deeper">
 
-**IP addresses.** An IPv4 address is 32 bits, written as four numbers from 0 to 255, like `203.0.113.10`. That's only about 4.3 billion addresses, fewer than there are devices, so homes share one public address through their router (**NAT**). **IPv6** uses 128 bits (`2001:db8::1`), enough to never run out.
+The real names behind the post office.
 
-**DNS.** Your device asks a **resolver**. If the answer isn't cached, the resolver asks a **root** server ("who handles .com?"), then a **.com** server ("who handles thebasicsofprogramming.com?"), then the domain's own name server, which gives the IP address. Each answer has a time-to-live, so it's cached for a while.
+<Point n={1} c="api" label="IP addresses">An IPv4 address is four numbers from 0 to 255, like 203.0.113.10, and there are only about 4.3 billion of them. So homes share one public address through their router (NAT), and IPv6's much longer addresses will never run out.</Point>
+<Point n={2} c="net" label="The address lookup">Your device asks a resolver, which asks a root server, then a .com server, then the domain's own name server. Each answer is kept in a <Term t="cache">cache</Term> for a while.</Point>
+<Point n={3} c="db" label="TCP's handshake">First both sides agree to talk: SYN, SYN-ACK, ACK. Then every byte is numbered, and the receiver sends back receipts called ACKs.</Point>
+<Point n={4} c="cpu" label="Loss and traffic jams">If a receipt doesn't arrive in time, the sender resends. TCP also slows down when packets are lost, which keeps the internet from jamming (congestion control).</Point>
+<Point n={5} c="js" label="Ports">The IP address finds the machine; a port finds the program on it, like a flat number in a building. HTTPS uses port 443 and DNS uses 53.</Point>
+<Point n={6} c="bits" label="UDP">UDP skips handshakes, receipts and ordering. A game's lost position update is replaced by the next one, so waiting for a resend would only add lag.</Point>
 
-**TCP, step by step.**
-- **Handshake:** SYN → SYN-ACK → ACK. Now both sides agree on starting sequence numbers.
-- **Sending:** every byte is numbered. The receiver replies with **ACKs** saying how much has arrived in order.
-- **Loss:** if an ACK doesn't come in time, or the same ACK repeats, the sender resends.
-- **Fairness:** TCP speeds up while things go well and slows down when packets are lost. That's **congestion control**, and it keeps the internet from jamming.
-
-**Ports.** An IP address finds the machine. A **port** finds the program on it: 443 for HTTPS, 53 for DNS. It's the flat number in an apartment building.
-
-**UDP** skips handshakes, receipts and ordering. A game sends your position dozens of times a second, so a lost update is replaced by the next one almost at once. Waiting for a resend would make lag worse, not better.
-
-**Where the analogy breaks:** a postman carries the same physical letter all the way. On the internet nothing is carried: each router receives a signal, makes a fresh copy and sends it on, in microseconds. And the sorting offices don't resend lost mail. The **sender's computer** does, because only it still has a copy.
+**Where the analogy breaks:** a postman carries the same physical letter all the way. On the internet nothing is carried: each router receives a signal, makes a fresh copy and sends it on, in microseconds. And the sorting offices don't resend lost mail. The sender's computer does, because only it still has a copy.
 
 </Fragment>
 <Fragment slot="engineer">
 
-**The TCP/IP layers.** Each layer wraps the one above in its own envelope (**encapsulation**):
+How the envelopes nest, and how they cross between networks.
+
+<Point n={1} c="ui" label="Envelopes inside envelopes">An HTTPS request is HTTP inside TLS, inside TCP, inside IP, inside a Wi-Fi or Ethernet frame. Each layer adds its own envelope, which is called encapsulation.</Point>
+<Point n={2} c="net" label="Every hop re-wraps">A router strips the local frame, reads the IP header and lowers the packet's time-to-live (TTL) by one. Then it wraps the packet again for the next link.</Point>
+<Point n={3} c="cpu" label="Between networks">The internet is about 75,000 independent networks that trade routes using <Term t="bgp">BGP</Term>. A route is a promise: “send traffic for these addresses to me”.</Point>
+<Point n={4} c="api" label="The TLS envelope">The server proves who it is with a certificate, and both sides agree on a fresh secret key. After one round trip everything is encrypted: routers still see the addresses, but not the contents.</Point>
+<Point n={5} c="db" label="QUIC and HTTP/3"><Term t="quic">QUIC</Term> runs over UDP and does the transport and TLS handshakes together. A lost packet in one stream doesn't hold up the others.</Point>
+
+<MoreDetail>
 
 | Layer | Example | Its envelope carries |
 |---|---|---|
@@ -97,13 +100,8 @@ There are two ways to send:
 | Internet | IP | source and destination IP, TTL |
 | Link | Ethernet, Wi-Fi | MAC addresses for the next hop only |
 
-So an HTTPS request is HTTP inside TLS records, inside TCP segments, inside IP packets, inside an Ethernet or Wi-Fi frame. Each router strips the link-layer frame, reads the IP header, decrements the TTL, and re-wraps the packet for the next link.
-
-**Routing between networks.** Inside one network, routers use protocols like OSPF. Between the ~75,000 independent networks that make up the internet (ISPs, clouds, universities), routes are exchanged with **BGP**. A route is a promise: "send traffic for these addresses to me."
-
-**The TLS envelope.** Before any HTTP is sent, TLS 1.3 does a handshake: the server proves its identity with a **certificate** signed by a trusted authority, and both sides agree on a fresh key using **ECDHE**. After one round trip, everything is encrypted with a fast symmetric cipher (AES-GCM or ChaCha20-Poly1305). Routers still see the IP addresses (they must, to deliver), but not the contents.
-
-**QUIC and HTTP/3** run over UDP and do the transport and TLS handshakes together, so a new connection costs one round trip instead of two. Loss in one stream doesn't stall the others.
+- **Inside one network,** routers use protocols like OSPF. BGP is for routes between networks (ISPs, clouds, universities).
+- **TLS 1.3** agrees the key with ECDHE, then encrypts with a fast symmetric cipher such as AES-GCM or ChaCha20-Poly1305.
 
 You can watch the hops yourself:
 
@@ -112,7 +110,9 @@ traceroute thebasicsofprogramming.com   # macOS / Linux (tracert on Windows)
 dig +short thebasicsofprogramming.com   # the DNS answer
 ```
 
-`traceroute` sends packets with TTL 1, 2, 3… Each router that drops one at TTL 0 replies, revealing itself.
+`traceroute` sends packets with TTL 1, 2, 3… Each router that drops one when its TTL reaches 0 replies, revealing itself.
+
+</MoreDetail>
 
 **Where the analogy breaks:** post offices have one fixed route for an address. The internet's routes change all the time as links fail, recover or get busy, and two packets sent a millisecond apart can take different paths. There's also no central post office: no single organisation runs the internet.
 

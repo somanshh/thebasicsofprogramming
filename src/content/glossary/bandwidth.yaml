@@ -1,0 +1,4 @@
+term: bandwidth
+aliases: []
+short: "How much data a connection can carry each second. Like the width of a road: wider means more traffic at once."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

@@ -1,0 +1,4 @@
+term: BGP
+aliases: []
+short: "How the internet's separate networks tell each other which addresses they can deliver to, so traffic can cross between them."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

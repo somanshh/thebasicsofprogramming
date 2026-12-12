@@ -1,0 +1,3 @@
+term: vsync
+aliases: []
+short: "The moment a screen starts drawing its next picture, often 60 or 120 times a second. New frames wait for it."

@@ -1,0 +1,4 @@
+term: bit
+aliases: ["bits"]
+short: "The smallest piece of information: one switch that is either on (1) or off (0)."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

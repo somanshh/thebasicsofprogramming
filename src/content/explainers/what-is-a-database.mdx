@@ -7,12 +7,15 @@ order: 4
 prerequisites: ["what-is-programming"]
 readingMinutes: 12
 publishedAt: 2026-12-08
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 ---
 import Imagine from "~/components/explainer/Imagine.astro";
 import SeeIt from "~/components/explainer/SeeIt.astro";
 import StepDiagram from "~/components/explainer/StepDiagram.astro";
 import Depth from "~/components/explainer/Depth.astro";
+import Point from "~/components/explainer/Point.astro";
+import MoreDetail from "~/components/explainer/MoreDetail.astro";
+import Term from "~/components/explainer/Term.astro";
 import RememberThis from "~/components/explainer/RememberThis.astro";
 import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
 import QuickCheck from "~/components/explainer/QuickCheck.astro";
@@ -53,19 +56,27 @@ That is a **database**. The registers are **tables**, each line is a **row**, ea
 <Depth title="Go one layer deeper">
 <Fragment slot="simple">
 
-A **database** is where an app keeps the things it needs to remember, organised so they're quick to find and hard to mess up.
+A database is where an app keeps what it must remember, organised so it's quick to find and hard to mess up.
 
-- **Tables** hold the information, like registers. Each **row** is one thing (a book, a user, an order). Each **column** is one kind of fact about it (title, name, price).
-- An **index** is like the library catalogue: a sorted shortcut that finds the right rows without reading all of them.
-- A **query** is a question you ask the database, like asking the librarian.
-- A **transaction** bundles changes that must happen together. Both happen, or neither does.
-
-Why not just keep everything in a file? Because a database also stops two people from booking the same seat at the same moment, keeps your data safe if the power goes out, and still answers in milliseconds when there are millions of rows.
+<Point n={1} c="db" label="Tables, rows and columns">Tables hold the information, like registers. Each row is one thing, such as a book, and each column is one kind of fact about it, such as the title.</Point>
+<Point n={2} c="api" label="The index">An index is like the library catalogue. It finds the right rows without reading all of them.</Point>
+<Point n={3} c="js" label="The query">A query is a question you ask the database, like asking the librarian. It has to be exact.</Point>
+<Point n={4} c="net" label="The transaction">A transaction bundles changes that must happen together. Both happen, or neither does.</Point>
+<Point n={5} c="cpu" label="Why not just a file?">A database stops two people booking the same seat at the same moment and keeps your data safe if the power goes. It still answers in milliseconds with millions of rows.</Point>
 
 </Fragment>
 <Fragment slot="deeper">
 
-Most databases you'll meet first are **relational**, and you talk to them in **SQL**. The library, in SQL:
+The library, written in SQL.
+
+<Point n={1} c="db" label="Make the register">Most databases you'll meet first are relational, and you talk to them in <Term t="sql">SQL</Term>. `CREATE TABLE books` sets up a register with a column for each fact.</Point>
+<Point n={2} c="api" label="Add the catalogue">An index on the author column lets the database jump straight to one author's books. Without it, the database reads every row.</Point>
+<Point n={3} c="js" label="Ask the question">A SELECT asks for exactly the rows you need, such as R. K. Narayan's books from before 1950. The database works out how to find them.</Point>
+<Point n={4} c="net" label="Why the index matters">If you halve the list with each check, like looking up a word in a dictionary, you find @yourname among 2 billion accounts in about 31 checks. That's because 2³¹ is just over 2 billion.</Point>
+<Point n={5} c="cpu" label="The cost of an index">Like a real catalogue, an index must be updated whenever a row is added or changed. So it makes reads faster, writes a little slower, and takes space.</Point>
+<Point n={6} c="bits" label="All or nothing">Put related changes between BEGIN and `COMMIT`. If anything goes wrong, ROLLBACK undoes all of them.</Point>
+
+<MoreDetail summary="See it in SQL">
 
 ```sql
 CREATE TABLE books (
@@ -81,37 +92,38 @@ CREATE INDEX books_author_idx ON books (author);
 -- the question
 SELECT title, year FROM books
 WHERE author = 'R. K. Narayan' AND year < 1950;
-```
 
-**Why the index matters.** Without it, the database scans every row. With it, the cost barely grows. Picture a social app finding `@yourname` among 2 billion accounts. If you could halve the list with each check, like looking up a word in a dictionary, you'd need only about **31 checks**, because 2³¹ is just over 2 billion. Indexes give databases that kind of shortcut.
-
-**The cost of an index.** Like a real catalogue, it has to be updated every time a book is added or moved. So indexes make reads faster and writes a little slower, and they take space. You add them for the questions you ask often.
-
-**Transactions:**
-
-```sql
+-- all or nothing
 BEGIN;
 UPDATE books SET status = 'issued' WHERE id = 2;
 INSERT INTO loans (book_id, member_id, due) VALUES (2, 42, '2026-12-20');
 COMMIT;   -- or ROLLBACK, and neither change happens
 ```
 
+</MoreDetail>
+
 **Where the analogy breaks:** a librarian helps one person at a time and can guess what you meant by a vague question. A database serves thousands of queries at once, never gets tired, and needs your question to be exact. And a library has one copy of each book, while a big database keeps copies on several machines, so losing one machine loses nothing.
 
 </Fragment>
 <Fragment slot="engineer">
 
-**B-tree intuition.** An index is a balanced tree of **pages** (often 4–16 KB). Each page holds hundreds of sorted keys and pointers to child pages. With a fan-out of a few hundred, 3–4 levels cover hundreds of millions of rows, so a lookup is a few page reads, and the top levels are almost always already in memory. Range queries (`year < 1950`) walk the sorted leaves in order. Composite indexes such as `(author, year)` follow a **leftmost-prefix** rule: they help `WHERE author = ?` but not `WHERE year = ?` alone. Check what the planner chose with `EXPLAIN`.
+How the catalogue really works, and what keeps your data safe.
 
-**ACID:**
-- **Atomicity:** all of a transaction or none of it, usually via a **write-ahead log (WAL)**: changes are appended to the log before they touch the data files.
-- **Consistency:** every committed transaction leaves the data obeying its constraints (keys, `NOT NULL`, `CHECK`).
-- **Isolation:** concurrent transactions don't see each other's half-done work. Levels range from *read committed* to *serializable*; weaker levels allow anomalies like non-repeatable reads in exchange for speed.
-- **Durability:** once `COMMIT` returns, the change survives a crash, because the log was flushed to disk.
+<Point n={1} c="db" label="B-tree pages">An index is a balanced <Term t="b-tree">B-tree</Term> of pages, each holding hundreds of sorted keys. Three or four levels cover hundreds of millions of rows, so a lookup is just a few page reads.</Point>
+<Point n={2} c="api" label="Composite indexes">An index on `(author, year)` helps when you filter by author, but not by year alone: the leftmost-prefix rule. EXPLAIN shows which index the database chose.</Point>
+<Point n={3} c="net" label="ACID">Atomicity, consistency, isolation, durability: all or nothing, the rules always hold, nobody sees half-done work, and committed means saved. Most engines keep these promises with a write-ahead log, written before the data files.</Point>
+<Point n={4} c="js" label="SQL and NoSQL">Relational databases give you tables, joins and strong transactions. Document, key-value and wide-column stores trade some of that for flexible shapes and spreading data across many machines.</Point>
+<Point n={5} c="cpu" label="UPI, precisely">A UPI payment spans two banks, so no single database <Term t="transaction">transaction</Term> covers both sides. A protocol keeps the promise instead: if the credit fails after the debit, the debit is reversed.</Point>
 
-**SQL vs NoSQL.** Relational databases (PostgreSQL, MySQL, SQLite) give you schemas, joins and strong transactions. "NoSQL" is a family of other shapes: **document** stores (MongoDB) keep nested JSON-like records together; **key-value** stores (Redis) do one thing very fast; **wide-column** stores (Cassandra) spread huge write-heavy tables across many machines. The trade-off is usually flexibility and horizontal scale against joins and cross-record transactions, and the lines have blurred: Postgres stores JSON, and several NoSQL systems now offer transactions.
+<MoreDetail>
 
-**UPI, precisely.** Inside one bank's database, debiting your account and writing the ledger entry is a single transaction. But a UPI payment spans **two banks** coordinated through NPCI, so no single database transaction covers both sides. The all-or-nothing promise is kept by a protocol instead: if the credit fails after the debit, the debit is **reversed**. That's why you sometimes see "money will be refunded within a few days".
+- **Pages:** often 4–16 KB. The top levels of the tree are almost always already in memory, and range queries (`year < 1950`) walk the sorted leaves in order.
+- **Isolation levels** range from *read committed* to *serializable*. Weaker levels allow anomalies, such as reading a row twice and getting different values, in exchange for speed.
+- **Durability:** once `COMMIT` returns, the change survives a crash, because the log was flushed to disk first.
+- **Examples:** PostgreSQL, MySQL and SQLite are relational. MongoDB keeps nested, JSON-like documents; Redis is a very fast key-value store; Cassandra spreads huge, write-heavy tables across many machines. The lines have blurred: Postgres stores JSON, and several NoSQL systems now offer transactions.
+- **UPI:** inside one bank, the debit and its ledger entry are one transaction. Across banks, NPCI coordinates; that's why you sometimes see “money will be refunded within a few days”.
+
+</MoreDetail>
 
 **Where the analogy breaks:** a library catalogue is one sorted list. A B-tree is a tree of small sorted lists, built so that adding a row never means re-sorting everything. And a librarian is one person; a database engine runs many queries at once and uses locks or multiple versions of each row to keep them from colliding.
 

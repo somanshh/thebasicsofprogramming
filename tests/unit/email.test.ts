@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contactAdminAlert, esc, isInternational, mentorshipAutoReply } from "~/lib/email-templates";
+import { contactAdminAlert, esc, reviewAdminAlert, isInternational, mentorshipAutoReply } from "~/lib/email-templates";
 import { resolveRecipient, sendEmail, TEST_RECIPIENT } from "~/lib/email";
 
 describe("email", () => {
@@ -23,5 +23,11 @@ describe("email", () => {
     expect(isInternational("Germany")).toBe(true);
     const r = mentorshipAutoReply({ name: "A", serviceTitle: "1:1 Session", tierLabel: "Standard", amountLabel: "₹699" }, "https://s.test");
     expect(r.text).toContain("24 hours");
+  });
+  it("alerts the owner about every new review, linking to moderation (§0f.8)", () => {
+    const r = reviewAdminAlert({ id: 7, fullName: "Test Person", collegeOrCompany: "Example College", rating: 5, story: "<b>Clear</b> teaching.", topics: ["Python"] }, "https://s.test");
+    expect(r.subject).toContain("New review pending");
+    expect(r.text).toContain("https://s.test/admin/reviews");
+    expect(r.html).not.toContain("<b>Clear</b>");
   });
 });

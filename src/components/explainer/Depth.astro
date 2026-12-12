@@ -1,5 +1,9 @@
 ---
-/** Simple · Deeper · Engineer segmented control. The choice is stored in localStorage and shared by every explainer. */
+/**
+ * Simple · Deeper · Engineer segmented control. The choice is stored in localStorage and shared by every explainer.
+ * Each level (§0f.5): an opening line saying what it adds, then <Point> mini-steps, then at most one <MoreDetail>.
+ * Same text size and line-height at every level; switching animates the card's height (the control never moves).
+ */
 interface Props { title?: string }
 const { title = "Go one layer deeper" } = Astro.props;
 const levels = [
@@ -18,16 +22,32 @@ const levels = [
       ))}
     </div>
   </div>
-  <div class="mt-6 rounded-2xl border border-border bg-surface p-6 md:p-8">
-    <div class="prose-tb" data-level-panel="simple"><slot name="simple" /></div>
-    <div class="prose-tb" data-level-panel="deeper" hidden><slot name="deeper" /></div>
-    <div class="prose-tb" data-level-panel="engineer" hidden><slot name="engineer" /></div>
+  <div class="depth-card mt-6 rounded-2xl border border-border bg-surface p-6 md:p-8" data-depth-card>
+    <div class="prose-tb depth-panel" data-level-panel="simple"><slot name="simple" /></div>
+    <div class="prose-tb depth-panel" data-level-panel="deeper" hidden><slot name="deeper" /></div>
+    <div class="prose-tb depth-panel" data-level-panel="engineer" hidden><slot name="engineer" /></div>
   </div>
 </section>
 <style is:global>
   .seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
   .seg-btn { min-height: 40px; padding: 0 16px; border-radius: 9px; font-size: 0.9rem; color: var(--muted); font-weight: 500; transition: background 180ms var(--ease-out), color 180ms var(--ease-out), box-shadow 180ms; }
   .seg-btn:hover { color: var(--ink); }
+  .depth-card { max-width: calc(68ch + 4rem); }
+  .depth-panel { font-size: 1.0625rem; line-height: 1.7; }
+  .depth-panel > p:first-child { font-size: 1.125rem; font-weight: 500; color: var(--ink); }
+  .depth-panel > .dp { margin-top: 18px; }
+  .depth-panel > p:first-child + .dp { margin-top: 20px; }
+  .dp-label { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+  .dp-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); }
+  .dp-body { margin-top: 4px; padding-left: 20px; color: var(--ink); }
+  .dp-body code { font-size: 0.875em; padding: 0.05em 0.35em; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); }
+  .depth-panel > .dp + :not(.dp) { margin-top: 24px; }
+  .depth-more { border-top: 1px solid var(--border); padding-top: 14px; }
+  .depth-more > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--accent-strong); list-style: none; }
+  .depth-more > summary::-webkit-details-marker { display: none; }
+  .depth-more > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 180ms var(--ease-out); }
+  .depth-more[open] > summary::before { transform: rotate(45deg); }
+  .depth-more-body { padding-top: 6px; }
   .seg-btn[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px var(--border); }
 </style>
 <script>

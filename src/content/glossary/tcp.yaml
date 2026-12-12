@@ -1,0 +1,4 @@
+term: TCP
+aliases: []
+short: "A way of sending data that checks every packet arrived, resends lost ones and keeps them in order. Like registered post."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

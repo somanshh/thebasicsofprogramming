@@ -7,12 +7,15 @@ order: 1
 prerequisites: []
 readingMinutes: 9
 publishedAt: 2026-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 ---
 import Imagine from "~/components/explainer/Imagine.astro";
 import SeeIt from "~/components/explainer/SeeIt.astro";
 import StepDiagram from "~/components/explainer/StepDiagram.astro";
 import Depth from "~/components/explainer/Depth.astro";
+import Point from "~/components/explainer/Point.astro";
+import MoreDetail from "~/components/explainer/MoreDetail.astro";
+import Term from "~/components/explainer/Term.astro";
 import RememberThis from "~/components/explainer/RememberThis.astro";
 import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
 import QuickCheck from "~/components/explainer/QuickCheck.astro";
@@ -51,20 +54,24 @@ That recipe is a **program**. The chef is the **computer**. And you, writing ins
 <Depth title="Go one layer deeper">
 <Fragment slot="simple">
 
-A **program** is a list of instructions. A **computer** follows them in order, exactly as written, at incredible speed.
+Programming is giving very clear instructions to something that follows them literally.
 
-The computer is powerful but has no common sense. It can't guess what you meant. That's why programming is mostly about being **clear**: breaking a big task ("make noodles") into tiny steps so precise that nobody could misunderstand them.
-
-When a step is unclear or wrong, the program does the wrong thing. That's a **bug**. Finding and fixing it is **debugging**.
-
-The good news? You already know how to do this. You've given directions to a lost friend, followed a recipe, and explained a game's rules. Programming is the same skill, just with more precision.
+<Point n={1} c="js" label="A program is a recipe">A program is a list of instructions. The computer follows them in order, exactly as written, very fast.</Point>
+<Point n={2} c="cpu" label="No common sense">The computer can't guess what you meant. So programming is mostly breaking a big task into steps so precise that nobody could misunderstand them.</Point>
+<Point n={3} c="api" label="Bugs">When a step is unclear or wrong, the program does the wrong thing, and that's a bug. Finding and fixing it is called debugging.</Point>
+<Point n={4} c="ui" label="You already do this">You've given directions to a lost friend and explained the rules of a game. Programming is the same skill, with more precision.</Point>
 
 </Fragment>
 <Fragment slot="deeper">
 
-Computers don't understand English, so we write recipes in a **programming language**: Python, C++, Java, JavaScript, and many more. Each one is a small, strict language with exact rules, called its **syntax**, and an exact meaning for every instruction.
+How your recipe becomes something a machine can follow.
 
-Here's the noodles recipe in Python:
+<Point n={1} c="js" label="A programming language">Python, C++, Java and JavaScript are small, strict languages. Each has exact rules, called its syntax, and an exact meaning for every instruction.</Point>
+<Point n={2} c="cpu" label="The chip only reads 0s and 1s">The processor, the chip that does the work, understands only machine code: very simple instructions stored as 0s and 1s. So your program has to be translated.</Point>
+<Point n={3} c="api" label="Translate it all first">A <Term t="compiler">compiler</Term> translates the whole program before it runs, like translating a whole cookbook in one go. C, C++, Go and Rust usually work this way.</Point>
+<Point n={4} c="net" label="Translate as you go">An <Term t="interpreter">interpreter</Term> carries out your program step by step while it runs, like a translator standing next to the chef. Python and JavaScript usually start this way.</Point>
+
+<MoreDetail summary="See the noodles recipe in Python">
 
 ```python
 water_cups = 1.5
@@ -75,31 +82,25 @@ cook(minutes=2, stir=True)
 serve_into("bowl")
 ```
 
-(These are made-up instructions to show the shape of a program. Real Python gives you small building blocks, and you combine them into steps like these.)
+These are made-up instructions to show the shape of a program. Real Python gives you small building blocks, and you combine them into steps like these.
 
-But the processor (the chip that actually does the work) doesn't understand Python either. It only understands **machine code**: very simple instructions stored as 0s and 1s. So something has to translate:
+</MoreDetail>
 
-- A **compiler** translates your whole program into machine code *before* it runs, like translating a whole cookbook in one go. C, C++, Go and Rust usually work this way.
-- An **interpreter** reads your program and carries it out step by step *while* it runs, like a translator standing next to the chef. Python and JavaScript usually start this way (with clever speed-ups behind the scenes).
-
-Either way, the idea doesn't change. You write precise steps, and they become something the machine can follow.
-
-**Where the analogy breaks:** a real chef can taste the food and notice something is off. A computer never notices. It also never gets the steps slightly different on a busy day: run the same program on the same input and you get the same result.
+**Where the analogy breaks:** a real chef can taste the food and notice something is off. A computer never notices. It also never does the steps slightly differently on a busy day: the same program with the same input gives the same result.
 
 </Fragment>
 <Fragment slot="engineer">
 
-How does `total = price * 2` become something a CPU can run? Roughly, these stages:
+What happens to one line, `total = price * 2`, on its way to the CPU.
 
-1. **Source code**: plain text in a file.
-2. **Lexing**: the text is split into **tokens**: `total`, `=`, `price`, `*`, `2`. Spaces and comments are thrown away.
-3. **Parsing**: the tokens are checked against the language's grammar and arranged into an **abstract syntax tree (AST)**: an assignment whose value is a multiplication of `price` and `2`. A missing bracket is caught here as a *syntax error*.
-4. **Semantic analysis**: names are resolved and (in typed languages) types are checked. Is `price` defined? Can it be multiplied?
-5. **Code generation**. From here, there are two common paths:
-   - **Ahead-of-time compilation** (C, C++, Rust, Go): the compiler optimises the code and emits **machine code** for a specific CPU, e.g. x86-64 or ARM64. The result is an executable the OS can load directly.
-   - **Bytecode and a virtual machine** (Python, Java, C#): the compiler emits **bytecode** for a virtual machine. CPython's VM interprets bytecode. The JVM and .NET run bytecode too, and their **JIT** (just-in-time) compilers turn hot paths into native machine code while the program runs. JavaScript engines such as V8 also parse to an AST, produce bytecode, and JIT-compile hot functions.
+<Point n={1} c="ui" label="Source code">Your program starts as plain text in a file. To the computer, it's just characters.</Point>
+<Point n={2} c="js" label="Tokens">A lexer splits the text into tokens, the words of the language: total, =, price, *, 2. Spaces and comments are dropped.</Point>
+<Point n={3} c="api" label="The syntax tree">A parser checks the tokens against the grammar and builds an abstract syntax tree (AST): “assign price times 2 to total”. A missing bracket is caught here as a syntax error.</Point>
+<Point n={4} c="db" label="Checking the meaning">Names are looked up and, in typed languages, types are checked. Is `price` defined, and can it be multiplied?</Point>
+<Point n={5} c="cpu" label="Machine code, ahead of time">C, C++, Rust and Go compile straight to machine code for one kind of CPU, such as x86-64 or ARM64. The result is a file the operating system can run directly.</Point>
+<Point n={6} c="bits" label="Bytecode and a virtual machine">Python, Java and C# compile to bytecode for a virtual machine. The JVM, .NET and JavaScript engines also compile busy code to machine code while it runs, which is called <Term t="jit">JIT</Term> compilation.</Point>
 
-You can see Python's bytecode yourself:
+<MoreDetail summary="See Python's bytecode yourself">
 
 ```python
 import dis
@@ -108,9 +109,11 @@ dis.dis("total = price * 2")
 # (exact opcodes vary by Python version)
 ```
 
-At the very bottom, each machine instruction is a binary pattern that the CPU fetches, decodes and executes. A program is a precise recipe at every layer. Only the language of the recipe changes.
+CPython's virtual machine interprets this bytecode. JavaScript engines such as V8 also parse to an AST, produce bytecode, and compile hot functions to native code. At the very bottom, each machine instruction is a binary pattern the CPU fetches, decodes and executes.
 
-**Where the analogy breaks:** a recipe is a straight list, but programs also branch (`if`), repeat (loops), call other recipes (functions) and keep notes as they go (variables in memory). And unlike a kitchen, the "chef" can follow millions of these steps every second.
+</MoreDetail>
+
+**Where the analogy breaks:** a recipe is a straight list, but programs also branch (`if`), repeat (loops), call other recipes (functions) and keep notes as they go (variables in memory). And the “chef” can follow millions of these steps every second.
 
 </Fragment>
 </Depth>

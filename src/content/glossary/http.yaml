@@ -1,0 +1,4 @@
+term: HTTP
+aliases: ["HTTPS"]
+short: "The language browsers and servers use to ask for and send web pages. HTTPS is the same, sealed with encryption (the padlock)."
+learnMore: /learn/explainers/what-happens-when-you-click-a-button

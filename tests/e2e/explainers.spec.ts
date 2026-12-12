@@ -380,3 +380,120 @@ test("You've already met it (§0f.4): one column, read in order, body-size text,
     expect(await page.locator("[data-met-list]").textContent()).not.toContain("→");
   }
 });
+
+const ALL = ["what-is-programming", "how-0s-and-1s-become-everything", "how-the-internet-delivers-a-message", "what-is-a-database", "what-happens-when-you-click-a-button"];
+
+test.describe("depth box (§0f.5)", () => {
+  test("every level: an opening line, then mini-steps with a coloured dot, ≤ 2 sentences, ≤ 1 code pill, only the label bold", async ({ page }) => {
+    for (const slug of ALL) {
+      await page.goto(`/learn/explainers/${slug}`);
+      for (const level of ["simple", "deeper", "engineer"]) {
+        const panel = page.locator(`[data-level-panel="${level}"]`);
+        const first = await panel.evaluate((el) => el.firstElementChild?.tagName);
+        expect(first, `${slug}/${level} opens with one line`).toBe("P");
+        const pts = panel.locator(".dp");
+        const n = await pts.count();
+        expect(n, `${slug}/${level} points`).toBeGreaterThanOrEqual(3);
+        for (let i = 0; i < n; i++) {
+          const body = pts.nth(i).locator(".dp-body");
+          const text = (await body.evaluate((el) => { const c = el.cloneNode(true) as HTMLElement; c.querySelectorAll(".term-card").forEach((x) => x.remove()); return c.textContent ?? ""; })).replace(/\b(e\.g|i\.e|vs)\./g, "$1").replace(/\b([A-Z])\. /g, "$1 ").replace(/\d\.\d/g, "0");
+          const sentences = text.split(/(?<=[.?!])\s+(?=[A-Z“(])/).filter((x) => x.trim()).length;
+          expect(sentences, `${slug}/${level} point ${i + 1}: "${text}"`).toBeLessThanOrEqual(2);
+          expect(await body.locator("code").count(), `${slug}/${level} point ${i + 1} code pills`).toBeLessThanOrEqual(1);
+          expect(await body.locator("b, strong").count(), `${slug}/${level} point ${i + 1} bold`).toBe(0);
+          await expect(pts.nth(i).locator(".dp-dot")).toHaveCount(1);
+        }
+        expect(await panel.locator("details.depth-more").count()).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("switching levels keeps the control still, animates the height, and keeps one text size", async ({ page }) => {
+    await page.goto("/learn/explainers/what-happens-when-you-click-a-button");
+    const ctl = page.locator("[data-depth-control]").first();
+    await ctl.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const y0 = (await ctl.boundingBox())!.y;
+    const card = page.locator("[data-depth-card]");
+    const h0 = (await card.boundingBox())!.height;
+    await ctl.locator('[data-level="engineer"]').click();
+    await page.waitForTimeout(60);
+    const hMid = (await card.boundingBox())!.height;
+    await page.waitForTimeout(400);
+    const h1 = (await card.boundingBox())!.height;
+    expect(Math.abs((await ctl.boundingBox())!.y - y0)).toBeLessThan(1);
+    if (Math.abs(h1 - h0) > 40) expect(Math.min(Math.abs(hMid - h0), Math.abs(hMid - h1)), "mid-animation height").toBeGreaterThan(2);
+    const sizes = new Set<string>();
+    for (const level of ["simple", "deeper", "engineer"]) {
+      await ctl.locator(`[data-level="${level}"]`).click();
+      sizes.add(await page.locator(`[data-level-panel="${level}"] .dp-body`).first().evaluate((el) => getComputedStyle(el).fontSize));
+    }
+    expect(sizes.size).toBe(1);
+  });
+});
+
+test.describe("glossary tooltips (§0f.6)", () => {
+  const ENG = "/learn/explainers/what-happens-when-you-click-a-button";
+  const openEngineer = async (page: import("@playwright/test").Page) => {
+    await page.addInitScript(() => localStorage.setItem("tbop-depth", "engineer"));
+    await page.goto(ENG);
+    const t = page.locator('[data-level-panel="engineer"] [data-term-btn]').first();
+    await t.scrollIntoViewIfNeeded();
+    return t;
+  };
+
+  test("opens on hover and on keyboard focus; Esc closes; no layout shift; zero axe violations", async ({ page, isMobile }) => {
+    test.skip(isMobile, "hover and keyboard are desktop");
+    const t = await openEngineer(page);
+    const card = page.locator("#" + (await t.getAttribute("aria-controls")));
+    await expect(card).toBeHidden();
+    await expect(t).toHaveAttribute("aria-describedby", /.+/);
+    const before = await page.locator("[data-depth-card]").boundingBox();
+    await t.hover();
+    await expect(card).toBeVisible();
+    await expect(t).toHaveAttribute("aria-expanded", "true");
+    expect(await page.locator("[data-depth-card]").boundingBox()).toEqual(before);
+    // The card never covers the line being read.
+    const tb = (await t.boundingBox())!;
+    const cb = (await card.boundingBox())!;
+    expect(cb.y >= tb.y + tb.height || cb.y + cb.height <= tb.y).toBe(true);
+    const { default: AxeBuilder } = await import("@axe-core/playwright");
+    const res = await new AxeBuilder({ page }).include("[data-depth-root]").analyze();
+    expect(res.violations.map((v) => v.id)).toEqual([]);
+    await page.mouse.move(5, 5);
+    await expect(card).toBeHidden();
+    await t.focus();
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    await expect(t).toBeFocused();
+  });
+
+  test("opens on tap; tapping outside closes it", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "touch");
+    const t = await openEngineer(page);
+    const card = page.locator("#" + (await t.getAttribute("aria-controls")));
+    await t.tap();
+    await expect(card).toBeVisible();
+    const box = (await card.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.locator("h1").tap();
+    await expect(card).toBeHidden();
+  });
+
+  test("usage rule: first use only, ≤ 8 per level, never in headings, links or buttons", async ({ page }) => {
+    for (const slug of ALL) {
+      for (const level of ["simple", "deeper", "engineer"]) {
+        await page.addInitScript((l) => localStorage.setItem("tbop-depth", l), level);
+        await page.goto(`/learn/explainers/${slug}`);
+        const info = await page.locator("[data-term]").evaluateAll((els) => els
+          .filter((e) => { const p = e.closest("[data-level-panel]") as HTMLElement | null; return !p || !p.hidden; })
+          .map((e) => ({ t: (e as HTMLElement).dataset.term!, bad: !!e.parentElement!.closest("h1,h2,h3,h4,a,button,summary,.dp-label") })));
+        expect(info.length, `${slug}/${level} count`).toBeLessThanOrEqual(8);
+        expect(new Set(info.map((i) => i.t)).size, `${slug}/${level} duplicates`).toBe(info.length);
+        expect(info.filter((i) => i.bad), `${slug}/${level} placement`).toEqual([]);
+      }
+    }
+  });
+});

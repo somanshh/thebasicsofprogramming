@@ -1,0 +1,3 @@
+term: cache
+aliases: ["cached"]
+short: "A small, fast store of things used recently, kept close by so the next time is quicker. Like keeping today's books on your desk."

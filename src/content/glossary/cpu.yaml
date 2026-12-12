@@ -1,0 +1,4 @@
+term: CPU
+aliases: ["processor"]
+short: "The chip that runs programs. It follows simple instructions, one after another, billions of times a second."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

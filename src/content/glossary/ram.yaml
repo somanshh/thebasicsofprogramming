@@ -1,0 +1,4 @@
+term: RAM
+aliases: ["memory"]
+short: "The computer's fast working memory: a huge row of numbered bytes that programs use while they run. It empties when power goes off."
+learnMore: /learn/explainers/how-0s-and-1s-become-everything

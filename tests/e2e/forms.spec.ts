@@ -52,6 +52,10 @@ test("reviews: approve ×3 shows Reviews, hiding one removes it", async ({ page,
   await waitTurnstile(page);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/admin");
+  // §0f.8: the dashboard says clearly how many reviews are waiting.
+  const badge = page.locator("[data-pending-badge]");
+  await expect(badge).toContainText(/reviews? waiting for approval/);
+  expect(Number(await badge.locator(".pending-n").textContent())).toBeGreaterThanOrEqual(3);
   // Hide every approved review first so the gate starts closed.
   await page.goto("/admin/reviews?status=approved");
   while ((await page.locator("[data-review-id] button", { hasText: "Hide" }).count()) > 0) {
@@ -74,6 +78,11 @@ test("reviews: approve ×3 shows Reviews, hiding one removes it", async ({ page,
   const visitor = await fresh.newPage();
   await visitor.goto(new URL("/learn", page.url()).href);
   await expect(visitor.locator('nav[aria-label="Main"] a[href="/reviews"]')).toBeVisible();
+  // Home shows up to 3 featured approved reviews (§0f.8).
+  await visitor.goto(new URL("/?r=" + Date.now(), page.url()).href);
+  const homeReviews = visitor.locator("[data-home-reviews] [data-review]");
+  expect(await homeReviews.count()).toBeGreaterThanOrEqual(1);
+  expect(await homeReviews.count()).toBeLessThanOrEqual(3);
   await fresh.close();
   // Hide one: back under the threshold.
   await page.goto("/admin/reviews?status=approved");

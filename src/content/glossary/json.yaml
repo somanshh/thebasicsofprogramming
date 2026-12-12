@@ -1,0 +1,4 @@
+term: JSON
+aliases: []
+short: "A simple text format for sending data between programs, like {\"status\": \"placed\"}. Easy for both people and computers to read."
+learnMore: /learn/explainers/what-happens-when-you-click-a-button

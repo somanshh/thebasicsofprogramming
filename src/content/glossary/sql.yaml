@@ -1,0 +1,4 @@
+term: SQL
+aliases: []
+short: "The language most databases understand. You use it to create tables, add rows and ask questions (queries)."
+learnMore: /learn/explainers/what-is-a-database

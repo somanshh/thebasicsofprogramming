@@ -1,0 +1,4 @@
+term: transaction
+aliases: ["transactions"]
+short: "A group of changes that must all happen together, or not at all. Like a payment that never leaves money halfway."
+learnMore: /learn/explainers/what-is-a-database

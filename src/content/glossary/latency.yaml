@@ -1,0 +1,4 @@
+term: latency
+aliases: []
+short: "The delay before something arrives: how long a message takes to get there. Low latency feels instant."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

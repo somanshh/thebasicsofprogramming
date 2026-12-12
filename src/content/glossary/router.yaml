@@ -1,0 +1,4 @@
+term: router
+aliases: ["routers"]
+short: "A device that passes packets one step closer to where they are going, like a sorting office for the internet."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

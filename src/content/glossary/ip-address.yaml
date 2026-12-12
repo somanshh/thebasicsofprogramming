@@ -1,0 +1,4 @@
+term: IP address
+aliases: ["IP", "IPv4", "IPv6"]
+short: "The number that identifies a device on the internet, so messages know where to go. Like a postal address for computers."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

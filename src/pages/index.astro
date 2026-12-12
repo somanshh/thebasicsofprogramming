@@ -80,7 +80,7 @@ const how = [
           <div><p class="eyebrow">student stories</p><h2 id="stories-h" class="h2 mt-3">In their own words.</h2></div>
           <a href="/reviews" class="btn btn-ghost">All {approved} stories <Icon name="arrow-right" size={16} /></a>
         </div>
-        <div class="mt-group grid gap-cards md:grid-cols-3">{reviews.map((r) => <ReviewCard review={r} compact />)}</div>
+        <div class="mt-group grid gap-cards md:grid-cols-3" data-home-reviews>{reviews.map((r) => <ReviewCard review={r} compact />)}</div>
       </div>
     </section>
   )}

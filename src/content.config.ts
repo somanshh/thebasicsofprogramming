@@ -1,6 +1,7 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 import { resourceSchema } from "./lib/resource-schema";
+import { glossarySchema } from "./lib/glossary-schema";
 
 const explainers = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/explainers" }),
@@ -36,4 +37,11 @@ const videos = defineCollection({
   }),
 });
 
-export const collections = { explainers, resources, videos };
+// Glossary tooltips (§0f.6). One YAML file per word; the file name is the id used by <Term t="…">.
+// See OWNER_GUIDE.md → "How to add a glossary word".
+const glossary = defineCollection({
+  loader: glob({ pattern: "**/*.yaml", base: "./src/content/glossary" }),
+  schema: glossarySchema,
+});
+
+export const collections = { explainers, resources, videos, glossary };

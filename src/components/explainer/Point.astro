@@ -1,0 +1,13 @@
+---
+/**
+ * One point inside the depth box (§0f.5): a short label on its own line with a dot in the matching layer colour from
+ * the home hero, then at most 2 short sentences. Only the label is bold; at most one code pill in the body.
+ * Usage in MDX: <Point n={1} c="ui" label="Your finger → the browser">Sentence one. Sentence two.</Point>
+ */
+interface Props { n: number; label: string; c: "ui" | "js" | "net" | "api" | "db" | "cpu" | "bits" }
+const { n, label, c } = Astro.props;
+---
+<div class="dp" style={`--c:var(--l-${c})`}>
+  <p class="dp-label"><span class="dp-dot" aria-hidden="true"></span><span>{n} · {label}</span></p>
+  <p class="dp-body"><slot /></p>
+</div>

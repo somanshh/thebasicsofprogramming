@@ -1,0 +1,4 @@
+term: backend
+aliases: ["back end"]
+short: "The part of an app you don't see: servers, code and databases that store data and do the work behind the scenes."
+learnMore: /learn/explainers/what-happens-when-you-click-a-button

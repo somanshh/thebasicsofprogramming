@@ -1,0 +1,4 @@
+term: QUIC
+aliases: ["HTTP/3"]
+short: "A newer way to send web traffic over UDP. It sets up a secure connection in one round trip instead of two."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

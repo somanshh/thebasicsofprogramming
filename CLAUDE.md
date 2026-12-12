@@ -18,7 +18,8 @@ This is the live site thebasicsofprogramming.com (Astro on Cloudflare Workers + 
   `npm run check && npm test -- --reporter=dot && npm run build && npx playwright test --reporter=line`
 - Keep the design system: colour, spacing and type tokens in `src/styles/global.css`. Use the spacing tokens (`py-section`, `mt-group`, `gap-cards`, `mt-head`), not one-off values.
 - Keep both themes (Auto/Light/Dark) passing WCAG AA. `scripts/contrast.mjs` and the axe tests check this.
-- Keep diagram text ≥ 13 px rendered, and keep explainer steps fixed-size (tests enforce both).
+- Keep diagram text ≥ 13 px rendered from 768 px up (phones fit the diagram to the screen instead), and keep explainer steps fixed-size (tests enforce both).
+- Glossary tooltips: `<Term t="id">` with `src/content/glossary/<id>.yaml`; first use only, ≤ 8 per page, never in headings/links/buttons.
 - Respect reduced motion. At most one mascot (`Mascot.astro`) per screen.
 - Database changes need a migration in `migrations/`, with a backup exported first.
 - Major dependency upgrades: one at a time, on a branch, with the full test suite green.

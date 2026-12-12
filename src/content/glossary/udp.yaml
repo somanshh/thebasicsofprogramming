@@ -1,0 +1,4 @@
+term: UDP
+aliases: []
+short: "A fast way of sending data with no checks or resends. Like postcards: used by games and video calls."
+learnMore: /learn/explainers/how-the-internet-delivers-a-message

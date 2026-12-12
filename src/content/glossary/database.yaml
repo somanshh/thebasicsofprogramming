@@ -1,0 +1,4 @@
+term: database
+aliases: ["databases"]
+short: "An organised store of information that an app can search, add to and update quickly and safely."
+learnMore: /learn/explainers/what-is-a-database

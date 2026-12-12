@@ -7,13 +7,16 @@ order: 5
 prerequisites: ["what-is-programming", "how-0s-and-1s-become-everything", "how-the-internet-delivers-a-message", "what-is-a-database"]
 readingMinutes: 14
 publishedAt: 2026-12-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-12
 flagship: true
 ---
 import Imagine from "~/components/explainer/Imagine.astro";
 import SeeIt from "~/components/explainer/SeeIt.astro";
 import StepDiagram from "~/components/explainer/StepDiagram.astro";
 import Depth from "~/components/explainer/Depth.astro";
+import Point from "~/components/explainer/Point.astro";
+import MoreDetail from "~/components/explainer/MoreDetail.astro";
+import Term from "~/components/explainer/Term.astro";
 import RememberThis from "~/components/explainer/RememberThis.astro";
 import YouveMetIt from "~/components/explainer/YouveMetIt.astro";
 import QuickCheck from "~/components/explainer/QuickCheck.astro";
@@ -39,16 +42,16 @@ Clicking any button works the same way. Your tap is the order. The screen, the o
 <StepDiagram id="click-journey" label="The path of one click" timeNote="Times are approximate orders of magnitude for a typical phone on a good connection. Real numbers vary a lot with the device, the network and the distance to the server." steps={[
   { title: "Your finger touches the glass", time: "≈ 0–10 ms", dot: [520, 40],
     text: "<b>In the food app:</b> your thumb presses “Place order”. <b>In the tech:</b> under the glass is a fine grid of transparent wires. Your finger conducts a tiny bit of electricity, so it changes the electric field where it lands. The touch controller (a small chip) scans the grid many times a second, notices the change, and works out where your finger is: a pair of coordinates, like x 212, y 488.",
-    detail: "This is <b>capacitive</b> sensing. The controller measures changes in capacitance at each row/column crossing, then sends coordinates to the main processor over a bus (often I²C or SPI) and raises an <b>interrupt</b>. Scan rates of 120–240 Hz mean detection itself can take a few milliseconds." },
+    detail: "This is <b>capacitive</b> sensing. The controller measures changes in capacitance at each row/column crossing, then sends coordinates to the main processor over a bus, a shared set of wires (often I²C or SPI), and raises an <b>interrupt</b>: a signal that says “stop and look at this now”. Scan rates of 120–240 Hz mean detection itself can take a few milliseconds." },
   { title: "The operating system turns it into an event", time: "≈ 10 ms", dot: [520, 90],
     text: "<b>In the food app:</b> the phone notices the press and hands it to the app. <b>In the tech:</b> the operating system (Android, iOS, Windows…) is the manager of the whole device. It receives the coordinates, packages them as an <i>input event</i> (“touch down at x 212, y 488”), and delivers it to the app that's on screen. Here, that's your browser.",
-    detail: "The interrupt wakes a <b>driver</b> in the kernel. The input subsystem turns the raw report into a timestamped event and queues it for the app that owns the window under the touch." },
+    detail: "The interrupt wakes a <b>driver</b>, the small part of the operating system that talks to the touch chip. The input subsystem turns the raw report into a timestamped event and queues it for the app that owns the window under the touch." },
   { title: "The browser finds the button", time: "≈ 11 ms", dot: [520, 140],
     text: "<b>In the food app:</b> the app works out you pressed “Place order”, not “Add more items”. <b>In the tech:</b> the browser knows where every box on the page was drawn. It checks which element sits under x 212, y 488. This is called <b>hit-testing</b>. It's the button. So the browser fires a <code>click</code> event on that button.",
-    detail: "Touch first produces <code>pointerdown</code>/<code>pointerup</code> (and <code>touchstart</code>/<code>touchend</code>). The browser then synthesises a <code>click</code> and dispatches it through the DOM: <b>capture</b> phase down from the document, the target, then <b>bubble</b> back up." },
+    detail: "Touch first produces <code>pointerdown</code>/<code>pointerup</code> (and <code>touchstart</code>/<code>touchend</code>). The browser then synthesises a <code>click</code> and dispatches it through the DOM, the browser's tree of everything on the page: <b>capture</b> phase down from the document, the target, then <b>bubble</b> back up." },
   { title: "JavaScript runs and sends a request", time: "≈ 12 ms", dot: [520, 190],
     text: "<b>In the food app:</b> the order is written up and sent. <b>In the tech:</b> someone wrote JavaScript that says “when this button is clicked, do this”. That function, the <b>event handler</b>, now runs. Say it saves your order. It calls <code>fetch('/api/orders')</code>, which asks the browser to send a message to a server. <a class='sd-more' href='/learn/explainers/what-is-programming'>Explainer: What is programming? →</a>",
-    detail: "The click is a task on the <b>event loop</b>. The handler runs to completion on the main thread. <code>fetch()</code> returns a Promise immediately; the network work happens off the main thread, so the page stays responsive." },
+    detail: "The click is a task on the <b>event loop</b>, the browser's to-do list of jobs. The handler runs to completion on the main thread, the same worker that draws the page. <code>fetch()</code> immediately returns a Promise, a ticket for an answer that arrives later; the network work happens off the main thread, so the page stays responsive." },
   { title: "The message crosses the internet", time: "≈ 15–60 ms", dot: [520, 240],
     text: "<b>In the food app:</b> the order finds the restaurant and travels there, sealed. <b>In the tech:</b> first, the browser looks up the server's address, the way the app looks up where the restaurant is (<b>DNS</b>). Then it opens a reliable, private connection: a handshake (<b>TCP</b>) and a sealed bag that nobody on the way can open (<b>TLS</b>). Your request is split into small numbered <b>packets</b>. Routers pass them along, hop by hop, towards the server. <a class='sd-more' href='/learn/explainers/how-the-internet-delivers-a-message'>Explainer: How the internet delivers a message →</a>",
     detail: "DNS resolves the name to an IP address (often cached, taking 0 ms). TCP's three-way handshake costs a round trip; TLS 1.3 adds one more (HTTP/3 over QUIC combines them). Reused connections skip all of this. Each packet carries source and destination IP addresses; routers forward them using routing tables." },
@@ -57,7 +60,7 @@ Clicking any button works the same way. Your tap is the order. The screen, the o
     detail: "The handler validates the JSON body, then runs SQL such as <code>SELECT … WHERE user_id = ?</code>. A <b>B-tree index</b> turns a scan of millions of rows into a handful of page reads. Hot pages usually sit in the database's memory cache, so the lookup takes microseconds to a few milliseconds." },
   { title: "The answer comes back and becomes pixels", time: "≈ 75–120 ms", dot: [520, 40],
     text: "<b>In the food app:</b> “Order accepted” comes back and your screen updates. <b>In the tech:</b> the server replies with a small piece of text (<b>JSON</b>). It travels back as packets. JavaScript reads it and updates the page (“Order placed ✓”). The browser works out the new styles and layout, paints the changed parts, and the graphics chip (<b>GPU</b>) puts the new pixels on the screen at the next screen refresh.",
-    detail: "The Promise resolves and your code mutates the <b>DOM</b>. The rendering pipeline runs: <b>style → layout → paint → composite</b>. The compositor hands layers to the GPU, and the frame appears at the next vsync: every ~16.7 ms at 60 Hz, ~8.3 ms at 120 Hz." },
+    detail: "The Promise resolves and your code mutates the <b>DOM</b>. The rendering pipeline runs: <b>style → layout → paint → composite</b>. The compositor, the part that stacks the page's layers, hands them to the GPU (the chip built for drawing), and the frame appears at the next vsync, when the screen refreshes: every ~16.7 ms at 60 Hz, ~8.3 ms at 120 Hz." },
   { title: "Zoom out: it was all 0s and 1s", time: "≈ 0.1 s · billions of steps",
     dot: [590, 401],
     text: "Every step above, on your phone and on the server, was a processor (<b>CPU</b>) doing one tiny thing again and again: <b>fetch</b> an instruction, <b>decode</b> it, <b>execute</b> it. Those instructions and all the data are stored as 0s and 1s: billions of microscopic switches, on or off. Everything in tech is layers on top of that. <a class='sd-more' href='/learn/explainers/how-0s-and-1s-become-everything'>Explainer: How 0s and 1s become everything →</a>",
@@ -71,45 +74,55 @@ Clicking any button works the same way. Your tap is the order. The screen, the o
 <Depth title="The same click, at three depths">
 <Fragment slot="simple">
 
-A click is a food order passed along a chain of helpers. Here are the seven, with their food-app twins:
+Seven helpers pass your order along, and each one does one small job.
 
-1. **The screen** feels your finger and works out where it touched. *(The phone notices your thumb.)*
-2. **The operating system** turns that into a message: "touch here". *(It hands the press to the app.)*
-3. **The browser** finds the button under your finger and says "it was clicked". *(The app knows you meant "Place order".)*
-4. **The code** (JavaScript) decides what clicking should do, and sends a request. *(The order is written up and sent.)*
-5. **The internet** carries the request, in small pieces, to a computer far away: a **server**. *(The order finds the restaurant.)*
-6. **The server** checks the request and asks its **database**, a super-organised store of information, for the answer. *(The kitchen reads the ticket and checks the store room.)*
-7. The answer comes back, and the browser **draws** the new screen. *("Order accepted" appears.)*
+<Point n={1} c="ui" label="The screen">It feels your finger and works out where it touched. (The phone notices your thumb.)</Point>
+<Point n={2} c="cpu" label="The operating system">It turns the touch into a message: “touch here”. (It hands the press to the app.)</Point>
+<Point n={3} c="ui" label="The browser">It finds the button under your finger and says “it was clicked”. (The app knows you meant “Place order”.)</Point>
+<Point n={4} c="js" label="The code">JavaScript decides what clicking should do and sends a request. (The order is written up and sent.)</Point>
+<Point n={5} c="net" label="The internet">It carries the request, in small pieces, to a computer far away called a server. (The order finds the restaurant.)</Point>
+<Point n={6} c="db" label="The server and its database">The server checks the request and asks its database, a super-organised store of information, for the answer. (The kitchen reads the ticket and checks the store room.)</Point>
+<Point n={7} c="ui" label="Back to your screen">The answer comes back and the browser draws the new screen. (“Order accepted” appears.)</Point>
 
-Each helper only knows its own job. That's what makes it work, and it's why programmers talk about **layers**. You can learn one layer at a time.
+Each helper only knows its own job. That's why programmers talk about layers, and why you can learn them one at a time.
 
 </Fragment>
 <Fragment slot="deeper">
 
-The same chain, with the real names:
+The same chain, with the real name for each helper.
 
-- **Touch → input event.** The capacitive touch controller reports coordinates. The OS's input system turns them into an event for the browser.
-- **Event → DOM.** The browser *hit-tests* its layout to find the element, then dispatches `pointerdown`, `pointerup` and `click` events through the **DOM** (the browser's tree of everything on the page).
-- **DOM → JavaScript.** Your `addEventListener('click', …)` handler runs on the browser's **event loop** and calls `fetch()`.
-- **JavaScript → network.** **DNS** turns the domain into an IP address. **TCP** sets up a reliable connection and **TLS** encrypts it (that's the padlock / HTTPS). The **HTTP** request travels as **packets** through **routers**.
-- **Network → server.** A **load balancer** picks a server. The **API** handler validates the input and runs a **SQL** query. The database uses an **index** to find rows fast.
-- **Server → screen.** A **JSON** response returns. JavaScript updates the DOM. The browser recalculates **style** and **layout**, **paints**, and the **compositor** and **GPU** show the new frame.
+<Point n={1} c="ui" label="Touch → input event">The touch chip reports where your finger landed. The operating system wraps that in an input event and hands it to the browser.</Point>
+<Point n={2} c="ui" label="Event → the button">The browser checks which element sits under your finger, which is called hit-testing. Then it fires a `click` event on that button.</Point>
+<Point n={3} c="js" label="Button → JavaScript">The code attached to the button, the event handler, runs. It calls `fetch()`, which asks the browser to send a request.</Point>
+<Point n={4} c="net" label="JavaScript → the internet"><Term t="dns">DNS</Term> finds the server's address, and the browser opens a reliable connection to it, sealed with <Term t="tls">TLS</Term>, the padlock. The request travels in small numbered pieces called packets.</Point>
+<Point n={5} c="api" label="The internet → the server">A load balancer hands the request to one of many servers. The <Term t="api">API</Term> code checks it and asks the database with a <Term t="sql">SQL</Term> query.</Point>
+<Point n={6} c="db" label="The database → the answer">The database uses an <Term t="index">index</Term> to jump straight to the right rows. The answer goes back as <Term t="json">JSON</Term>.</Point>
+<Point n={7} c="ui" label="The answer → new pixels">JavaScript updates the page, and the browser works out the new layout and paints it. The GPU, the chip built for drawing, puts the new frame on screen.</Point>
 
-If any helper in the chain gets stuck, you see it: a frozen page (the main thread is busy), a spinner (the network is slow), or an error (the server or database said no).
+If any helper gets stuck, you see it: a frozen page (the code is busy), a spinner (the network is slow), or an error (the server said no).
 
-**Where the analogy breaks:** a food order goes to one restaurant, once. A real click can fan out to many servers at the same time, retry automatically if a packet is lost, and come back in a tenth of a second instead of 25 minutes. And the "sealed bag" (TLS) is maths, not plastic: only your browser and the server hold the keys.
+**Where the analogy breaks:** a food order goes to one restaurant, once. A real click can reach many servers at the same time, retry by itself if a packet is lost, and come back in a tenth of a second instead of 25 minutes. And the “sealed bag” is maths, not plastic: only your browser and the server hold the keys.
 
 </Fragment>
 <Fragment slot="engineer">
 
-A tighter look at where the ~100 ms goes, and why:
+Where the ~100 ms actually goes.
 
-- **Input latency.** Touch scan rate plus OS dispatch typically costs ~5–20 ms. Long JavaScript tasks block the main thread and delay handlers; that's what the **INP** (Interaction to Next Paint) metric captures.
-- **Event dispatch.** `pointerdown` → `pointerup` → `click`, each with capture → target → bubble phases. Passive listeners and `requestAnimationFrame` keep handlers cheap.
-- **Connection setup.** Cold start = DNS (0 ms if cached, ~10–100 ms otherwise) + TCP handshake (1 RTT) + TLS 1.3 (1 RTT) before the request's own round trip. **HTTP/3 (QUIC)** merges transport and crypto handshakes; a **reused keep-alive** connection skips them entirely. That's why CDNs and edge servers, which shorten each RTT, matter so much.
-- **Server time.** Request parsing, validation, auth, then a query. A B-tree index lookup is O(log n) page reads. With a warm buffer cache those are memory reads (~100 ns each) instead of SSD reads (~100 µs).
-- **Response → pixels.** Parse JSON, mutate the DOM, then **style → layout → paint → composite**. Changing `transform`/`opacity` can skip layout and paint entirely (compositor-only). The frame lands on the next **vsync**.
-- **Underneath all of it**: compiled machine code (kernel, browser, database) and JIT-compiled JavaScript, executed as fetch → decode → execute on CPUs pipelining billions of instructions per second, with branch prediction and caches doing much of the real work.
+<Point n={1} c="ui" label="Your finger → the browser">Scanning the touch grid and passing the event through the operating system takes about 5–20 ms. If JavaScript is busy with a long task, your tap waits in line, and that wait is what <Term t="inp">INP</Term> measures.</Point>
+<Point n={2} c="js" label="The browser → your code">The `click` event travels down the page's tree to the button and bubbles back up. Handlers that finish quickly keep the page responsive.</Point>
+<Point n={3} c="net" label="Your code → the server">A brand-new connection costs a DNS lookup, then one <Term t="rtt">round trip</Term> for TCP and another for TLS, before the request's own trip. A reused connection skips them, and <Term t="quic">QUIC</Term> does both handshakes in one.</Point>
+<Point n={4} c="db" label="The server → the database">After checking the request, the database walks a <Term t="b-tree">B-tree</Term> index in a handful of page reads. If those pages are already in memory, each read takes about 100 ns instead of about 100 µs from an SSD.</Point>
+<Point n={5} c="ui" label="The answer → pixels">The browser parses the response, updates the page, then recalculates style and layout, paints and composites. The new frame appears at the screen's next refresh, called <Term t="vsync">vsync</Term>.</Point>
+<Point n={6} c="bits" label="Underneath it all">The kernel, the browser and the database are compiled machine code, and busy JavaScript is compiled while it runs, which is called <Term t="jit">JIT</Term> compilation. The CPU runs all of it as fetch, decode, execute, billions of times a second.</Point>
+
+<MoreDetail>
+
+- **Events in order:** a tap produces `pointerdown`, `pointerup`, then `click`, and each goes through capture → target → bubble. Passive listeners and `requestAnimationFrame` keep handlers cheap.
+- **Why CDNs matter:** every handshake costs a full round trip, so servers close to you (CDNs and edge servers) shorten every step of connection setup. DNS answers are often cached and cost 0 ms.
+- **Cheap animation:** changing only `transform` or `opacity` can skip layout and paint entirely, because the compositor handles it on the GPU.
+- **The CPU's tricks:** modern CPUs pipeline instructions, predict branches and lean on caches, which do much of the real work of keeping all of this fast.
+
+</MoreDetail>
 
 </Fragment>
 </Depth>

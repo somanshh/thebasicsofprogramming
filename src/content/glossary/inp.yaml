@@ -1,0 +1,3 @@
+term: INP
+aliases: ["Interaction to Next Paint"]
+short: "Interaction to Next Paint: how long a page takes to visibly respond after you tap or click. Lower is better."

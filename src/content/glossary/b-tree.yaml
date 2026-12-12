@@ -1,0 +1,4 @@
+term: B-tree
+aliases: []
+short: "A tree of small sorted lists that databases use for indexes. Finding any row takes only a few steps, even among millions."
+learnMore: /learn/explainers/what-is-a-database
