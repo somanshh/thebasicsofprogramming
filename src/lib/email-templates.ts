@@ -201,8 +201,8 @@ export function newsletterConfirm(token: string, siteUrl: string): Rendered {
   const unsub = `${siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
   return {
     subject: "Confirm your subscription: The Basics of Programming",
-    html: layout("Confirm your subscription", `${para("Hi,")}${para("Someone (hopefully you) asked to get new explainers from The Basics of Programming by email. One clear concept, occasionally. No spam, and you can leave any time.")}${para("Please confirm it was you:")}${button(confirm, "Yes, subscribe me")}${para(`If you didn't ask for this, ignore this email and nothing will happen.`)}${sign}<p style="margin:20px 0 0;font-size:12px;color:#6F6A64">Changed your mind? <a href="${esc(unsub)}" style="color:#6F6A64">Unsubscribe</a>.</p>`, siteUrl),
-    text: `Hi,\n\nSomeone (hopefully you) asked to get new explainers from The Basics of Programming by email. One clear concept, occasionally. No spam, and you can leave any time.\n\nPlease confirm it was you:\n${confirm}\n\nIf you didn't ask for this, ignore this email and nothing will happen.${signText}\n\nUnsubscribe: ${unsub}`,
+    html: layout("Confirm your subscription", `${para("Hi,")}${para("Someone (hopefully you) asked to get new explainers from The Basics of Programming by email. The next behind-the-scenes explainer, the day it goes live. No spam, and you can leave any time.")}${para("Please confirm it was you:")}${button(confirm, "Yes, subscribe me")}${para(`If you didn't ask for this, ignore this email and nothing will happen.`)}${sign}<p style="margin:20px 0 0;font-size:12px;color:#6F6A64">Changed your mind? <a href="${esc(unsub)}" style="color:#6F6A64">Unsubscribe</a>.</p>`, siteUrl),
+    text: `Hi,\n\nSomeone (hopefully you) asked to get new explainers from The Basics of Programming by email. The next behind-the-scenes explainer, the day it goes live. No spam, and you can leave any time.\n\nPlease confirm it was you:\n${confirm}\n\nIf you didn't ask for this, ignore this email and nothing will happen.${signText}\n\nUnsubscribe: ${unsub}`,
   };
 }
 

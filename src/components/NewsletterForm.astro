@@ -6,7 +6,7 @@
 import Turnstile from "./forms/Turnstile.astro";
 import Icon from "./ui/Icon.astro";
 interface Props { source: "footer" | "home" | "explainer" | "learn"; variant?: "compact" | "card"; id: string; heading?: string; text?: string }
-const { source, variant = "card", id, heading = "One clear concept in your inbox, occasionally.", text = "A short email when a new explainer is ready. No spam, and you can unsubscribe in one click." } = Astro.props;
+const { source, variant = "card", id, heading = "Get the next behind-the-scenes explainer the day it goes live.", text = "A short email when a new explainer is ready. No spam, and you can unsubscribe in one click." } = Astro.props;
 const headingId = `${id}-h`;
 ---
 {variant === "card" ? (
