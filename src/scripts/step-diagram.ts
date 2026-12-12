@@ -15,6 +15,8 @@ function setup(root: HTMLElement) {
   const prev = root.querySelector<HTMLButtonElement>("[data-prev]")!;
   const next = root.querySelector<HTMLButtonElement>("[data-next]")!;
   const live = root.querySelector<HTMLElement>("[data-live]")!;
+  const nextLabel = root.querySelector<HTMLElement>("[data-next-label]");
+  const phone = window.matchMedia("(max-width: 767px)");
   const label = root.querySelector<HTMLElement>("[data-step-label]")!;
   const timeEl = root.querySelector<HTMLElement>("[data-time]");
   const timeBar = root.querySelector<HTMLElement>("[data-time-bar]");
@@ -66,7 +68,11 @@ function setup(root: HTMLElement) {
     });
     dots.forEach((b, k) => b.setAttribute("aria-current", k === i ? "step" : "false"));
     prev.disabled = i === 0;
-    next.disabled = i === n - 1;
+    // Loop back (§0f.3): on the last step Next becomes "Start over ↺" and jumps to step 1.
+    const last = i === n - 1;
+    next.toggleAttribute("data-again", last);
+    next.setAttribute("aria-label", last ? "Start over from step 1" : "Next step");
+    if (nextLabel) nextLabel.textContent = last ? "Start over" : "Next";
     label.textContent = `Step ${step} of ${n}`;
     if (timeEl && times[i]) timeEl.textContent = times[i]!;
     if (timeBar) timeBar.style.width = `${((i + 1) / n) * 100}%`;
@@ -75,7 +81,7 @@ function setup(root: HTMLElement) {
 
   const go = (i: number) => render(i);
   prev.addEventListener("click", () => go(current - 1));
-  next.addEventListener("click", () => go(current + 1));
+  next.addEventListener("click", () => go(current === n - 1 ? 0 : current + 1));
   dots.forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.goto))));
 
   // Expand: the same grid moves into a modal dialog (focus is trapped by showModal), keeping the current step.
@@ -99,7 +105,9 @@ function setup(root: HTMLElement) {
     if (t.closest("input,textarea,select") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
-    else if (e.key === "f" || e.key === "F") { e.preventDefault(); dialog.open ? collapse() : expand(); }
+    else if (e.key === "Home") { e.preventDefault(); go(0); }
+    else if (e.key === "End") { e.preventDefault(); go(n - 1); }
+    else if ((e.key === "f" || e.key === "F") && (dialog.open || !phone.matches)) { e.preventDefault(); dialog.open ? collapse() : expand(); }
   });
   root.tabIndex = root.tabIndex >= 0 ? root.tabIndex : 0;
   render(0, false);

@@ -106,21 +106,89 @@ test.describe("home hero layer peel (§0e.1)", () => {
     await expect(page.locator("[data-peel-count]")).toHaveText("Layer 2 of 7");
   });
 
-  test("no layout shift while the layers play (CLS 0, panel size fixed)", async ({ page }) => {
+  test("no layout shift while the layers play (CLS 0, panel size fixed once open)", async ({ page }) => {
     await page.goto("/");
+    const panel = page.locator("[data-peel]");
+    await page.locator("[data-peel-trigger]").click();
+    await page.waitForTimeout(700); // the ~400 ms expand has finished
     await page.evaluate(() => {
       (window as unknown as { __cls: number }).__cls = 0;
       new PerformanceObserver((l) => { for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value; }).observe({ type: "layout-shift", buffered: false });
     });
-    const panel = page.locator("[data-peel]");
     const before = await panel.boundingBox();
-    await page.locator("[data-peel-trigger]").click();
     for (let i = 0; i < 4; i++) {
       await page.waitForTimeout(1900);
       const b = await panel.boundingBox();
       expect(Math.abs((b?.height ?? 0) - (before?.height ?? 0))).toBeLessThan(1);
     }
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+  });
+});
+
+test.describe("home hero: collapsed by default, Bit joins the peel (§0f.1)", () => {
+  test("collapsed card holds only the invitation; Bit sits beside Click me", async ({ page }) => {
+    await page.goto("/");
+    const peel = page.locator("[data-peel]");
+    await expect(peel.locator(".layer").first()).toBeHidden();
+    await expect(peel.getByRole("heading", { name: /behind the scenes/ })).toBeVisible();
+    const btn = (await page.locator("[data-peel-trigger]").boundingBox())!;
+    const card = (await peel.boundingBox())!;
+    expect(card.y + card.height - (btn.y + btn.height), "no dead space under the button").toBeLessThan(48);
+    const bit = (await page.locator("[data-peel-mascot]").boundingBox())!;
+    expect(bit.x).toBeGreaterThan(btn.x + btn.width);
+    expect(Math.abs(bit.y + bit.height / 2 - (btn.y + btn.height / 2))).toBeLessThan(16);
+  });
+
+  test("click expands smoothly without moving the left column; Bit hops onto the active layer; Close collapses", async ({ page, isMobile }) => {
+    await page.goto("/");
+    const peel = page.locator("[data-peel]");
+    const h1 = page.locator("h1");
+    const pageY = () => h1.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    const top0 = await pageY();
+    const hClosed = (await peel.boundingBox())!.height;
+    await page.locator("[data-peel-trigger]").click();
+    await page.waitForTimeout(150);
+    const mid = (await peel.boundingBox())!.height;
+    await page.waitForTimeout(600);
+    const open = (await peel.boundingBox())!.height;
+    expect(open).toBeGreaterThan(hClosed + 100);
+    expect(mid, "height animates, not a jump").toBeLessThan(open - 5);
+    expect(Math.abs((await pageY()) - top0), "left column stays put").toBeLessThan(1);
+    await page.getByRole("button", { name: "Pause" }).click();
+    if (!isMobile) {
+      const row = (await page.locator(".layer.is-active").boundingBox())!;
+      const bit = (await page.locator("[data-peel-mascot]").boundingBox())!;
+      expect(Math.abs(bit.y + bit.height / 2 - (row.y + row.height / 2))).toBeLessThan(10);
+      expect(bit.x + bit.width).toBeLessThanOrEqual(row.x + 12);
+    }
+    await page.locator('.layer[data-k="bits"] [data-jump]').click();
+    await expect(page.locator("[data-peel-end]")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Replay" })).toBeVisible();
+    await page.waitForTimeout(600);
+    const endLine = (await page.locator(".peel-end-line").boundingBox())!;
+    const bitEnd = (await page.locator("[data-peel-mascot]").boundingBox())!;
+    expect(Math.abs(bitEnd.y + bitEnd.height / 2 - (endLine.y + endLine.height / 2))).toBeLessThan(14);
+    await page.getByRole("button", { name: "Close" }).click();
+    await page.waitForTimeout(700);
+    expect(Math.abs((await peel.boundingBox())!.height - hClosed)).toBeLessThan(2);
+    await expect(page.locator("[data-peel-trigger]")).toBeFocused();
+    expect(Math.abs((await pageY()) - top0)).toBeLessThan(1);
+  });
+
+  test("at most one Bit visible on the home page at any time", async ({ page }) => {
+    await page.goto("/");
+    const visibleBits = () => page.locator("[data-bit]").evaluateAll((els) => els.filter((e) => {
+      const r = e.getBoundingClientRect(); let n: Element | null = e;
+      while (n) { const cs = getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return false; n = n.parentElement; }
+      return r.width > 0;
+    }).length);
+    expect(await visibleBits()).toBe(1);
+    await page.locator("[data-peel-trigger]").click();
+    await page.waitForTimeout(600);
+    expect(await visibleBits()).toBe(1);
+    await page.locator('.layer[data-k="bits"] [data-jump]').click();
+    await page.waitForTimeout(400);
+    expect(await visibleBits()).toBe(1);
   });
 });
 
@@ -215,12 +283,63 @@ test.describe("See it diagrams (§0e.2)", () => {
           });
           return m;
         });
-        expect(min, `smallest SVG text at step ${i + 1}`).toBeGreaterThanOrEqual(13);
+        // ≥ 13 px text applies from 768 px up; phones use the fit-to-width expanded layout instead (§0f.3).
+        if ((page.viewportSize()?.width ?? 1280) >= 768) expect(min, `smallest SVG text at step ${i + 1}`).toBeGreaterThanOrEqual(13);
+        else {
+          const sc = await d.locator("[data-sd-scroll]").evaluate((el) => [el.scrollWidth, el.clientWidth]);
+          expect(sc[0], `no sideways scroll at step ${i + 1}`).toBeLessThanOrEqual(sc[1]!);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+          await expect(d.locator("[data-expand]")).toBeHidden();
+        }
       }
     });
   }
 
-  test("Expand opens the diagram full screen on the same step; Escape returns focus", async ({ page }) => {
+  test("390×844: every diagram fits the screen at every step; Expand is hidden (§0f.3)", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    for (const slug of SLUGS) {
+      await page.goto(`/learn/explainers/${slug}`);
+      const d = page.locator("[data-step-diagram]").first();
+      await d.scrollIntoViewIfNeeded();
+      await expect(d.locator("[data-expand]")).toBeHidden();
+      const n = await d.locator("[data-goto]").count();
+      for (let i = 0; i < n; i++) {
+        await d.locator(`[data-goto="${i}"]`).click();
+        const [sw, cw] = await d.locator("[data-sd-scroll]").evaluate((el) => [el.scrollWidth, el.clientWidth]);
+        expect(sw, `${slug} step ${i + 1}`).toBeLessThanOrEqual(cw!);
+        const box = (await d.locator(".sd-svg svg").boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(390);
+      }
+    }
+    await ctx.close();
+  });
+
+  test("the last step offers Start over, which returns to step 1; Home/End jump (§0f.3)", async ({ page }) => {
+    for (const slug of SLUGS) {
+      await page.goto(`/learn/explainers/${slug}`);
+      const d = page.locator("[data-step-diagram]").first();
+      await d.scrollIntoViewIfNeeded();
+      const n = await d.locator("[data-goto]").count();
+      const next = d.locator("[data-next]");
+      await expect(next).toHaveAccessibleName("Next step");
+      await d.focus();
+      await page.keyboard.press("End");
+      await expect(d.locator("[data-step-label]")).toHaveText(`Step ${n} of ${n}`);
+      await expect(next).toHaveAccessibleName("Start over from step 1");
+      await expect(next).toBeEnabled();
+      await next.click();
+      await expect(d.locator("[data-step-label]")).toHaveText(`Step 1 of ${n}`);
+      await d.locator(`[data-goto="2"]`).click();
+      await d.focus();
+      await page.keyboard.press("Home");
+      await expect(d.locator("[data-step-label]")).toHaveText(`Step 1 of ${n}`);
+    }
+  });
+
+  test("Expand opens the diagram full screen on the same step; Escape returns focus", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Expand is hidden on phones (§0f.3)");
     await page.goto("/learn/explainers/what-is-a-database");
     const d = page.locator("[data-step-diagram]").first();
     await d.scrollIntoViewIfNeeded();
@@ -238,4 +357,26 @@ test.describe("See it diagrams (§0e.2)", () => {
     await expect(expand).toBeFocused();
     await expect(d.locator("[data-step-label]")).toHaveText("Step 4 of 7");
   });
+});
+
+test("You've already met it (§0f.4): one column, read in order, body-size text, in all 5 explainers", async ({ page }) => {
+  for (const slug of ["what-is-programming", "how-0s-and-1s-become-everything", "how-the-internet-delivers-a-message", "what-is-a-database", "what-happens-when-you-click-a-button"]) {
+    await page.goto(`/learn/explainers/${slug}`);
+    const items = page.locator("[data-met-list] > li");
+    const n = await items.count();
+    expect(n).toBeGreaterThanOrEqual(3);
+    let lastY = -1;
+    const xs = new Set<number>();
+    for (let i = 0; i < n; i++) {
+      const b = (await items.nth(i).boundingBox())!;
+      expect(b.y, `${slug} item ${i + 1} below the previous one`).toBeGreaterThan(lastY);
+      lastY = b.y;
+      xs.add(Math.round(b.x));
+      await expect(items.nth(i).locator(".met-n")).toHaveText(String(i + 1).padStart(2, "0"));
+      const fs = await items.nth(i).locator(".met-text").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(fs).toBeGreaterThanOrEqual(16);
+    }
+    expect(xs.size, `${slug}: single column`).toBe(1);
+    expect(await page.locator("[data-met-list]").textContent()).not.toContain("→");
+  }
 });

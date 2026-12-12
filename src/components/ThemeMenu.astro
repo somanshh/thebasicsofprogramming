@@ -1,6 +1,8 @@
 ---
 // Header theme control (§0e.3): one icon button that opens a small menu: Auto · Light · Dark, current one checked.
-// The button's icon shows the current choice before paint (CSS keyed on data-theme-pref). Behaviour: src/scripts/shell.ts.
+// The button's icon shows the theme on screen (§0f.7): sun when light, moon when dark, also in Auto (never a clock).
+// It is pure CSS keyed on data-theme, so it is right before paint and flips live when Auto switches at 09:00/19:00.
+// The menu still marks Auto as checked. Behaviour: src/scripts/shell.ts.
 import Icon from "./ui/Icon.astro";
 import { AUTO_HINT } from "~/lib/theme";
 interface Props { class?: string }
@@ -13,7 +15,8 @@ const options = [
 ---
 <div class:list={["theme-menu", cls]} data-theme-menu>
   <button type="button" class="icon-btn theme-menu-btn" data-theme-menu-btn aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu-list" aria-label="Colour theme" title="Colour theme">
-    {options.map((o) => <span class="tm-ico" data-ti={o.value}><Icon name={o.icon} size={19} /></span>)}
+    <span class="tm-ico" data-ti="light"><Icon name="sun" size={19} /></span>
+    <span class="tm-ico" data-ti="dark"><Icon name="moon" size={19} /></span>
   </button>
   <div class="theme-pop" id="theme-menu-list" role="menu" aria-label="Colour theme" data-theme-menu-list hidden>
     {options.map((o) => (
@@ -28,8 +31,8 @@ const options = [
 <style is:global>
   .theme-menu { position: relative; }
   .tm-ico { display: none; }
-  :root[data-theme-pref="auto"] .tm-ico[data-ti="auto"], :root[data-theme-pref="light"] .tm-ico[data-ti="light"], :root[data-theme-pref="dark"] .tm-ico[data-ti="dark"] { display: inline-grid; }
-  :root:not([data-theme-pref]) .tm-ico[data-ti="auto"] { display: inline-grid; }
+  :root[data-theme="light"] .tm-ico[data-ti="light"], :root[data-theme="dark"] .tm-ico[data-ti="dark"] { display: inline-grid; }
+  :root:not([data-theme]) .tm-ico[data-ti="light"] { display: inline-grid; }
   .theme-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 13.5rem; padding: 6px; border-radius: 14px;
     background: var(--surface-2); border: 1px solid var(--border); box-shadow: var(--shadow-pop); display: grid; gap: 2px; }
   .theme-pop:not([hidden]) { animation: tm-in 160ms var(--ease-out); }

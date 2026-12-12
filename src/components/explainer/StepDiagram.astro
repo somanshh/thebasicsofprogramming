@@ -8,8 +8,9 @@
  * and optionally one <circle data-dot> moved to each step's `dot` [x, y].
  * Layout: wide container; desktop = stage ~65% + step panel ~35%; below 1024 px stacked.
  * The stage keeps the SVG's aspect ratio; the panel stacks every step in one grid cell, so it always reserves the
- * height of the longest step and nothing jumps between steps. Phones: if a diagram would render its text below
- * 13 px, the stage scrolls sideways (the SVG sets --sd-minw) with a visible hint.
+ * height of the longest step and nothing jumps between steps. 640–767 px: if a diagram would render its text below
+ * 13 px, the stage scrolls sideways (the SVG sets --sd-minw) with a visible hint. Below 768 px the diagram fits the
+ * screen like the expanded view and Expand is hidden (§0f.3). On the last step Next becomes "Start over".
  * Expand (button or F) opens the same diagram in a full-screen dialog, keeping the current step.
  * Without JS every step is listed and the final state is drawn. Reduced motion: no tweens.
  */
@@ -50,8 +51,9 @@ const n = steps.length;
         <div class="sd-dots" role="group" aria-label="Go to step">
           {steps.map((s, i) => <button type="button" class="sd-dot" data-goto={i} aria-label={`Step ${i + 1}: ${s.title}`} aria-current="false"></button>)}
         </div>
-        <button type="button" class="sd-btn sd-btn-next" data-next aria-label="Next step"><span>Next</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <button type="button" class="sd-btn sd-btn-next" data-next aria-label="Next step"><span class="sd-next-label" data-next-label>Next</span>
+          <svg class="sd-next-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <svg class="sd-again-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
       </div>
     </div>
@@ -104,6 +106,9 @@ const n = steps.length;
   .sd-btn-next { background: var(--accent); border-color: var(--accent); color: #0b0b0f; }
   .sd-btn-next:hover { background: #fbab26; border-color: #fbab26; }
   .sd-btn[disabled] { opacity: 0.45; pointer-events: none; }
+  .sd-again-ico { display: none; }
+  .sd-btn-next[data-again] .sd-next-ico { display: none; }
+  .sd-btn-next[data-again] .sd-again-ico { display: inline; }
   .sd-dots { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; min-width: 0; }
   .sd-dot { width: 28px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
   .sd-dot::after { content: ""; width: 10px; height: 10px; border-radius: 999px; background: var(--border-strong); transition: background 200ms, transform 200ms; }
@@ -138,6 +143,15 @@ const n = steps.length;
     .sd-dot { width: 24px; }
     .sd-expand span { display: none; }
     .sd-expand { padding: 0 12px; }
+  }
+  /* Phones (§0f.3): the inline diagram uses the expanded view's layout: it fits the width, no sideways scrolling,
+     and Expand is hidden because this already is that layout. Desktop and tablet are unchanged. */
+  @media (max-width: 767px) {
+    .sd-svg svg { min-width: 0; }
+    .sd-svg { margin-inline: 0; padding-inline: 0; overflow-x: visible; }
+    .sd-swipe { display: none !important; }
+    .step-diagram.is-enhanced .sd-expand[data-expand] { display: none; }
+    .sd-stage { padding: 10px; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sd-swipe-arrow { animation: sd-nudge 1.6s ease-in-out infinite; }

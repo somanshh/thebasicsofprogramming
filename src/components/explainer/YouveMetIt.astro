@@ -1,17 +1,30 @@
 ---
+// "You've already met it" (§0f.4): a clean single-column list, read top to bottom, so items never squeeze into narrow
+// columns, never read out of order and never leave one orphaned. Each item: number, title and one short line at body size.
 interface Props { items: { title: string; text: string }[] }
 const { items } = Astro.props;
 ---
 <section class="not-prose my-14" aria-labelledby="met-h">
   <p class="eyebrow">step 5 · spot it in the wild</p>
   <h2 id="met-h" class="h2 mt-2">You've already met it.</h2>
-  <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+  <ol class="met-list mt-6" data-met-list>
     {items.map((it, i) => (
-      <li class="rounded-2xl border border-border bg-surface p-5">
-        <p class="font-mono text-xs text-accent-strong">{String(i + 1).padStart(2, "0")}</p>
-        <h3 class="mt-1 font-semibold">{it.title}</h3>
-        <p class="mt-1 text-sm text-muted">{it.text}</p>
+      <li class="met-item">
+        <span class="met-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+        <div>
+          <h3 class="met-title">{it.title}</h3>
+          <p class="met-text">{it.text}</p>
+        </div>
       </li>
     ))}
-  </ul>
+  </ol>
 </section>
+<style>
+  .met-list { border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); list-style: none; padding: 0; }
+  .met-item { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 0.75rem; padding: 1.125rem 1.25rem; }
+  .met-item + .met-item { border-top: 1px solid var(--border); }
+  .met-n { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 600; color: var(--accent-strong); padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
+  .met-title { font-weight: 600; font-size: 1.0625rem; line-height: 1.4; }
+  .met-text { margin-top: 0.25rem; color: var(--muted); line-height: 1.6; font-size: inherit; }
+  @media (max-width: 639px) { .met-item { grid-template-columns: 2rem minmax(0, 1fr); padding: 1rem; } }
+</style>

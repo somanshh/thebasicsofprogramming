@@ -1,8 +1,9 @@
 ---
-// Home hero "layer peel" (§0e.1). Default: an invitation + "Click me" resting on a tabbed deck of the 7 layers.
-// A click plays the layers one by one (~1.8 s each) with Pause / Previous / Next, a "Layer n of 7" live line and
-// clickable layers. Every layer shows a tiny, legible representation of itself. The panel never changes size:
-// the deck and the open list are the same rows, moved only with transforms. Reduced motion: step-through only.
+// Home hero "layer peel" (§0e.1, §0f.1). Collapsed by default: only the kicker, the invitation, one line and
+// "Click me", with Bit beside the button. A click expands the card (height, ~400 ms; the left column never moves)
+// and plays the 7 layers one by one (~1.8 s each) with Pause / Previous / Next, a "Layer n of 7" live line and
+// clickable layers. Bit hops into the card and onto each active layer, then waves at the end, where Replay and Close
+// are offered (Close collapses the card again). Reduced motion: step-through only, Bit sits still by the active layer.
 import Mascot from "~/components/Mascot.astro";
 import { FLAGSHIP_PATH } from "~/config/site";
 
@@ -24,12 +25,14 @@ const layers = [
   </div>
   <div class="peel-body" data-peel-body>
     <div class="peel-intro" data-peel-intro>
-      <h2 class="peel-title">What really happens when you click a button?</h2>
+      <h2 class="peel-title">Ever wondered what happens behind the scenes when you click a button?</h2>
       <p class="peel-sub">Click it. We'll take it apart, one layer at a time, in plain English.</p>
-      <button type="button" class="peel-btn" data-peel-trigger aria-label="Click me: peel back the layers">Click me</button>
+      <div class="peel-cta-row">
+        <button type="button" class="peel-btn" data-peel-trigger aria-label="Click me: peel back the layers">Click me</button>
+        <span class="peel-slot" data-bit-home aria-hidden="true"></span>
+      </div>
     </div>
-    <div class="peel-track">
-      <span class="peel-bit" data-peel-mascot aria-hidden="true"><Mascot size={30} pose="point" /></span>
+    <div class="peel-track" data-peel-track>
       <ol class="peel-list" data-peel-list>
         {layers.map((l, i) => (
           <li class="layer" style={`--c:${l.c};--i:${i};z-index:${i + 1}`} data-row={i} data-k={l.k} data-label={l.name} data-cap={l.cap}>
@@ -56,8 +59,8 @@ const layers = [
       <p data-peel-now-text></p>
     </div>
   </div>
-  <div class="peel-foot">
-    <div class="peel-hint" data-peel-hint><span>7 layers</span><span aria-hidden="true">·</span><span>about 15 seconds</span></div>
+  <span class="peel-hop" data-peel-mascot aria-hidden="true"><Mascot size={34} pose="wave" /></span>
+  <div class="peel-foot" data-peel-foot>
     <div class="peel-controls" data-peel-controls hidden>
       <button type="button" class="pc-btn" data-peel-prev aria-label="Previous layer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="pc-btn pc-play" data-peel-pause aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
@@ -65,10 +68,11 @@ const layers = [
       <span class="pc-bar" aria-hidden="true"><span data-peel-bar></span></span>
     </div>
     <div class="peel-end" data-peel-end hidden>
-      <p class="peel-end-line">Everything you just saw runs on 0s and 1s.</p>
+      <p class="peel-end-line"><span class="peel-slot" data-bit-end aria-hidden="true"></span><span>Everything you just saw runs on 0s and 1s.</span></p>
       <div class="peel-end-actions">
         <a href={FLAGSHIP_PATH} class="btn btn-primary btn-sm" data-peel-cta>Start with the full explainer <span aria-hidden="true">→</span></a>
         <button type="button" class="btn btn-ghost btn-sm" data-peel-replay>Replay</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-peel-close>Close</button>
       </div>
     </div>
   </div>
@@ -81,10 +85,24 @@ const layers = [
   .peel-kicker { color: var(--accent-strong); font-weight: 500; }
   .peel-progress { color: var(--muted); font-variant-numeric: tabular-nums; }
   .peel-body { position: relative; }
-  .peel-intro { position: absolute; inset: 0 0 auto 0; z-index: 30; display: grid; justify-items: start; gap: 12px; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+  .peel-intro { display: grid; justify-items: start; gap: 12px; }
+  .peel-cta-row { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  .peel-slot { display: inline-block; width: 36px; height: 36px; flex: none; }
+  /* Collapsed (intro): only the invitation. Playing: only the layers + controls. */
+  .js [data-state="intro"] .peel-track, .js [data-state="intro"] .peel-now, .js [data-state="intro"] .peel-foot { display: none; }
+  .js [data-state="intro"] { gap: 12px; }
+  [data-state="play"] .peel-intro, html:not(.js) .peel-intro { display: none; }
+  /* Bit: one mascot, absolutely placed inside the card, moved with transforms only (hops via WAAPI). */
+  .peel-hop { position: absolute; left: 0; top: 0; z-index: 40; width: 34px; height: 34px; pointer-events: none;
+    transform: translate(var(--bx, 0px), var(--by, 0px)); transition: opacity 200ms var(--ease-out); }
+  html:not(.js) .peel-hop { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="play"] .layer.is-entering { animation: layer-in 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 45ms); }
+  }
+  @keyframes layer-in { from { opacity: 0; transform: translateY(-10px); } }
   .peel-title { font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; max-width: 20ch; }
   .peel-sub { color: var(--muted); max-width: 40ch; }
-  .peel-btn { margin-top: 6px; min-height: 48px; padding: 0 28px; border-radius: 12px; background: linear-gradient(180deg, #FBBF24, #F59E0B); color: #0B0B0F;
+  .peel-btn { min-height: 48px; padding: 0 28px; border-radius: 12px; background: linear-gradient(180deg, #FBBF24, #F59E0B); color: #0B0B0F;
     font-weight: 600; font-size: 1rem; box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6); cursor: pointer; transition: transform 150ms var(--ease-out); }
   .peel-btn:hover { transform: translateY(-1px); }
   .peel-btn:active { transform: translateY(1px); }
@@ -95,13 +113,10 @@ const layers = [
     50% { box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6), 0 0 0 10px rgb(245 158 11 / 0); } }
 
   .peel-track { position: relative; padding-left: 38px; }
-  .peel-bit { position: absolute; left: 0; top: 0; width: 32px; height: 32px; display: grid; place-items: center; z-index: 20;
-    transform: translateY(var(--bit-y, 0px)); transition: transform 450ms var(--ease-out), opacity 250ms var(--ease-out); opacity: 0; }
-  [data-state="play"] .peel-bit { opacity: 1; }
   .peel-list { display: grid; gap: 8px; }
   .layer { position: relative; display: grid; gap: 4px; padding: 10px 14px 10px 16px; border-radius: 12px; background: var(--surface-2);
     border: 1px solid var(--border); box-shadow: inset 3px 0 0 var(--c); transform-origin: 50% 50%;
-    transition: transform 520ms var(--ease-out) calc(var(--d, 0) * 1ms), box-shadow 250ms var(--ease-out), border-color 250ms var(--ease-out), opacity 250ms var(--ease-out); }
+    transition: transform 300ms var(--ease-out), box-shadow 250ms var(--ease-out), border-color 250ms var(--ease-out), opacity 250ms var(--ease-out); }
   .layer-hit { position: absolute; inset: 0; border-radius: inherit; z-index: 1; cursor: pointer; }
   .layer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 26px; }
   .layer-name { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
@@ -134,17 +149,9 @@ const layers = [
   }
   @keyframes pk { 0% { transform: translateX(-4px); opacity: .3; } 50% { opacity: 1; } 100% { transform: translateX(6px); opacity: .3; } }
 
-  /* Intro (JS only): the rows fold into a tabbed deck below the invitation; only their names peek out. */
-  .js [data-state="intro"] .layer { transform: translateY(var(--dy, 0px)); background: var(--surface-2);
-    box-shadow: inset 3px 0 0 var(--c), 0 -6px 14px -10px rgb(0 0 0 / .35); }
-  .js [data-state="intro"] .layer-repr, .js [data-state="intro"] .layer-cap { visibility: hidden; opacity: 0; }
-  .js [data-state="intro"] .layer-hit { pointer-events: none; }
-  .layer-repr, .layer-cap { transition: opacity 300ms var(--ease-out) calc(var(--d, 0) * 1ms + 200ms), visibility 0s linear 0s; }
-  [data-state="play"] .peel-intro, html:not(.js) .peel-intro { opacity: 0; visibility: hidden; transform: translateY(-8px); pointer-events: none; }
-  html:not(.js) .peel-foot, html:not(.js) .peel-bit { display: none; }
+  html:not(.js) .peel-foot { display: none; }
 
   .peel-foot { min-height: 76px; display: grid; align-items: center; }
-  .peel-hint { display: flex; flex-wrap: wrap; gap: 4px 8px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
   .peel-controls { display: flex; align-items: center; gap: 8px; }
   .pc-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out); }
   .pc-btn:hover { border-color: var(--ink); }
@@ -155,10 +162,9 @@ const layers = [
   .pc-bar { flex: 1; height: 4px; margin-left: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
   .pc-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 300ms var(--ease-out); }
   .peel-end { display: grid; gap: 10px; }
-  .peel-end-line { font-weight: 600; font-size: var(--step-0); }
+  .peel-end-line { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--step-0); }
   .peel-end-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-  .js [data-state="intro"] .layer[data-k="bits"] .layer-repr { visibility: visible; opacity: 1; }
   .peel-now { display: none; }
   @media (min-width: 1024px) { .peel { padding: 24px 28px 20px; } }
   /* Phones: one line per layer (name + what it is); the active layer's caption sits in one shared line below,
@@ -167,7 +173,9 @@ const layers = [
     .peel { padding: 16px 12px 12px; border-radius: 20px; gap: 12px; }
     .peel-title { font-size: 1.375rem; }
     .peel-track { padding-left: 0; }
-    .peel-track .peel-bit { display: none; }
+    /* Phones: while playing, Bit lives in the caption line below the stack (one Bit on screen at a time). */
+    [data-state="play"]:not([data-ended]) .peel-hop { opacity: 0; }
+    [data-ended] .peel-now-bit { visibility: hidden; }
     .peel-list { gap: 6px; }
     .layer { padding: 8px 10px 8px 12px; }
     .layer-top { flex-wrap: nowrap; gap: 8px; }
@@ -176,7 +184,6 @@ const layers = [
     .layer-cap { display: none; }
     .peel-now { display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 64px; padding: 8px 12px; border-radius: 12px; background: var(--paper); border: 1px solid var(--border); }
     .peel-now p { font-size: 0.9375rem; line-height: 1.4; color: var(--ink); }
-    .js [data-state="intro"] .peel-now { visibility: hidden; }
     .bit-up .bit-arm-r { transform: rotate(-160deg) scale(1.1); }
   }
 </style>

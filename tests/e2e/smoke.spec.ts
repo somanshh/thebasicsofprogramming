@@ -41,6 +41,21 @@ test.describe("theme follows the clock (§0d.1)", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
+  test("in Auto the header icon is a sun or a moon, never a clock, and flips live (§0f.7)", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the header icon button is desktop-only");
+    await page.clock.install({ time: new Date(2026, 11, 9, 18, 58, 0) });
+    await page.goto("/");
+    const btn = page.locator("[data-theme-menu-btn]");
+    await expect(btn.locator('[data-ti="light"]')).toBeVisible();
+    await expect(btn.locator('[data-ti="dark"]')).toBeHidden();
+    await expect(btn.locator('[data-ti="auto"]')).toHaveCount(0);
+    await page.clock.runFor(5 * 60 * 1000 + 1000);
+    await expect(btn.locator('[data-ti="dark"]')).toBeVisible();
+    await expect(btn.locator('[data-ti="light"]')).toBeHidden();
+    await btn.click();
+    await expect(page.getByRole("menuitemradio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
+  });
+
   // Desktop: the header's one icon button opens a menu (§0e.3). Phones: the labelled radiogroup inside the menu.
   const pickTheme = async (page: import("@playwright/test").Page, isMobile: boolean, name: RegExp | string) => {
     if (isMobile) {
