@@ -55,11 +55,11 @@ const layers = [
       </ol>
     </div>
     <div class="peel-now" data-peel-now aria-hidden="true">
-      <span class="peel-now-bit"><Mascot size={30} pose="point" class="bit-up" /></span>
+      <span class="peel-now-bit"><Mascot size={44} pose="point" class="bit-up" /></span>
       <p data-peel-now-text></p>
     </div>
   </div>
-  <span class="peel-hop" data-peel-mascot aria-hidden="true"><Mascot size={34} pose="wave" /></span>
+  <span class="peel-hop" data-peel-mascot aria-hidden="true"><Mascot size={60} pose="wave" /></span>
   <div class="peel-foot" data-peel-foot>
     <div class="peel-controls" data-peel-controls hidden>
       <button type="button" class="pc-btn" data-peel-prev aria-label="Previous layer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -78,7 +78,7 @@ const layers = [
   </div>
 </div>
 <style is:global>
-  .peel { position: relative; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--border); border-radius: 24px;
+  .peel { --bit-size: 60px; --gutter: 72px; position: relative; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--border); border-radius: 24px;
     padding: 20px 20px 18px; background: var(--surface); box-shadow: var(--shadow-card); }
   .peel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 20px; }
   .peel-kicker, .peel-progress { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -87,18 +87,25 @@ const layers = [
   .peel-body { position: relative; }
   .peel-intro { display: grid; justify-items: start; gap: 12px; }
   .peel-cta-row { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
-  .peel-slot { display: inline-block; width: 36px; height: 36px; flex: none; }
+  .peel-slot { display: inline-block; width: var(--bit-size); height: var(--bit-size); flex: none; }
+  .peel-end .peel-slot { display: none; }
   /* Collapsed (intro): only the invitation. Playing: only the layers + controls. */
   .js [data-state="intro"] .peel-track, .js [data-state="intro"] .peel-now, .js [data-state="intro"] .peel-foot { display: none; }
   .js [data-state="intro"] { gap: 12px; }
   [data-state="play"] .peel-intro, html:not(.js) .peel-intro { display: none; }
   /* Bit: one mascot, absolutely placed inside the card, moved with transforms only (hops via WAAPI). */
-  .peel-hop { position: absolute; left: 0; top: 0; z-index: 40; width: 34px; height: 34px; pointer-events: none;
+  .peel-hop { position: absolute; left: 0; top: 0; z-index: 40; width: var(--bit-size); height: var(--bit-size); pointer-events: none;
     transform: translate(var(--bx, 0px), var(--by, 0px)); transition: opacity 200ms var(--ease-out); }
   html:not(.js) .peel-hop { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     [data-state="play"] .layer.is-entering { animation: layer-in 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 45ms); }
   }
+  /* Idle: a gentle bounce every few seconds while Bit waits beside "Click me" or at the end (§0g.1). */
+  @media (prefers-reduced-motion: no-preference) {
+    .js [data-state="intro"] .peel-hop svg, [data-ended] .peel-hop svg { animation: bit-bounce 4.8s ease-in-out 2.6s infinite; }
+    .bit[data-paused] svg { animation-play-state: paused !important; }
+  }
+  @keyframes bit-bounce { 0%, 80%, 100% { transform: translateY(0); } 86% { transform: translateY(-9px); } 91% { transform: translateY(0); } 94% { transform: translateY(-3px); } 97% { transform: translateY(0); } }
   @keyframes layer-in { from { opacity: 0; transform: translateY(-10px); } }
   .peel-title { font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; max-width: 20ch; }
   .peel-sub { color: var(--muted); max-width: 40ch; }
@@ -112,7 +119,8 @@ const layers = [
   @keyframes peel-nudge { 0%, 100% { box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6), 0 0 0 0 rgb(245 158 11 / .45); }
     50% { box-shadow: inset 0 -2px 0 rgb(0 0 0 / .15), 0 10px 24px -10px rgb(180 83 9 / .6), 0 0 0 10px rgb(245 158 11 / 0); } }
 
-  .peel-track { position: relative; padding-left: 38px; }
+  .peel-track { position: relative; padding-left: var(--gutter); }
+  .peel-hop .bit { width: var(--bit-size); height: var(--bit-size); }
   .peel-list { display: grid; gap: 8px; }
   .layer { position: relative; display: grid; gap: 4px; padding: 10px 14px 10px 16px; border-radius: 12px; background: var(--surface-2);
     border: 1px solid var(--border); box-shadow: inset 3px 0 0 var(--c); transform-origin: 50% 50%;
@@ -151,7 +159,7 @@ const layers = [
 
   html:not(.js) .peel-foot { display: none; }
 
-  .peel-foot { min-height: 76px; display: grid; align-items: center; }
+  .peel-foot { min-height: 76px; display: grid; align-items: center; padding-left: var(--gutter); }
   .peel-controls { display: flex; align-items: center; gap: 8px; }
   .pc-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out); }
   .pc-btn:hover { border-color: var(--ink); }
@@ -170,7 +178,8 @@ const layers = [
   /* Phones: one line per layer (name + what it is); the active layer's caption sits in one shared line below,
      with Bit pointing up at it. Keeps the whole stack on one screen. */
   @media (max-width: 639px) {
-    .peel { padding: 16px 12px 12px; border-radius: 20px; gap: 12px; }
+    .peel { --bit-size: 46px; --gutter: 0px; padding: 16px 12px 12px; border-radius: 20px; gap: 12px; }
+    .peel-end .peel-slot { display: inline-block; }
     .peel-title { font-size: 1.375rem; }
     .peel-track { padding-left: 0; }
     /* Phones: while playing, Bit lives in the caption line below the stack (one Bit on screen at a time). */
