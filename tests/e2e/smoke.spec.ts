@@ -201,3 +201,14 @@ test("no horizontal overflow on phones", async ({ page, isMobile }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   }
 });
+
+test("Bit appears only on the home hero, 404, newsletter-confirmed and booking-done pages (§0f.1)", async ({ page }) => {
+  for (const path of ROUTES.filter((r) => r !== "/")) {
+    await page.goto(path);
+    expect(await page.locator("[data-bit]:has(.bit-body)").count(), path).toBe(0);
+  }
+  await page.goto("/");
+  expect(await page.locator("[data-bit]:has(.bit-body)").count()).toBeGreaterThan(0);
+  await page.goto("/no-such-page-r5");
+  expect(await page.locator("[data-bit]:has(.bit-body)").count()).toBe(1);
+});
