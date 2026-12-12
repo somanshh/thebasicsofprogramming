@@ -47,7 +47,7 @@ export function initTerms() {
         hint.setAttribute("role", "note");
         hint.innerHTML = `<span>Dotted words have a quick explanation: hover or tap</span><button type="button" aria-label="Dismiss hint"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
         hint.querySelector("button")!.addEventListener("click", dismissHint);
-        first.prepend(hint);
+        first.insertBefore(hint, first.firstChild); // (not prepend: the Workers types shadow Element.prepend)
         // Keep the bubble on screen horizontally.
         const r = hint.getBoundingClientRect();
         const vw = document.documentElement.clientWidth;

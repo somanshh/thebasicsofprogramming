@@ -196,7 +196,7 @@ test.describe("home hero: collapsed by default, Bit joins the peel (§0f.1)", ()
 
   test("the card expands around the middle: it grows upward too and the left column never moves (§0g.6)", async ({ page, isMobile }) => {
     test.skip(isMobile, "stacked below 1024 px: the card grows downward under the text");
-    for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+    for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto("/");
       const peel = page.locator("[data-peel]");
